@@ -303,6 +303,24 @@ def _extract_theme_info_from_config(config: dict[str, Any], *, folder: str = "")
     return extracted
 
 
+def _reuse_assets_from_config(config: dict[str, Any] | None) -> bool | None:
+    """Read theme_info.reuseAssets without turning a boolean into a string."""
+    if not isinstance(config, dict):
+        return None
+    info = config.get("theme_info")
+    if not isinstance(info, dict):
+        return None
+    raw = info.get("reuseAssets")
+    if isinstance(raw, bool):
+        return raw
+    text = str(raw if raw is not None else "").strip().lower()
+    if text in {"1", "true", "yes", "on", "allow", "allowed"}:
+        return True
+    if text in {"0", "false", "no", "off", "deny", "denied"}:
+        return False
+    return None
+
+
 def _default_description(name: str) -> str:
     return f"{name} theme for Innioasis Y1 & Y2."
 
@@ -590,6 +608,7 @@ def _theme_entry_from_folder(folder: str, config: dict[str, Any] | None) -> dict
         description = ""
     external_download_url = theme_info.get("externalDownloadUrl") or ""
     submitted_at = theme_info.get("submittedAt") or ""
+    reuse_assets = _reuse_assets_from_config(config)
 
     if author:
         entry["author"] = author
@@ -599,6 +618,8 @@ def _theme_entry_from_folder(folder: str, config: dict[str, Any] | None) -> dict
         entry["description"] = description
     if external_download_url:
         entry["externalDownloadUrl"] = external_download_url
+    if reuse_assets is not None:
+        entry["reuseAssets"] = reuse_assets
     if submitted_at:
         entry["submittedAt"] = submitted_at
     shot = _gallery_screenshot(folder, config if isinstance(config, dict) else None)
@@ -682,6 +703,11 @@ def _refresh_existing_theme_entry(entry: dict[str, Any], folder: str, config: di
         refreshed["description"] = str(info["description"]).strip()
     if info.get("externalDownloadUrl"):
         refreshed["externalDownloadUrl"] = str(info["externalDownloadUrl"]).strip()
+    reuse_assets = _reuse_assets_from_config(config)
+    if reuse_assets is not None:
+        refreshed["reuseAssets"] = reuse_assets
+    else:
+        refreshed.pop("reuseAssets", None)
     if info.get("submittedAt"):
         refreshed["submittedAt"] = str(info["submittedAt"]).strip()
     shot = _gallery_screenshot(folder, config)
@@ -800,6 +826,13 @@ def _sync_theme_info(config: dict[str, Any], theme_entry: dict[str, Any], *, for
             theme_info[key] = value
             changed = True
 
+    reuse_assets = theme_entry.get("reuseAssets")
+    if not isinstance(reuse_assets, bool):
+        reuse_assets = _reuse_assets_from_config(config)
+    if isinstance(reuse_assets, bool) and theme_info.get("reuseAssets") is not reuse_assets:
+        theme_info["reuseAssets"] = reuse_assets
+        changed = True
+
     entry_submitted_at = str(theme_entry.get("submittedAt") or "").strip()
     if entry_submitted_at and not str(theme_info.get("submittedAt") or "").strip():
         theme_info["submittedAt"] = entry_submitted_at
@@ -809,6 +842,8 @@ def _sync_theme_info(config: dict[str, Any], theme_entry: dict[str, Any], *, for
         key: theme_info.get(key, "")
         for key in ("title", "author", "authorUrl", "description", "externalDownloadUrl")
     }
+    if isinstance(theme_info.get("reuseAssets"), bool):
+        ordered_theme_info["reuseAssets"] = theme_info["reuseAssets"]
     for key, value in theme_info.items():
         if key not in ordered_theme_info:
             ordered_theme_info[key] = value

@@ -230,6 +230,33 @@
         return `Themes from this author are not allowed because "${reason}".`;
     }
 
+    /* Asset reuse is a narrower permission than being listed: a theme can stay
+       in the gallery and still refuse to lend its artwork to another theme.
+       Author/folder opt-outs revoke both, because an opted-out theme is not
+       offered anywhere in the Studio. */
+    function themeAssetReuseAllowed(themeOrOpts) {
+        const o = themeOrOpts && typeof themeOrOpts === 'object' ? themeOrOpts : {};
+        const theme = o.theme && typeof o.theme === 'object' ? o.theme : o;
+        if (listingHidden(o).hidden) return false;
+        if (theme.reuseAssets === false) return false;
+        if (theme.assetReuse === false || theme.allowAssetReuse === false) return false;
+        if (theme.assetReuseOptOut === true) return false;
+        const cfg = theme.rawConfig && typeof theme.rawConfig === 'object' ? theme.rawConfig : null;
+        if (cfg) {
+            for (const key of ['theme_info', 'source_info']) {
+                const block = cfg[key];
+                if (!block || typeof block !== 'object') continue;
+                if (block.reuseAssets === false || block.assetReuse === false) return false;
+            }
+        }
+        return true;
+    }
+
+    function filterReusableThemes(themes) {
+        if (!Array.isArray(themes)) return [];
+        return themes.filter((theme) => themeAssetReuseAllowed({ theme: theme }));
+    }
+
     function uploadPolicyForAuthor(authorRaw) {
         const author = normAuthor(authorRaw);
         const blockAuthors = getBlockAuthorMap();
@@ -263,6 +290,8 @@
         listingHidden,
         isPubliclyListed,
         filterPublicThemes,
+        themeAssetReuseAllowed,
+        filterReusableThemes,
         readAuthorFromTheme,
         uploadPolicyForAuthor,
         blockNotAllowedMessage,

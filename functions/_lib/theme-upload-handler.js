@@ -77,6 +77,13 @@ function sanitizeClientTimestamp(value) {
   return raw;
 }
 
+function normalizeChangeSummary(value) {
+  return String(value || "")
+    .replace(/\r\n?/g, "\n")
+    .trim()
+    .slice(0, 2000);
+}
+
 function hasReservedAuthorName(value) {
   const key = normalizeAuthorKey(value);
   if (!key) return true;
@@ -429,6 +436,14 @@ export async function handleUploadPost(request, env) {
       .replace(/[\u0000-\u001f<>:"|?*]/g, "")
       .trim()
       .slice(0, 120);
+    const changeSummary = normalizeChangeSummary(form.get("changeSummary"));
+    const reuseAssets = !/^(0|false|no|off)$/i.test(String(form.get("reuseAssets") || "1").trim());
+    if (isUpdateIntent && !changeSummary) {
+      return jsonResponse(
+        { error: "Describe what changed in this update so gallery maintainers can review it." },
+        400
+      );
+    }
 
     let directFiles = [];
     if (typeof directFilesRaw === "string" && directFilesRaw.trim()) {
@@ -575,6 +590,8 @@ export async function handleUploadPost(request, env) {
           themeTitle: themeTitle || "",
           submissionIntent,
           targetFolder: targetFolder || "",
+          changeSummary: isUpdateIntent ? changeSummary : "",
+          reuseAssets,
           clientSubmittedAt: clientSubmittedAt || "",
           originalSubmittedAt: isUpdateIntent ? originalSubmittedAt || "" : "",
         },
@@ -633,13 +650,16 @@ export async function handleUploadPost(request, env) {
       themeTitle ? `- Title (from config): ${themeTitle}` : null,
       themeAuthor ? `- Author (from config): ${themeAuthor}` : null,
       clientSubmittedAt ? `- Submitted (client): ${clientSubmittedAt}` : null,
+      reuseAssets ? "- Asset reuse: allowed" : "- **Asset reuse:** opted out — assets are hidden from other themes' Studio pickers.",
       isUpdateIntent && originalSubmittedAt
         ? `- Originally submitted: ${originalSubmittedAt}`
         : null,
       isUpdateIntent
         ? `- **Submission intent:** update${targetFolder ? ` of the existing folder \`${targetFolder}\`` : ""} — this PR stays open for a maintainer and is never auto-merged.`
         : "- **Submission intent:** new theme — eligible for automatic merge once validation passes.",
-      "",
+      isUpdateIntent ? "## What changed" : null,
+      isUpdateIntent ? changeSummary : null,
+      isUpdateIntent ? "" : null,
       "**Automatic submission policy:**",
       "- Automatic submission only when `scripts/validate_theme_pr.py` passes.",
       "- If your theme’s **folder name** matches an existing gallery theme and the **author is the same** (or both unknown), this counts as an **update** — it stays with the team for manual review.",

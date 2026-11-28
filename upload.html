@@ -858,6 +858,21 @@
                     </label>
                 </div>
 
+                <div class="row" id="change-summary-row" hidden>
+                    <label for="change-summary">What changed? <span class="hint" style="display:inline;font-weight:400;">Required for updates</span></label>
+                    <textarea id="change-summary" name="changeSummary" rows="3" maxlength="2000" placeholder="e.g. Added the Y2 File Manager icon and refreshed the Bluetooth row. New wallpaper, same layout and colours."></textarea>
+                    <p class="hint">Maintainers use this as the review note in the automated pull request. Say what you changed and anything they should check.</p>
+                </div>
+
+                <div class="row" id="reuse-assets-row">
+                    <label class="variation-row" style="margin-top:0;align-items:flex-start;">
+                        <input id="reuse-assets-allowed" name="reuseAssets" type="checkbox" checked />
+                        <span><strong>Allow other gallery themes to reuse this theme's artwork</strong><br />
+                            Other creators can import these icons and backgrounds with “Swap from another theme”. Turning this off keeps the theme listed but hides its assets from their pickers. Opting the theme out of the gallery always opts its assets out too.</span>
+                    </label>
+                    <p class="hint">This is written to <code>theme_info.reuseAssets</code> in <code>config.json</code> as well as the gallery listing, so exports and the device agree.</p>
+                </div>
+
                 <input type="hidden" name="themeTitle" id="field-theme-title" value="" />
                 <input type="hidden" name="themeAuthor" id="field-theme-author" value="" />
 
@@ -938,6 +953,12 @@
                     <label class="variation-row" style="margin-top:0;">
                         <input id="removal-blacklist-optout" name="blacklistOptOut" type="checkbox" />
                         <span>Also ask us to block future re-uploads of this theme.</span>
+                    </label>
+                </div>
+                <div class="row">
+                    <label class="variation-row" style="margin-top:0;">
+                        <input id="removal-reuse-optout" name="assetReuseOptOut" type="checkbox" checked />
+                        <span>Do not let other themes reuse this theme's artwork if it is restored or re-uploaded.</span>
                     </label>
                 </div>
                 <button id="removal-submit-btn" type="submit" class="btn btn-primary"><i class="fa-solid fa-trash-can" style="margin-right: 6px;"></i>Submit removal request</button>
@@ -1708,6 +1729,7 @@
                         delete themeInfo.updatedAt;
                     }
                 }
+                themeInfo.reuseAssets = reuseAssetsAllowed();
                 let nextParsed = { ...entry.parsed, theme_info: themeInfo };
                 if (isRootThemeConfigPath(p)) {
                     const gallery = { ...(nextParsed.gallery || {}) };
@@ -1760,6 +1782,13 @@
         const editNotice = document.getElementById("edit-notice");
         const editFolderEl = editNotice && editNotice.querySelector("[data-edit-folder]");
         const editCatalogTitleEl = editNotice && editNotice.querySelector("[data-edit-catalog-title]");
+        const changeSummaryRow = document.getElementById("change-summary-row");
+        const changeSummaryField = document.getElementById("change-summary");
+        const reuseAssetsField = document.getElementById("reuse-assets-allowed");
+
+        function reuseAssetsAllowed() {
+            return !reuseAssetsField || reuseAssetsField.checked !== false;
+        }
         const fieldThemeTitle = document.getElementById("field-theme-title");
         const fieldThemeAuthor = document.getElementById("field-theme-author");
         const authorPolicyBanner = document.getElementById("author-policy-banner");
@@ -2530,6 +2559,9 @@
         function syncCollisionUi() {
             if (!editNotice) return;
             const { hasCollision, isEdit, hits } = analyzeCollision();
+            if (changeSummaryRow) {
+                changeSummaryRow.hidden = !(metadataSubmitScenario() || (hasCollision && isEdit));
+            }
             if (!hasCollision) {
                 editNotice.hidden = true;
                 if (editAck) editAck.checked = false;
@@ -2546,6 +2578,17 @@
                 if (editAck) editAck.checked = false;
             }
             refreshBatchThemePanel();
+        }
+
+        function requireChangeSummary() {
+            const summary = changeSummaryField ? String(changeSummaryField.value || "").trim() : "";
+            if (summary) return summary;
+            setStatus("Describe what changed before sending an update or a details change.", false);
+            if (changeSummaryField) {
+                if (changeSummaryRow) changeSummaryRow.hidden = false;
+                changeSummaryField.focus();
+            }
+            return "";
         }
 
         let uploadMode = "none"; // "zip" | "folder" | "none"
@@ -2772,6 +2815,7 @@
                     `Catalog author: ${String(fields.catalogAuthor || "").trim()}`,
                     `Requester / handle: ${String(fields.requesterName || "").trim() || "(none)"}`,
                     `Blacklist opt-out: ${fields.blacklistOptOut ? "yes" : "no"}`,
+                    `Asset reuse opt-out: ${fields.assetReuseOptOut ? "yes" : "no"}`,
                     "",
                     "Reason / notes:",
                     String(fields.reason || "").trim() || "(none)",
@@ -2783,6 +2827,7 @@
                 requester_name: String(fields.requesterName || ""),
                 reason: String(fields.reason || ""),
                 blacklist_opt_out: fields.blacklistOptOut ? "yes" : "no",
+                asset_reuse_opt_out: fields.assetReuseOptOut ? "yes" : "no",
             });
         }
 
@@ -2797,7 +2842,8 @@
                 const confirmContactEmail = String(document.getElementById("removal-confirm-contact-email")?.value || "").trim();
                 const reason = String(document.getElementById("removal-reason")?.value || "").trim();
                 const requester = String(document.getElementById("removal-requester")?.value || "").trim();
-                const blacklistOptOut = !!document.getElementById("removal-blacklist-optout")?.checked;
+                                    const blacklistOptOut = !!document.getElementById("removal-blacklist-optout")?.checked;
+                    const assetReuseOptOut = document.getElementById("removal-reuse-optout")?.checked !== false;
                 if (!folder) {
                     setRemovalStatus('Missing theme folder. Use a link with ?folder=YourFolder in the URL.', false);
                     return;
@@ -2835,6 +2881,7 @@
                     fd.set("reason", reason);
                     fd.set("requester", requester);
                     fd.set("blacklistOptOut", blacklistOptOut ? "1" : "");
+                    fd.set("assetReuseOptOut", assetReuseOptOut ? "1" : "0");
                     fd.set("clientSubmittedAt", clientIsoTimestamp(new Date()));
                     const res = await fetch(window.removalThemeEndpoint(), {
                         method: "POST",
@@ -2856,6 +2903,7 @@
                             requesterName: requester,
                             reason,
                             blacklistOptOut,
+                            assetReuseOptOut,
                         });
                         if (fab.skipped) {
                             fabNote = "\n\n(Email notification skipped: FabForm removal URL is not configured in page meta.)";
@@ -2863,15 +2911,18 @@
                     } catch (fabErr) {
                         fabNote = `\n\n(Submission was created, but FabForm notification failed: ${String(fabErr && fabErr.message ? fabErr.message : fabErr)})`;
                     }
+                    const prMatch = link ? link.match(/\/pull\/(\d+)/) : null;
+                    const remTrack = prMatch
+                        ? "/submission.html?pr=" + prMatch[1] + "&folder=" + encodeURIComponent(folder)
+                        : link;
                     setRemovalStatus(
-                        link
-                            ? `Removal request created. We may email you to verify you represent the listed author.\nTrack it here:\n${link}${fabNote}`
+                        remTrack
+                            ? `Removal request created. We may email you to verify you represent the listed author.\nTrack it here:\n${remTrack}${fabNote}`
                             : `Removal request created. We may email you to verify you represent the listed author.${fabNote}`,
                         true
                     );
                     if (typeof window.openY1DonatePanel === "function") {
                         const removedTitle = String(payload.catalogTitle || document.getElementById("removal-catalog-name")?.textContent || folder || "").trim();
-                        const prMatch = link ? link.match(/\/pull\/(\d+)/) : null;
                         setTimeout(() => {
                             window.openY1DonatePanel({
                                 action: "removal",
@@ -3091,6 +3142,11 @@
         }
 
         function renderThemeInfoEditors() {
+            if (reuseAssetsField) {
+                const rootEntry = themeInfoEntries.find((entry) => isRootThemeConfigPath(entry.path)) || themeInfoEntries[0];
+                const saved = rootEntry && rootEntry.themeInfo ? rootEntry.themeInfo.reuseAssets : undefined;
+                reuseAssetsField.checked = saved !== false;
+            }
             if (!themeInfoEntries.length) {
                 metaEditor.classList.remove("show");
                 metaEditorList.innerHTML = "";
@@ -3752,7 +3808,8 @@
                                 author: String(existing.author || ""),
                                 authorUrl: String(existing.authorUrl || ""),
                                 description: String(existing.description || ""),
-                                externalDownloadUrl: String(existing.externalDownloadUrl || "")
+                                externalDownloadUrl: String(existing.externalDownloadUrl || ""),
+                                reuseAssets: existing.reuseAssets !== false
                             },
                             parsed
                         });
@@ -3821,7 +3878,8 @@
                             author: String(existing.author || ""),
                             authorUrl: String(existing.authorUrl || ""),
                             description: String(existing.description || ""),
-                            externalDownloadUrl: String(existing.externalDownloadUrl || "")
+                            externalDownloadUrl: String(existing.externalDownloadUrl || ""),
+                            reuseAssets: existing.reuseAssets !== false
                         },
                         parsed
                     });
@@ -3855,7 +3913,8 @@
                             author: String(existing.author || ""),
                             authorUrl: String(existing.authorUrl || ""),
                             description: String(existing.description || ""),
-                            externalDownloadUrl: String(existing.externalDownloadUrl || "")
+                            externalDownloadUrl: String(existing.externalDownloadUrl || ""),
+                            reuseAssets: existing.reuseAssets !== false
                         },
                         parsed
                     }
@@ -3908,6 +3967,8 @@
             if (!themeInfoEntries.length) {
                 throw new Error("Could not load theme metadata editor values for this folder.");
             }
+            const changeSummary = requireChangeSummary();
+            if (!changeSummary) return;
             const entry = themeInfoEntries[0];
             const title = String(entry.themeInfo.title || "").trim();
             const author = String(entry.themeInfo.author || "").trim();
@@ -3927,6 +3988,8 @@
                 (listingRow && listingRow.submittedAt ? String(listingRow.submittedAt).trim() : "") ||
                 lookupClientSubmissionDate(themeFolderParam, titleForListing, author);
             const payload = {
+                changeSummary,
+                reuseAssets: reuseAssetsAllowed(),
                 clientSubmittedAt: metaClientSubmittedAt,
                 originalSubmittedAt: metaOriginalSubmittedAt || undefined,
                 requestedBy: author || (listingRow && listingRow.author ? String(listingRow.author).trim() : ""),
@@ -4648,13 +4711,17 @@
                         ? String(collForIntent.hits[0].folder || "")
                         : String(themeFolderParam || ""))
                     : "";
+                const changeSummary = isUpdateSubmission ? requireChangeSummary() : "";
+                if (isUpdateSubmission && !changeSummary) return;
                 const clientSubmittedAt = clientIsoTimestamp(new Date());
                 const originalSubmittedAt = isUpdateSubmission
                     ? resolveUploadOriginalSubmittedAt(existingFolder, ta.title, ta.author)
                     : "";
                 data.set("clientSubmittedAt", clientSubmittedAt);
+                data.set("reuseAssets", reuseAssetsAllowed() ? "1" : "0");
                 if (isUpdateSubmission) {
                     data.set("submissionIntent", "update");
+                    data.set("changeSummary", changeSummary);
                     if (existingFolder) data.set("targetFolder", existingFolder);
                     if (originalSubmittedAt) data.set("originalSubmittedAt", originalSubmittedAt);
                 }

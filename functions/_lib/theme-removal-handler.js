@@ -180,6 +180,7 @@ export async function handleRemovalPost(request, env) {
     const contactEmail = String(form.get("contactEmail") || "").trim();
     const confirmContactEmail = String(form.get("confirmContactEmail") || "").trim();
     const blacklistOptOut = /^(1|true|yes|on)$/i.test(String(form.get("blacklistOptOut") || "").trim());
+    const assetReuseOptOut = /^(1|true|yes|on)$/i.test(String(form.get("assetReuseOptOut") || "").trim());
 
     if (!folderRaw) {
       return jsonResponse({ error: "Missing folder name." }, 400);
@@ -402,6 +403,7 @@ export async function handleRemovalPost(request, env) {
       clientSubmittedAt ? `- **Submitted (client):** ${clientSubmittedAt}` : null,
       safeReason ? `- **Reason:** ${safeReason}` : null,
       `- **Blacklist preference:** ${blacklistOptOut ? "Requested (block re-uploads)" : "Not requested"}`,
+      `- **Asset reuse preference:** ${assetReuseOptOut ? "Opted out (hide from other themes)" : "Allowed if restored"}`,
       "",
       "The submitter confirmed the **listed title** (and **author**, if listed) before this request was created.",
       "",

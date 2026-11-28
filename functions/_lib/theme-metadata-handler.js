@@ -17,8 +17,16 @@ const LISTING_KEYS = new Set([
   "externalDownloadUrl",
   "sortName",
   "searchText",
+  "reuseAssets",
 ]);
-const THEME_INFO_KEYS = new Set(["title", "author", "authorUrl", "description", "externalDownloadUrl"]);
+const THEME_INFO_KEYS = new Set([
+  "title",
+  "author",
+  "authorUrl",
+  "description",
+  "externalDownloadUrl",
+  "reuseAssets",
+]);
 
 const RESERVED_TOP = new Set([
   "scripts",
@@ -135,6 +143,13 @@ function sanitizeClientTimestamp(value) {
   return raw;
 }
 
+function normalizeChangeSummary(value) {
+  return String(value || "")
+    .replace(/\r\n?/g, "\n")
+    .trim()
+    .slice(0, 2000);
+}
+
 const BLOCKED_AUTHOR_KEYS = new Set([
   "community",
   "user",
@@ -204,6 +219,15 @@ function buildSearchText(row) {
     .trim();
 }
 
+function normalizeReuseAssets(value) {
+  if (typeof value === "boolean") return value;
+  const s = String(value ?? "").trim().toLowerCase();
+  if (!s) return null;
+  if (["1", "true", "yes", "on", "allow", "allowed"].includes(s)) return true;
+  if (["0", "false", "no", "off", "deny", "denied"].includes(s)) return false;
+  return null;
+}
+
 function normalizeListingFromThemeInfo(themeInfo, listing) {
   const safeListing = listing && typeof listing === "object" ? listing : {};
   const safeThemeInfo = themeInfo && typeof themeInfo === "object" ? themeInfo : {};
@@ -223,6 +247,11 @@ function normalizeListingFromThemeInfo(themeInfo, listing) {
     }
     if (key === "author") {
       out[key] = normalizeSpaces(raw);
+      continue;
+    }
+    if (key === "reuseAssets") {
+      const reuse = normalizeReuseAssets(raw);
+      if (reuse !== null) out[key] = reuse;
       continue;
     }
     out[key] = asTrimmedString(raw);
@@ -268,8 +297,16 @@ export async function handleMetadataPost(request, env) {
     const clientSubmittedAt = sanitizeClientTimestamp(body.clientSubmittedAt);
     const bodyOriginalSubmittedAt = sanitizeClientTimestamp(body.originalSubmittedAt);
     const requestedByRaw = normalizeSpaces(body.requestedBy || "");
+    const bodyReuseAssets = normalizeReuseAssets(body.reuseAssets);
+    const changeSummary = normalizeChangeSummary(body.changeSummary);
     if (!items.length) {
       return jsonResponse({ error: "Provide a non-empty items array." }, 400);
+    }
+    if (!changeSummary) {
+      return jsonResponse(
+        { error: "Describe what changed so the gallery maintainers can review this details update." },
+        400
+      );
     }
     if (items.length > maxItems) {
       return jsonResponse({ error: `At most ${maxItems} theme(s) per metadata request.` }, 400);
@@ -307,6 +344,16 @@ export async function handleMetadataPost(request, env) {
 
       const themeInfo = raw.themeInfo && typeof raw.themeInfo === "object" ? raw.themeInfo : {};
       const listing = raw.listing && typeof raw.listing === "object" ? raw.listing : null;
+      const explicitReuse = normalizeReuseAssets(
+        raw.reuseAssets !== undefined
+          ? raw.reuseAssets
+          : themeInfo.reuseAssets !== undefined
+            ? themeInfo.reuseAssets
+            : listing && listing.reuseAssets !== undefined
+              ? listing.reuseAssets
+              : undefined
+      );
+      const effectiveReuse = explicitReuse !== null ? explicitReuse : bodyReuseAssets;
 
       let folder = requestedFolder;
       let path = `${folder}/config.json`;
@@ -379,8 +426,14 @@ export async function handleMetadataPost(request, env) {
           nextTi[k] = author;
           continue;
         }
+        if (k === "reuseAssets") {
+          const reuse = normalizeReuseAssets(v);
+          if (reuse !== null) nextTi[k] = reuse;
+          continue;
+        }
         nextTi[k] = typeof v === "string" ? v.trim() : String(v ?? "");
       }
+      if (effectiveReuse !== null) nextTi.reuseAssets = effectiveReuse;
       const nextConfig = { ...config, theme_info: nextTi };
       const itemAuthor = normalizeSpaces(nextTi.author || block.author || "");
       if (itemAuthor && !discoveredAuthors.includes(itemAuthor)) {
@@ -404,6 +457,7 @@ export async function handleMetadataPost(request, env) {
         }
       }
       const normalizedListing = normalizeListingFromThemeInfo(themeInfo, listing);
+      if (effectiveReuse !== null) normalizedListing.reuseAssets = effectiveReuse;
       if (normalizedListing.author !== undefined && hasReservedAuthorName(normalizedListing.author)) {
         return jsonResponse(
           {
@@ -452,7 +506,7 @@ export async function handleMetadataPost(request, env) {
       }
       for (const k of Object.keys(put.listing)) {
         if (!LISTING_KEYS.has(k)) continue;
-        row[k] = asTrimmedString(put.listing[k]);
+        row[k] = k === "reuseAssets" ? !!put.listing[k] : asTrimmedString(put.listing[k]);
       }
       if (row.name) {
         row.sortName = asTrimmedString(row.name).toLowerCase();
@@ -546,6 +600,13 @@ export async function handleMetadataPost(request, env) {
       effectiveAuthor ? `- Author: ${effectiveAuthor}` : null,
       clientSubmittedAt ? `- Submitted (client): ${clientSubmittedAt}` : null,
       effectiveOriginalSubmittedAt ? `- Originally submitted: ${effectiveOriginalSubmittedAt}` : null,
+      bodyReuseAssets === false || puts.some((p) => p._listingUpdate && p.listing.reuseAssets === false)
+        ? "- **Asset reuse:** opted out — assets are hidden from other themes' Studio pickers."
+        : null,
+      "",
+      "## What changed",
+      "",
+      changeSummary,
       "",
       "**Changed paths:**",
       ...fileCommits.map((p) => `- \`${p.path}\``),
