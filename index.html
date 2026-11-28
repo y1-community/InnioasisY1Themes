@@ -117,24 +117,34 @@
         .gallery-controls { min-height: 87px; }
         .site-compat-banner { min-height: 41px; }
 
+        /* Card height follows the reader's text-size preference: the media
+           frame is fixed, while the text block around it can grow. */
+        :root {
+            --gallery-card-height: calc(540px + 12.5rem);
+        }
+
         .theme-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
             gap: 16px;
             margin-top: 18px;
-            /* One row of cards is a fixed height, so replacing a skeleton row
-               with real cards does not resize the page (CLS). */
-            grid-auto-rows: minmax(392px, auto);
+            /* One fixed row height for skeletons and real cards. Swapping a
+               shimmer placeholder for a populated card therefore cannot move
+               anything on the page, and late screenshots have nowhere to push
+               the layout. */
+            grid-auto-rows: var(--gallery-card-height, 710px);
         }
 
         .theme-card,
         .theme-card--skeleton {
-            min-height: 392px;
+            height: var(--gallery-card-height, 710px);
+            min-height: 0;
         }
 
-        @media (max-width: 640px) {
-            .theme-grid { grid-auto-rows: minmax(360px, auto); }
-            .theme-card, .theme-card--skeleton { min-height: 360px; }
+        /* site-theme.css sets auto rows for this body class; keep the fixed
+           gallery rhythm here where the card height is known. */
+        body.site-themes-app #theme-grid.theme-grid {
+            grid-auto-rows: var(--gallery-card-height, 710px);
         }
 
         .theme-card {
@@ -382,11 +392,12 @@
 
         .theme-card-title-row {
             display: flex;
-            flex-wrap: wrap;
+            flex-wrap: nowrap;
             align-items: baseline;
             justify-content: center;
             gap: 0.35rem 0.6rem;
             width: 100%;
+            min-height: 1.4em;
             text-align: center;
         }
 
@@ -486,18 +497,13 @@
             opacity: 0;
         }
 
-        .theme-preview-frame--cover-ready img.theme-card-cover {
+        .theme-card .theme-preview-frame.theme-preview-frame--cover-ready img.theme-card-cover {
             opacity: 1;
         }
 
-        /* A pre-rendered capture is the whole preview: reveal it without a
-           simulator mount. The rule above loses to the base `opacity: 0`
-           on specificity, so this needs the extra class. */
-        .theme-card .theme-preview-frame.theme-preview-frame--screenshot img.theme-card-cover {
-            opacity: 1;
-        }
-
-        .theme-card .theme-preview-frame.theme-preview-frame--screenshot .theme-card-media-skeleton,
+        /* A pre-rendered capture fades in when its bitmap is ready; until
+           then the shimmer stays visible inside the reserved 4:3 frame, so a
+           slow image never leaves a blank hole or changes the layout. */
         .theme-card .theme-preview-frame.theme-preview-frame--live-hover .theme-card-media-skeleton {
             display: none;
         }
@@ -543,21 +549,32 @@
             opacity: 1;
         }
 
+        /* Variants load after the card is painted. The control is an overlay,
+           so adding it later never changes the card height or the grid rows. */
         .theme-card-variant-row {
-            width: min(360px, 100%);
-            margin: 0 auto 8px;
-            padding: 0 2px;
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            z-index: 7;
+            width: auto;
+            max-width: calc(100% - 16px);
+            margin: 0;
+            padding: 4px 6px;
+            border-radius: 8px;
+            background: rgba(10, 12, 18, 0.78);
+            -webkit-backdrop-filter: blur(4px);
+            backdrop-filter: blur(4px);
             display: none;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
         }
 
         .theme-card-variant-row label {
             display: flex;
             align-items: center;
-            gap: 8px;
-            font-size: 0.82rem;
-            color: var(--text-secondary);
+            gap: 6px;
+            font-size: 0.72rem;
+            color: #f4f7ff;
             flex: 1;
             min-width: 0;
         }
@@ -565,6 +582,7 @@
         .theme-card-variant-select {
             flex: 1;
             min-width: 0;
+            max-width: 132px;
             background: var(--bg-card, #222733);
             border: 1px solid var(--site-border, rgba(255, 255, 255, 0.12));
             color: var(--text-primary, #eaf0ff);
@@ -581,17 +599,39 @@
             font-weight: 700;
             text-align: center;
             color: var(--text-primary, #f5f6fa);
+            line-height: 1.3;
+            min-width: 0;
+            max-width: 100%;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
         }
 
+        /* Three lines are reserved for every description, whether the copy is
+           one line, five lines, or still arriving from the locale file. */
         .theme-desc {
             font-size: 0.95rem;
+            line-height: 1.35;
             color: var(--text-secondary);
             text-align: center;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 3;
+            overflow: hidden;
+            width: 100%;
+            min-height: 4.05em;
+            max-height: 4.05em;
         }
 
         .theme-author {
             font-size: 0.85rem;
+            line-height: 1.5;
             color: var(--text-secondary);
+            max-width: 100%;
+            min-height: 1.5em;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
         }
 
         .muted-link {
@@ -1754,6 +1794,19 @@
         const supportDirectInstall = typeof window.showDirectoryPicker === 'function' && window.isSecureContext !== false;
         let selectedThemesFolder = null;
         let galleryCatalogThemes = [];
+        /* The catalogue is data, not DOM. Only the cards for the visible page
+           are built, so a 700-theme gallery keeps the node count of a
+           24-theme page and low-memory browsers stay responsive. */
+        let galleryModels = [];
+        let lastGalleryRenderSignature = '';
+        let lastGalleryMatched = [];
+        /* Rank is frozen when the listing is created (or when the reader
+           chooses a different sort). Later stats and screenshots update the
+           cards in place instead of reordering the list under the pointer. */
+        let gallerySortRank = new Map();
+        const galleryOnDeviceFolders = new Set();
+        const galleryGoldFolders = new Set();
+        const galleryVariantSelection = new Map();
         let bulkUpdateQueue = [];
         let bulkUpdateRunActive = false;
         let bulkUpdateAbortRequested = false;
@@ -2076,11 +2129,18 @@
             const folder = String((theme && theme.folder) || '').replace(/^\.\/+/, '').trim();
             const card = findGalleryCardByFolder(grid, folder);
             if (card) return readCardVariantInstallHints(card);
+            const savedVariant = folder ? galleryVariantSelection.get(folder) : '';
+            if (savedVariant) return { preferredVariant: savedVariant };
             return folder ? { preferredContentFolder: folder } : {};
         }
 
         function setCardOnDeviceState(card, onDevice) {
             if (!card) return;
+            const key = String(card.getAttribute('data-catalog-folder') || '').replace(/^\.\/+/, '').trim();
+            if (key) {
+                if (onDevice) galleryOnDeviceFolders.add(key);
+                else galleryOnDeviceFolders.delete(key);
+            }
             const status = card.querySelector('.theme-status');
             const di = card.querySelector('[data-direct-install-btn]');
             const show = !!(onDevice && selectedThemesFolder);
@@ -2106,6 +2166,7 @@
         }
 
         function clearAllCardsOnDeviceState() {
+            galleryOnDeviceFolders.clear();
             document.querySelectorAll('.theme-card').forEach((card) => setCardOnDeviceState(card, false));
         }
 
@@ -2113,6 +2174,7 @@
             if (!selectedThemesFolder) return;
             const grid = document.getElementById('theme-grid');
             const folder = String((theme && theme.folder) || '').replace(/^\.\/+/, '').trim();
+            if (folder) galleryOnDeviceFolders.add(folder);
             const card = findGalleryCardByFolder(grid, folder);
             if (!card) return;
             setCardOnDeviceState(card, true);
@@ -2508,91 +2570,217 @@
             }
         }
 
-        function applyFilters() {
-            const query = (searchInput && searchInput.value || '').trim().toLowerCase();
-            const onlyOn = onlyOnDeviceCheckbox && onlyOnDeviceCheckbox.checked;
-            const sourceV = sourceFilter ? String(sourceFilter.value || 'all') : 'all';
-            const authorV = authorFilter ? String(authorFilter.value || 'all') : 'all';
-            const sortV = sortFilter ? String(sortFilter.value || DEFAULT_GALLERY_SORT) : DEFAULT_GALLERY_SORT;
-            syncBestThemesButton();
-            const pageSize = Number(pageSizeSelect && pageSizeSelect.value || '24') || 24;
-            const cards = document.querySelectorAll('.theme-card');
-            const matched = [];
-            for (const card of cards) {
-                const hay = String(card.getAttribute('data-search') || '').toLowerCase();
-                const matches = !query || hay.includes(query);
-                const onDevice = !onlyOn || card.classList.contains('on-device');
-                const sourceType = String(card.getAttribute('data-source') || 'internal');
-                const sourcePass = sourceV === 'all' || sourceType === sourceV;
-                const cardAuthor = String(card.getAttribute('data-author') || '');
-                const authorPass = authorV === 'all' || cardAuthor === authorV;
-                const goldPass = !goldOnlyFilter || card.getAttribute('data-gold') === '1';
-                const visible = matches && onDevice && sourcePass && authorPass && goldPass;
-                card.style.display = visible ? '' : 'none';
-                if (visible) matched.push(card);
+        function galleryModelKey(theme) {
+            return String((theme && theme.folder) || '').replace(/^\.\/+/, '').trim();
+        }
+
+        function galleryModelStats(theme) {
+            const key = galleryModelKey(theme);
+            if (!key) return null;
+            try {
+                return window.ThemeAnalytics && typeof window.ThemeAnalytics.getStats === 'function'
+                    ? window.ThemeAnalytics.getStats(key)
+                    : null;
+            } catch (_) {
+                return null;
             }
+        }
 
-            const newestScore = (card) =>
-                cardMetric(card, 'data-downloads') +
-                cardMetric(card, 'data-rating-count') +
-                cardMetric(card, 'data-views');
-            const bestScore = (card) =>
-                cardMetric(card, 'data-downloads') +
-                cardMetric(card, 'data-views');
+        function galleryModelIsGold(theme) {
+            const key = galleryModelKey(theme);
+            if (key && galleryGoldFolders.has(key)) return true;
+            return String((theme && theme.compatibilityMedal) || '').toLowerCase() === 'gold';
+        }
 
-            matched.sort((a, b) => {
-                const nameA = String(a.getAttribute('data-name') || '');
-                const nameB = String(b.getAttribute('data-name') || '');
-                const authorA = String(a.getAttribute('data-author') || '');
-                const authorB = String(b.getAttribute('data-author') || '');
+        function galleryModelSearchText(theme) {
+            if (!theme._gallerySearch) {
+                theme._gallerySearch = `${safeText(theme.name)} ${safeText(theme.description)} ${safeText(theme.author)} ${safeText(theme.folder)} ${safeText(theme.searchText || '')}`.toLowerCase();
+            }
+            return theme._gallerySearch;
+        }
+
+        /* Only the current page is in the document. Building every card made
+           the browser lay out and paint the whole catalogue on load; keeping
+           the rest as data removes that cost without hiding any theme. */
+        function renderGalleryPage(grid, models) {
+            if (!grid) return;
+            const wanted = new Map();
+            models.forEach((model) => wanted.set(galleryModelKey(model), model));
+            const existing = new Map();
+            grid.querySelectorAll('.theme-card[data-catalog-folder]').forEach((card) => {
+                existing.set(card.getAttribute('data-catalog-folder'), card);
+            });
+            const reuse = existing.size === wanted.size && models.every((model) => existing.has(galleryModelKey(model)));
+            if (reuse) {
+                /* Same page, new order: move the existing nodes instead of
+                   rebuilding them, so covers and mounted previews survive. */
+                models.forEach((model) => grid.appendChild(existing.get(galleryModelKey(model))));
+                return;
+            }
+            existing.forEach((card) => {
+                if (galleryMediaObserver) {
+                    try { galleryMediaObserver.unobserve(card); } catch (_) {}
+                }
+                card.remove();
+            });
+            const fragment = document.createDocumentFragment();
+            models.forEach((model, index) => {
+                let card = null;
+                try {
+                    card = createCard(model, index < 12);
+                } catch (cardErr) {
+                    console.error('Failed to render theme card', model.folder || model.name, cardErr);
+                }
+                if (card) fragment.appendChild(card);
+            });
+            grid.appendChild(fragment);
+            hydrateRenderedGalleryCards(grid);
+        }
+
+        let galleryHydrateToken = 0;
+        function hydrateRenderedGalleryCards(grid) {
+            if (!grid) return;
+            if (window.Y1ThemesI18n && typeof window.Y1ThemesI18n.applyToCards === 'function') {
+                try { window.Y1ThemesI18n.applyToCards(); } catch (_) {}
+            }
+            if (!window.ThemeAnalytics || typeof window.ThemeAnalytics.mountMetricsBatch !== 'function') return;
+            const entries = [...grid.querySelectorAll('.theme-card[data-catalog-folder]')].map((card) => {
+                const folder = card.getAttribute('data-catalog-folder');
+                const el = card.querySelector('.y1-theme-metrics');
+                return folder && el ? { themeKey: folder, el } : null;
+            }).filter(Boolean);
+            if (!entries.length) return;
+            const token = ++galleryHydrateToken;
+            window.ThemeAnalytics.mountMetricsBatch(entries).then(() => {
+                if (token !== galleryHydrateToken) return;
+                if (typeof window.ThemeAnalytics.syncAllCardStats === 'function') {
+                    window.ThemeAnalytics.syncAllCardStats();
+                }
+            }).catch(() => {});
+        }
+
+        function galleryComparator(sortV) {
+            const statsByKey = new Map();
+            const statsFor = (model) => {
+                const key = galleryModelKey(model);
+                if (!statsByKey.has(key)) statsByKey.set(key, galleryModelStats(model) || {});
+                return statsByKey.get(key);
+            };
+            const metric = (model, name) => Number(statsFor(model)[name]) || 0;
+            const nameOf = (model) => String((model && model.name) || '');
+            const authorOf = (model) => String((model && model.author) || '');
+            const newestScore = (model) =>
+                metric(model, 'downloads') + metric(model, 'ratingCount') + metric(model, 'pageViews');
+            const bestScore = (model) =>
+                metric(model, 'downloads') + metric(model, 'pageViews');
+
+            return (a, b) => {
+                const nameA = nameOf(a);
+                const nameB = nameOf(b);
                 if (sortV === 'newest') {
                     return (
                         newestScore(a) - newestScore(b) ||
-                        cardMetric(a, 'data-downloads') - cardMetric(b, 'data-downloads') ||
-                        cardMetric(a, 'data-views') - cardMetric(b, 'data-views') ||
+                        metric(a, 'downloads') - metric(b, 'downloads') ||
+                        metric(a, 'pageViews') - metric(b, 'pageViews') ||
                         compareThemeTitles(nameA, nameB)
                     );
                 }
                 if (sortV === 'best') {
                     return (
                         bestScore(b) - bestScore(a) ||
-                        cardMetric(b, 'data-downloads') - cardMetric(a, 'data-downloads') ||
-                        cardMetric(b, 'data-views') - cardMetric(a, 'data-views') ||
-                        cardMetric(b, 'data-rating') - cardMetric(a, 'data-rating') ||
+                        metric(b, 'downloads') - metric(a, 'downloads') ||
+                        metric(b, 'pageViews') - metric(a, 'pageViews') ||
+                        metric(b, 'ratingAverage') - metric(a, 'ratingAverage') ||
                         compareThemeTitles(nameA, nameB)
                     );
                 }
                 if (sortV === 'name_desc') return compareThemeTitles(nameA, nameB, 'desc');
-                if (sortV === 'author_asc') return compareAuthorNames(authorA, authorB) || compareThemeTitles(nameA, nameB);
-                if (sortV === 'views_desc') return cardMetric(b, 'data-views') - cardMetric(a, 'data-views') || compareThemeTitles(nameA, nameB);
-                if (sortV === 'views_asc') return cardMetric(a, 'data-views') - cardMetric(b, 'data-views') || compareThemeTitles(nameA, nameB);
-                if (sortV === 'downloads_desc') return cardMetric(b, 'data-downloads') - cardMetric(a, 'data-downloads') || compareThemeTitles(nameA, nameB);
-                if (sortV === 'downloads_asc') return cardMetric(a, 'data-downloads') - cardMetric(b, 'data-downloads') || compareThemeTitles(nameA, nameB);
-                if (sortV === 'rating_desc') return cardMetric(b, 'data-rating') - cardMetric(a, 'data-rating') || compareThemeTitles(nameA, nameB);
-                if (sortV === 'rating_asc') return cardMetric(a, 'data-rating') - cardMetric(b, 'data-rating') || compareThemeTitles(nameA, nameB);
+                if (sortV === 'author_asc') return compareAuthorNames(authorOf(a), authorOf(b)) || compareThemeTitles(nameA, nameB);
+                if (sortV === 'views_desc') return metric(b, 'pageViews') - metric(a, 'pageViews') || compareThemeTitles(nameA, nameB);
+                if (sortV === 'views_asc') return metric(a, 'pageViews') - metric(b, 'pageViews') || compareThemeTitles(nameA, nameB);
+                if (sortV === 'downloads_desc') return metric(b, 'downloads') - metric(a, 'downloads') || compareThemeTitles(nameA, nameB);
+                if (sortV === 'downloads_asc') return metric(a, 'downloads') - metric(b, 'downloads') || compareThemeTitles(nameA, nameB);
+                if (sortV === 'rating_desc') return metric(b, 'ratingAverage') - metric(a, 'ratingAverage') || compareThemeTitles(nameA, nameB);
+                if (sortV === 'rating_asc') return metric(a, 'ratingAverage') - metric(b, 'ratingAverage') || compareThemeTitles(nameA, nameB);
                 return compareThemeTitles(nameA, nameB);
-            });
+            };
+        }
+
+        function rebuildGallerySortRank(sortV) {
+            const ordered = galleryModels.slice().sort(galleryComparator(sortV));
+            const rank = new Map();
+            ordered.forEach((model, index) => rank.set(galleryModelKey(model), index));
+            gallerySortRank = rank;
+        }
+
+        function applyFilters(options) {
             const grid = document.getElementById('theme-grid');
-            if (grid) {
-                matched.forEach((card) => grid.appendChild(card));
+            if (!grid || !galleryModels.length) return;
+            const query = (searchInput && searchInput.value || '').trim().toLowerCase();
+            const onlyOn = !!(onlyOnDeviceCheckbox && onlyOnDeviceCheckbox.checked);
+            const sourceV = sourceFilter ? String(sourceFilter.value || 'all') : 'all';
+            const authorV = authorFilter ? String(authorFilter.value || 'all') : 'all';
+            const sortV = sortFilter ? String(sortFilter.value || DEFAULT_GALLERY_SORT) : DEFAULT_GALLERY_SORT;
+            syncBestThemesButton();
+            const pageSize = Number(pageSizeSelect && pageSizeSelect.value || '24') || 24;
+
+            const matched = [];
+            for (const model of galleryModels) {
+                if (!model) continue;
+                const key = galleryModelKey(model);
+                if (query && galleryModelSearchText(model).indexOf(query) === -1) continue;
+                if (onlyOn && !(key && galleryOnDeviceFolders.has(key))) continue;
+                if (sourceV !== 'all' && String(model.sourceType || 'internal').toLowerCase() !== sourceV) continue;
+                if (authorV !== 'all' && String(model.author || '') !== authorV) continue;
+                if (goldOnlyFilter && !galleryModelIsGold(model)) continue;
+                matched.push(model);
             }
+
+            if (options && options.resort) rebuildGallerySortRank(sortV);
+            const fallbackOrder = galleryComparator(sortV);
+            const rankOf = (model) => {
+                const key = galleryModelKey(model);
+                return gallerySortRank.has(key) ? gallerySortRank.get(key) : Number.MAX_SAFE_INTEGER;
+            };
+            matched.sort((a, b) => {
+                const rankA = rankOf(a);
+                const rankB = rankOf(b);
+                if (rankA !== rankB) return rankA < rankB ? -1 : 1;
+                return fallbackOrder(a, b);
+            });
+
             const totalPages = Math.max(1, Math.ceil(matched.length / pageSize));
             if (currentPage > totalPages) currentPage = totalPages;
             const startIdx = (currentPage - 1) * pageSize;
             const endIdx = startIdx + pageSize;
-            matched.forEach((card, idx) => {
-                card.style.display = idx >= startIdx && idx < endIdx ? '' : 'none';
+            const visibleModels = matched.slice(startIdx, endIdx);
+            lastGalleryMatched = matched;
+
+            const visibleKeys = visibleModels.map((model) => {
+                const key = galleryModelKey(model);
+                return key +
+                    (key && galleryOnDeviceFolders.has(key) ? '*' : '') +
+                    (galleryModelIsGold(model) ? 'g' : '');
             });
+            const signature = [
+                currentPage, pageSize, sortV, query, sourceV, authorV,
+                onlyOn ? 1 : 0, goldOnlyFilter ? 1 : 0, matched.length, visibleKeys.join('|')
+            ].join('\u0001');
+            if (signature !== lastGalleryRenderSignature) {
+                lastGalleryRenderSignature = signature;
+                renderGalleryPage(grid, visibleModels);
+            }
+
             let midAd = document.getElementById('gallery-ad-mid');
-            if (!midAd && grid) {
+            if (!midAd) {
                 midAd = document.createElement('div');
                 midAd.id = 'gallery-ad-mid';
                 midAd.className = 'gallery-ad-container gallery-ad-mid gallery-ad--infeed';
                 midAd.setAttribute('aria-label', 'Sponsored');
                 midAd.setAttribute('data-ad-slot', 'gallery-mid');
             }
-            const visibleCards = matched.slice(startIdx, endIdx);
-            if (midAd && grid) {
+            const visibleCards = [...grid.querySelectorAll('.theme-card')];
+            if (midAd) {
                 if (visibleCards.length >= 6) {
                     const midIndex = Math.floor(visibleCards.length / 2);
                     grid.insertBefore(midAd, visibleCards[midIndex]);
@@ -2625,14 +2813,14 @@
         if (sortFilter) sortFilter.addEventListener('change', () => {
             syncBestThemesButton();
             currentPage = 1;
-            applyFilters();
+            applyFilters({ resort: true });
         });
         if (bestThemesBtn) bestThemesBtn.addEventListener('click', () => {
             if (!sortFilter) return;
             sortFilter.value = String(sortFilter.value || DEFAULT_GALLERY_SORT) === 'best' ? DEFAULT_GALLERY_SORT : 'best';
             syncBestThemesButton();
             currentPage = 1;
-            applyFilters();
+            applyFilters({ resort: true });
         });
         if (pageSizeSelect) pageSizeSelect.addEventListener('change', () => {
             currentPage = 1;
@@ -2679,30 +2867,18 @@
                     });
 
                     clearAllCardsOnDeviceState();
-                    const cards = document.querySelectorAll('.theme-card');
-                    for (const card of cards) {
-                        const themeRef = themeRecordFromCard(card);
-                        const di = card.querySelector('[data-direct-install-btn]');
+                    for (const themeRef of getBulkInstallableThemes()) {
+                        const key = String((themeRef && themeRef.folder) || '').replace(/^\.\/+/, '').trim();
+                        if (!key) continue;
                         try {
-                            if (!themeRef) throw new Error('no theme');
-                            let foundOnDevice = false;
                             for (const candidate of installFolderNameCandidates(themeRef)) {
                                 try {
                                     await selectedThemesFolder.getDirectoryHandle(candidate, { create: false });
-                                    foundOnDevice = true;
+                                    galleryOnDeviceFolders.add(key);
                                     break;
                                 } catch (_) {}
                             }
-                            if (!foundOnDevice) throw new Error('not on device');
-                            setCardOnDeviceState(card, true);
-                        } catch (e) {
-                            setCardOnDeviceState(card, false);
-                            if (di && selectedThemesFolder) {
-                                di.disabled = false;
-                                di.style.opacity = '1';
-                                di.style.cursor = 'pointer';
-                            }
-                        }
+                        } catch (_) {}
                     }
                     if (filterDiv) filterDiv.style.display = 'block';
                     if (onlyOnDeviceCheckbox) {
@@ -5130,6 +5306,11 @@
 
         function setGalleryCardGoldTitleBadge(card, visible) {
             if (!card) return;
+            const key = String(card.getAttribute('data-catalog-folder') || '').replace(/^\.\/+/, '').trim();
+            if (key) {
+                if (visible) galleryGoldFolders.add(key);
+                else galleryGoldFolders.delete(key);
+            }
             const b = card.querySelector('.theme-gold-title-badge');
             if (b) b.hidden = !visible;
             const corner = card.querySelector('.theme-preview-gold-badge');
@@ -5145,6 +5326,7 @@
                 if (String(t.compatibilityMedal || '').toLowerCase() !== 'gold') continue;
                 const folder = String(t.folder || '').replace(/^\.\/+/, '');
                 if (!folder) continue;
+                galleryGoldFolders.add(folder);
                 const card = findGalleryCardByFolder(grid, folder);
                 if (card) setGalleryCardGoldTitleBadge(card, true);
             }
@@ -5154,7 +5336,22 @@
             const hash = location.hash.replace('#', '').toLowerCase()
             if (!hash) return
 
-            const targetCard = document.getElementById(hash)
+            let targetCard = document.getElementById(hash)
+            if (!targetCard && lastGalleryMatched.length) {
+                const pageSize = Number(pageSizeSelect && pageSizeSelect.value || '24') || 24;
+                const index = lastGalleryMatched.findIndex((model) =>
+                    galleryModelKey(model).toLowerCase() === hash ||
+                    String((model && model.name) || '').toLowerCase().replace(/[^a-z0-9]+/g, '') === hash
+                );
+                if (index >= 0) {
+                    const page = Math.floor(index / pageSize) + 1;
+                    if (page !== currentPage) {
+                        currentPage = page;
+                        applyFilters();
+                        targetCard = document.getElementById(hash);
+                    }
+                }
+            }
             if (!targetCard) return
 
             targetCard.scrollIntoView({
@@ -5408,6 +5605,7 @@
             const applyNextScreenshot = async() => {
                 if (screenshotIdx < screenshotCandidates.length) {
                     img.removeAttribute('srcset');
+                    previewFrame.classList.remove('theme-preview-frame--cover-ready');
                     img.src = resolveScreenshotPath(screenshotCandidates[screenshotIdx] || '');
                     return;
                 }
@@ -5418,6 +5616,7 @@
                         if (!screenshotCandidates.includes(candidate)) screenshotCandidates.push(candidate);
                     }
                     if (screenshotIdx < screenshotCandidates.length) {
+                        previewFrame.classList.remove('theme-preview-frame--cover-ready');
                         img.src = resolveScreenshotPath(screenshotCandidates[screenshotIdx] || '');
                         return;
                     }
@@ -5439,6 +5638,7 @@
                 }
                 const enc = folderPath.split('/').filter(Boolean).map(encodeURIComponent).join('/');
                 usingGeneratedJpeg = true;
+                previewFrame.classList.remove('theme-preview-frame--cover-ready');
                 img.src = `./${enc}/cover-thumb.jpg`;
                 if (!saveData) {
                     img.srcset = `./${enc}/cover-thumb.jpg 320w, ./${enc}/cover.jpg 640w`;
@@ -5463,7 +5663,10 @@
                 previewFrame.classList.add('theme-preview-frame--screenshot');
                 previewFrame.classList.remove('theme-preview-frame--auto-hq');
                 if (simHost) simHost.style.display = 'none';
-                if (img.getAttribute('src') !== src) img.src = src;
+                if (img.getAttribute('src') !== src) {
+                    previewFrame.classList.remove('theme-preview-frame--cover-ready');
+                    img.src = src;
+                }
                 return true;
             };
             applyStaticScreenshot('');
@@ -5699,6 +5902,16 @@
             variantSpan.textContent = _t('Variant');
             const variantSelect = document.createElement('select');
             variantSelect.className = 'theme-card-variant-select';
+            const restoreSavedVariant = () => {
+                const saved = folderPath ? galleryVariantSelection.get(folderPath) : '';
+                if (!saved) return;
+                for (let oi = 0; oi < variantSelect.options.length; oi += 1) {
+                    if (variantSelect.options[oi].value === saved) {
+                        variantSelect.value = saved;
+                        return;
+                    }
+                }
+            };
             variantSelect.setAttribute('aria-label', _t('Theme variant for preview and download') || 'Theme variant for preview and download');
             const defOptV = document.createElement('option');
             defOptV.value = '';
@@ -5721,6 +5934,7 @@
             if (initialVariants.filter(Boolean).length) {
                 variantRow.style.display = 'flex';
             }
+            restoreSavedVariant();
 
             const loadCardVariants = async () => {
                 if (!folderPath || c.dataset.variantsArmed === '1') return;
@@ -5746,6 +5960,7 @@
                     if (variantSelect.options.length > 1) {
                         variantRow.style.display = 'flex';
                     }
+                    restoreSavedVariant();
                 } catch (e) {
                     console.warn('variant list failed', e);
                 }
@@ -5866,6 +6081,7 @@
             };
 
             variantSelect.addEventListener('change', () => {
+                if (folderPath) galleryVariantSelection.set(folderPath, String(variantSelect.value || '').trim());
                 updateCardThemeNameHref();
                 if (!folderPath || !window.Y1ThemePreview) return;
                 const seg = String(variantSelect.value || '').trim();
@@ -5906,7 +6122,9 @@
             if (themeTrans && themeTrans.description && themeTrans.description !== descText) {
                 d.textContent = themeTrans.description;
             } else if (isUnknownish(descText)) {
-                d.style.display = 'none';
+                /* Keep the reserved three-line block even when there is no
+                   copy, so theme cards stay the same height. */
+                d.textContent = '';
             } else {
                 d.textContent = descText;
                 if (!isEnLocale && window.Y1ThemesI18n && window.Y1ThemesI18n.showBadge) {
@@ -6025,6 +6243,9 @@
             c.insertBefore(variantRow, previewFrame);
             if (String(theme.compatibilityMedal || '').toLowerCase() === 'gold') {
                 setGalleryCardGoldTitleBadge(c, true);
+            }
+            if (folderPath && selectedThemesFolder && galleryOnDeviceFolders.has(folderPath)) {
+                setCardOnDeviceState(c, true);
             }
             if (theme.sourceType !== 'external' && folderPath) {
                 const corner = document.createElement('div');
@@ -6180,13 +6401,7 @@
                 });
             }
 
-            /* Building every card in one task keeps the main thread busy
-               before the first paint, which is why the header and footer
-               chrome can take seconds to appear on older hardware. The first
-               screenful renders straight away; the rest arrives in idle
-               slices, and every slice re-applies the active filters so a
-               search started mid-render still ends on the right results. */
-            const pendingCards = [];
+            galleryModels = [];
             filteredThemes.forEach(t => {
                 const merged = {
                     ...t,
@@ -6194,17 +6409,17 @@
                     hasIndexPage: t.sourceType === 'external' ? false : t.hasIndexPage !== false
                 };
                 if (merged.sourceType !== 'external' && merged.hasConfigFile === false) return;
-                pendingCards.push(merged);
+                galleryModels.push(merged);
             });
-            if (!pendingCards.length) {
+            if (!galleryModels.length) {
                 grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#94a3b8">Unable to display themes. Try refreshing the page.</p>';
                 return;
             }
 
-            /* Kick off the single-request stats preload immediately in parallel
-               with card rendering so Newest / Best sorts and download counts
-               appear right away instead of waiting for all 700+ cards first. */
-            const allAnalyticsFolders = pendingCards
+            /* One stats request covers the catalogue; only the visible page
+               becomes DOM, so Newest / Best sorting is data work rather than
+               hundreds of card builds on the main thread. */
+            const allAnalyticsFolders = galleryModels
                 .map((t) => String(t.folder || '').replace(/^\.\/+/, ''))
                 .filter(Boolean);
             const upfrontStatsPromise =
@@ -6217,74 +6432,22 @@
                       }).catch(() => {})
                     : Promise.resolve();
 
-            let cardsAdded = 0;
-            let cardCursor = 0;
-            let cardSliceHandle = 0;
-            const FIRST_CARD_SLICE = 24;
-            const CARD_SLICE = 24;
-
-            function renderCardSlice(count) {
-                const end = Math.min(cardCursor + count, pendingCards.length);
-                for (; cardCursor < end; cardCursor += 1) {
-                    const merged = pendingCards[cardCursor];
-                    try {
-                        grid.appendChild(createCard(merged, cardCursor < 12));
-                        cardsAdded += 1;
-                    } catch (cardErr) {
-                        console.error('Failed to render theme card', merged.folder || merged.name, cardErr);
-                    }
-                }
-                return cardCursor >= pendingCards.length;
-            }
-
-            function finishCardRender() {
-                /* The curated theme text is fetched after the cards exist, so
-                   apply it here as well as on the locale-change event. */
-                if (window.Y1ThemesI18n && typeof window.Y1ThemesI18n.load === 'function') {
-                    window.Y1ThemesI18n.load().then(() => window.Y1ThemesI18n.applyToCards());
-                }
-                applyFilters();
-                if (authorFilter && String(authorFilter.value || 'all') !== 'all') {
-                    syncAuthorFilterUi(authorFilter.value);
-                }
-
-                void (async () => {
-                    await upfrontStatsPromise;
-                    if (!window.ThemeAnalytics) return;
-                    const entries = [...grid.querySelectorAll('.theme-card')].map((card) => {
-                        const folder = card.getAttribute('data-catalog-folder');
-                        const el = card.querySelector('.y1-theme-metrics');
-                        return folder && el ? { themeKey: folder, el } : null;
-                    }).filter(Boolean);
-                    if (entries.length) {
-                        await window.ThemeAnalytics.mountMetricsBatch(entries);
-                        window.ThemeAnalytics.syncAllCardStats();
-                        applyFilters();
-                    }
-                })();
-
-                handleHashAutoDownload();
-            }
-
-            function scheduleCardSlice() {
-                const run = () => {
-                    cardSliceHandle = 0;
-                    const done = renderCardSlice(CARD_SLICE);
-                    applyFilters();
-                    if (done) finishCardRender();
-                    else scheduleCardSlice();
-                };
-                cardSliceHandle = (typeof window.requestIdleCallback === 'function')
-                    ? window.requestIdleCallback(run, { timeout: 250 })
-                    : window.setTimeout(run, 16);
-            }
-
-            renderCardSlice(FIRST_CARD_SLICE);
-            applyFilters();
+            lastGalleryRenderSignature = '';
+            applyFilters({ resort: true });
             if (authorFilter && String(authorFilter.value || 'all') !== 'all') {
                 syncAuthorFilterUi(authorFilter.value);
             }
-            scheduleCardSlice();
+
+            if (window.Y1ThemesI18n && typeof window.Y1ThemesI18n.load === 'function') {
+                window.Y1ThemesI18n.load().then(() => {
+                    if (window.Y1ThemesI18n && typeof window.Y1ThemesI18n.applyToCards === 'function') {
+                        window.Y1ThemesI18n.applyToCards();
+                    }
+                }).catch(() => {});
+            }
+
+            void upfrontStatsPromise;
+            handleHashAutoDownload();
             } catch (err) {
                 console.error('Gallery load failed', err);
                 clearThemeGridLoadingState(grid);
