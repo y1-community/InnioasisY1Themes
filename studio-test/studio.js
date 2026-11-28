@@ -99,8 +99,16 @@
         var parts = String(path || '').split('.');
         var node = object;
         for (var i = 0; i < parts.length - 1; i += 1) {
-            if (!node[parts[i]] || typeof node[parts[i]] !== 'object') node[parts[i]] = {};
-            node = node[parts[i]];
+            var current = node[parts[i]];
+            var nextIsIndex = /^\d+$/.test(String(parts[i + 1] || ''));
+            if (!current || typeof current !== 'object') {
+                /* Solar's wifi[] and battery[] are arrays. A generic writer that
+                   always made objects produced "wifi": {"0": "..."}, which the
+                   player cannot parse as a frame list. */
+                current = nextIsIndex ? [] : {};
+                node[parts[i]] = current;
+            }
+            node = current;
         }
         node[parts[parts.length - 1]] = value;
     }
@@ -354,7 +362,8 @@
             isCharging: false,
             playState: null,
             bluetoothState: null,
-            headsetState: null
+            headsetState: null,
+            wifiState: null
         },
         assetFilter: 'all',
         relatedAnchor: '',
@@ -367,6 +376,10 @@
         galleryBlobCache: Object.create(null),
         pendingAssetId: null,
         gallery: [],
+        /* Every catalogued theme, including opt-outs. `gallery` is the public
+           list used by the picker; `galleryAll` exists so a URL deep link to
+           an opted-out theme still opens it. */
+        galleryAll: [],
         byFolder: Object.create(null),
         galleryConfigs: Object.create(null),
         previewOk: false,
@@ -572,6 +585,13 @@
     var RECOVERY_DB = 'innioasis-studio';
     var RECOVERY_STORE = 'recovery';
     var RECOVERY_TTL = 7 * 24 * 60 * 60 * 1000;
+    /* The editor's view state is separate from the write-behind recovery
+       record. Choosing an asset, a Preview As launcher or a screen is not an
+       edit, but reloading the page must still come back to it. */
+    var WORKSPACE_PREFIX = 'y1-studio-workspace:v1:';
+    var PREVIEW_PREFS_KEY = 'y1-studio-preview-prefs:v1';
+    var WORKSPACE_TTL = 7 * 24 * 60 * 60 * 1000;
+    var workspaceTimer = null;
     var recoveryTimer = null;
     var recoveryDbPromise = null;
     /* Set when browser storage refuses to work, so the tab knows the edits are
@@ -708,6 +728,177 @@
             .catch(function () {
                 recoveryBroken = true;
             });
+    }
+
+    function workspaceKey(folder, variant) {
+        return WORKSPACE_PREFIX + String(folder || '') + '::' + String(variant || '').toLowerCase();
+    }
+
+    function workspaceStorage() {
+        try {
+            return window.sessionStorage;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function readWorkspace(folder, variant) {
+        var store = workspaceStorage();
+        if (!store || !folder) return null;
+        try {
+            var raw = store.getItem(workspaceKey(folder, variant));
+            if (!raw) return null;
+            var record = JSON.parse(raw);
+            if (!record || record.folder !== folder) return null;
+            if (record.variant !== String(variant || '')) return null;
+            if (record.savedAt && Date.now() - record.savedAt > WORKSPACE_TTL) {
+                store.removeItem(workspaceKey(folder, variant));
+                return null;
+            }
+            return record;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function previewSnapshotForWorkspace() {
+        var api = el.preview ? el.preview._y1TpApi : null;
+        if (!api || typeof api.snapshotState !== 'function') return null;
+        var snap = null;
+        try {
+            snap = api.snapshotState();
+        } catch (e) {
+            return null;
+        }
+        if (!snap) return null;
+        var clean = cloneJson(snap);
+        /* A dialog or a transient menu is not a place to come back to after a
+           reload; the screen behind it is. */
+        clean.dialogVisible = false;
+        clean.dialogTitle = '';
+        clean.dialogMessage = '';
+        clean.dialogOptions = [];
+        return clean;
+    }
+
+    function writeWorkspaceNow() {
+        if (state.sourceType !== 'gallery' || !state.folder || !state.config || !state.previewOk) return;
+        var store = workspaceStorage();
+        if (!store) return;
+        try {
+            store.setItem(
+                workspaceKey(state.folder, state.variant),
+                JSON.stringify({
+                    version: 1,
+                    savedAt: Date.now(),
+                    folder: state.folder,
+                    variant: state.variant || '',
+                    selectedAssetId: state.selectedAssetId || '',
+                    editIntent: state.editIntent || '',
+                    assetFilter: state.assetFilter || 'all',
+                    openTrays: cloneJson(state.openTrays || {}),
+                    assetListScrollTop: el.assetList ? el.assetList.scrollTop : null,
+                    previewState: previewSnapshotForWorkspace()
+                })
+            );
+        } catch (e) {}
+    }
+
+    function scheduleWorkspaceSave(delay) {
+        if (state.sourceType !== 'gallery' || !state.folder || !state.config) return;
+        if (workspaceTimer) window.clearTimeout(workspaceTimer);
+        workspaceTimer = window.setTimeout(function () {
+            workspaceTimer = null;
+            writeWorkspaceNow();
+        }, typeof delay === 'number' ? delay : 180);
+    }
+
+    function applyWorkspace(record) {
+        if (!record) return;
+        if (record.assetFilter === 'all' || record.assetFilter === 'missing' || record.assetFilter === 'changed') {
+            state.assetFilter = record.assetFilter;
+        }
+        if (record.openTrays && typeof record.openTrays === 'object') {
+            state.openTrays = cloneJson(record.openTrays);
+        }
+        /* Set before rebuildAssets so a path that still exists wins over the
+           default first row; a stale path falls back there naturally. */
+        if (record.selectedAssetId) state.selectedAssetId = String(record.selectedAssetId);
+    }
+
+    /* The intent answer changes what Submit does, so a reload after answering
+       it must not ask again as though nothing was decided. This mirrors
+       chooseEditIntent without toasting or marking the theme dirty. */
+    function applyWorkspaceEditIntent(record) {
+        var kind = record && record.editIntent;
+        if (kind !== 'own' && kind !== 'starting' && kind !== 'innioasis') return;
+        var listing = galleryListingForIntent();
+        if (kind === 'own' && !listing) kind = 'starting';
+        state.editIntent = kind;
+        if (kind === 'own') {
+            state.identity.answer = 'own';
+            state.identity.changeDetails = 'no';
+            state.ownUpdate = true;
+            applyOwnDetails();
+        } else {
+            state.identity.answer = 'other';
+            state.identity.changeDetails = '';
+            state.ownUpdate = false;
+            clearSubmitFields();
+        }
+        syncIdentity();
+        updateUpdateNotice();
+        syncEditIntent();
+    }
+
+    function restoreWorkspaceScroll(record) {
+        if (!record || typeof record.assetListScrollTop !== 'number') return;
+        window.requestAnimationFrame(function () {
+            if (el.assetList) el.assetList.scrollTop = Math.max(0, record.assetListScrollTop);
+        });
+    }
+
+    function readPreviewPrefs() {
+        try {
+            var raw = window.localStorage.getItem(PREVIEW_PREFS_KEY);
+            if (!raw) return null;
+            var prefs = JSON.parse(raw);
+            if (!prefs || !prefs.savedAt || Date.now() - prefs.savedAt > WORKSPACE_TTL) return null;
+            return prefs;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function loadPreviewPrefs() {
+        var prefs = readPreviewPrefs();
+        if (!prefs) return;
+        if (prefs.previewTargetId) state.previewTargetId = String(prefs.previewTargetId);
+        if (prefs.previewDeviceMode === 'both' || prefs.previewDeviceMode === 'y1' || prefs.previewDeviceMode === 'y2') {
+            state.previewDeviceMode = prefs.previewDeviceMode;
+        }
+        if (prefs.firmwareVersions && typeof prefs.firmwareVersions === 'object') {
+            if (prefs.firmwareVersions.y1) state.firmwareVersions.y1 = String(prefs.firmwareVersions.y1);
+            if (prefs.firmwareVersions.y2) state.firmwareVersions.y2 = String(prefs.firmwareVersions.y2);
+        }
+    }
+
+    function savePreviewPrefs() {
+        try {
+            window.localStorage.setItem(
+                PREVIEW_PREFS_KEY,
+                JSON.stringify({
+                    version: 1,
+                    savedAt: Date.now(),
+                    previewTargetId: state.previewTargetId,
+                    previewDeviceMode: state.previewDeviceMode,
+                    firmwareVersions: {
+                        y1: state.firmwareVersions.y1,
+                        y2: state.firmwareVersions.y2
+                    }
+                })
+            );
+        } catch (e) {}
     }
 
     /* The most recent unexpired session wins: that is the tab the reader left
@@ -1741,6 +1932,10 @@
             el.onboardingLead.textContent = fromUpload
                 ? 'Pick an existing gallery theme to use as a template, or drag and drop / browse a local folder or ZIP to edit in Studio and upload it to the gallery.'
                 : 'Design, remix, preview, and publish custom themes for your Innioasis Y1 or Y2 right in your browser — no desktop software required.';
+            if (window.matchMedia && window.matchMedia('(max-width: 760px)').matches) {
+                el.onboardingLead.textContent +=
+                    ' On a phone or square screen, Edit keeps a live player preview above your tools. The ☰ More menu holds theme switching, USB install and help.';
+            }
         }
         if (el.onboardingSuppress) {
             el.onboardingSuppress.checked = isOnboardingDismissed();
@@ -2007,6 +2202,7 @@
     }
 
     function boot() {
+        loadPreviewPrefs();
         initInstantTips();
         watchPreviewHighlight();
         bindEvents();
@@ -2034,7 +2230,15 @@
             openOnboarding('first');
         }
 
-        galleryIndexReady = loadGalleryIndex(false).then(function () {
+        var authorPolicyReady =
+            window.ThemeAuthorPolicy && typeof window.ThemeAuthorPolicy.ready === 'function'
+                ? window.ThemeAuthorPolicy.ready().catch(function () {})
+                : Promise.resolve();
+        galleryIndexReady = authorPolicyReady
+            .then(function () {
+                return loadGalleryIndex(false);
+            })
+            .then(function () {
             var handoffPromise = handoffDrop ? openPendingDropHandoff() : Promise.resolve(false);
             return handoffPromise.then(function (handledDrop) {
                 if (handledDrop) return;
@@ -2095,17 +2299,25 @@
             });
         });
         if (window.ThemeAuthorPolicy && typeof window.ThemeAuthorPolicy.ready === 'function') {
-            window.ThemeAuthorPolicy.ready().then(syncPolicy).catch(function () {});
+            authorPolicyReady.then(syncPolicy).catch(function () {});
         }
     }
 
     function applyGalleryIndex(data) {
-        state.gallery = data && Array.isArray(data.themes) ? data.themes.filter(function (t) {
+        state.galleryAll = data && Array.isArray(data.themes) ? data.themes.filter(function (t) {
             return t && t.folder;
         }) : [];
         state.byFolder = Object.create(null);
-        state.gallery.forEach(function (theme) {
+        state.galleryAll.forEach(function (theme) {
             state.byFolder[theme.folder] = theme;
+        });
+        /* Opted-out authors and folders are not offered for previewing or for
+           asset reuse. They stay in byFolder so an explicit folder URL (or a
+           local ZIP) can still open the package, which is the documented
+           archival exception. */
+        state.gallery = state.galleryAll.filter(function (theme) {
+            if (!window.ThemeAuthorPolicy || typeof window.ThemeAuthorPolicy.isPubliclyListed !== 'function') return true;
+            return window.ThemeAuthorPolicy.isPubliclyListed({ theme: theme });
         });
         populateThemeSelect('');
     }
@@ -2207,6 +2419,7 @@
         if (!initial) {
             el.panelScroll.scrollTop = 0;
             syncUrl();
+            scheduleWorkspaceSave(150);
         }
         each(document.querySelectorAll('[data-pane]'), function (pane) {
             if (pane.getAttribute('data-pane') !== mode) return;
@@ -2361,8 +2574,12 @@
 
     function loadGalleryTheme(folder, restoreRecord, variant) {
         if (!folder) return;
+        /* Leaving a theme is a natural reload boundary too: keep the row and
+           screen the reader was on before the package is replaced. */
+        writeWorkspaceNow();
         var requestedFolder = folder;
         var requestedVariant = String(variant || '').trim();
+        var workspaceRestore = readWorkspace(requestedFolder, requestedVariant);
         /* Drafts belong to the theme they were made in. */
         if (state.variantDraftsFolder !== folder) {
             state.variantDrafts = Object.create(null);
@@ -2457,9 +2674,16 @@
                     /* The package is read from the look's own folder, which is
                        the draft's source when the look is still in this tab. */
                     applyStoredThemeVariant(restoreRecord);
+                    /* The last row and screen are editor position, not theme
+                       content. They are restored after the package's own
+                       config and recovery snapshot, before the first paint. */
+                    applyWorkspace(workspaceRestore);
                     rebuildAssets();
                     updateChrome();
                     fillSubmitForm();
+                    /* fillSubmitForm starts a fresh intent; put back the answer
+                       saved with this editor position before Edit opens. */
+                    applyWorkspaceEditIntent(workspaceRestore);
                     applyBootMode(requestedFolder);
                     if (restoreRecord && restoreRecord.variantDraft !== true) finishRecovery(restoreRecord);
                     syncDraftDirty();
@@ -2470,7 +2694,12 @@
                         toast('Showing the latest version from GitHub while the live site finishes updating.');
                     }
                     syncY2FileManagerToast();
-                    return mountPreview({ freshView: true });
+                    return mountPreview({
+                        freshView: true,
+                        restoreSnapshot: workspaceRestore && workspaceRestore.previewState
+                    }).then(function () {
+                        restoreWorkspaceScroll(workspaceRestore);
+                    });
                 });
             })
             .catch(function (err) {
@@ -2752,6 +2981,7 @@
 
     function mountPreview(opts) {
         opts = opts || {};
+        syncPreviewTargetFirmware();
         if (!window.Y1ThemePreview || typeof window.Y1ThemePreview.mount !== 'function') {
             return Promise.reject(new Error('The preview engine did not load.'));
         }
@@ -2760,6 +2990,16 @@
             thumbRefreshTimer = null;
         }
         var mountSeq = ++previewMountSeq;
+        var restoreSnapshot =
+            opts.restoreSnapshot && typeof opts.restoreSnapshot === 'object'
+                ? cloneJson(opts.restoreSnapshot)
+                : null;
+        if (restoreSnapshot) {
+            restoreSnapshot.dialogVisible = false;
+            restoreSnapshot.dialogTitle = '';
+            restoreSnapshot.dialogMessage = '';
+            restoreSnapshot.dialogOptions = [];
+        }
         var prevApi = !opts.freshView && el.preview ? el.preview._y1TpApi : null;
         var prevSnap =
             prevApi && typeof prevApi.snapshotState === 'function'
@@ -2806,7 +3046,11 @@
             var api = el.preview ? el.preview._y1TpApi : null;
             var focusId = opts.focusAssetId || '';
             if (api) {
-                if (focusId) {
+                if (!focusId && restoreSnapshot && typeof api.restoreState === 'function') {
+                    /* Coming back from a reload: the reader's screen and menu
+                       row win over the simulator's Home default. */
+                    api.restoreState(restoreSnapshot);
+                } else if (focusId) {
                     /* Swapping the file under the element being edited must not
                        also navigate: the reader is looking at that screen. */
                     var keepScreen =
@@ -3227,6 +3471,7 @@
     function createColorRow(def) {
         var row = document.createElement('div');
         row.className = 'studio-color-row';
+        row.setAttribute('data-color-path', def.path);
         var label = document.createElement('label');
         label.textContent = def.label;
         var code = document.createElement('code');
@@ -3380,6 +3625,7 @@
         bluetoothConfig: 'Bluetooth',
         settingConfig: 'Settings',
         settingsConfig: 'Settings',
+        solarConfig: 'Solar',
         bootConfig: 'Boot and shutdown',
         clockConfig: 'Clock',
         calculatorConfig: 'Calculator',
@@ -3601,6 +3847,8 @@
         var key = String(path || '');
         if (/fontFamily$/i.test(key)) return null;
         if (key.indexOf('homePageConfig.') === 0) return { width: 166, height: 166, fit: 'contain-pad' };
+        /* Solar decodes config icons at a 292px maximum side. */
+        if (key.indexOf('solarConfig.') === 0) return { width: 292, height: 292, fit: 'contain-pad' };
         if (key === 'settingConfig.settingMask') return { width: 480, height: 360, fit: 'contain-pad' };
         if (key.indexOf('settingConfig.') === 0) return { width: 146, height: 146, fit: 'contain-pad' };
         if (
@@ -3974,7 +4222,30 @@
             ['fileConfig.musicIcon', 'Music file icon'],
             ['homePageConfig.fileManager', 'File manager icon'],
             ['homePageConfig.bluetooth', 'Bluetooth - Y1 Home'],
-            ['settingConfig.bluetooth', 'Bluetooth - Y2 Settings']
+            ['settingConfig.bluetooth', 'Bluetooth - Y2 Settings'],
+            ['solarConfig.appNow_Playing', 'Solar: Now Playing icon'],
+            ['solarConfig.appMusic', 'Solar: Music icon'],
+            ['solarConfig.appE_Book', 'Solar: E-Book icon'],
+            ['solarConfig.appRadio', 'Solar: Radio icon'],
+            ['solarConfig.appSettings', 'Solar: Settings icon'],
+            ['solarConfig.appPC_Upload', 'Solar: PC Upload icon'],
+            ['solarConfig.appPodcasts', 'Solar: Podcasts icon'],
+            ['solarConfig.appGet_Music', 'Solar: Get Music icon'],
+            ['solarConfig.appReach', 'Solar: Reach icon'],
+            ['solarConfig.settingsPlayback', 'Solar Settings: Playback icon'],
+            ['solarConfig.settingsFlow', 'Solar Settings: Flow icon'],
+            ['solarConfig.settingsDevice', 'Solar Settings: Device icon'],
+            ['solarConfig.settingsConnections', 'Solar Settings: Connections icon'],
+            ['solarConfig.settingsLibrary', 'Solar Settings: Library icon'],
+            ['solarConfig.settingsAppearance', 'Solar Settings: Appearance icon'],
+            ['solarConfig.settingsMedia', 'Solar Settings: Media icon'],
+            ['solarConfig.settingsReach', 'Solar Settings: Reach icon'],
+            ['solarConfig.settingsPower', 'Solar Settings: Power icon'],
+            ['solarConfig.settingsReset', 'Solar Settings: Reset icon'],
+            ['solarConfig.settingsUpdate', 'Solar Settings: Update icon'],
+            ['solarConfig.settingsReport_Issue', 'Solar Settings: Report Issue icon'],
+            ['solarConfig.settingsDonations', 'Solar Settings: Donations icon'],
+            ['solarConfig.settingsAbout', 'Solar Settings: About icon']
         ]
             .concat(Y2_OPTIONAL_SETTING_SLOTS)
             .forEach(function (optional) {
@@ -3987,6 +4258,27 @@
                     kind: 'image'
                 });
             });
+        /* Solar's Wi-Fi status glyph is a three-frame array. It reads
+           solarConfig.wifi first and statusConfig.wifi second, so both arrays
+           are exposed as optional slots; a Solar theme can fill either key. */
+        [
+            ['solarConfig.wifi', 'Solar: Wi-Fi signal'],
+            ['statusConfig.wifi', 'Wi-Fi signal']
+        ].forEach(function (optional) {
+            var base = optional[0];
+            var values = readPath(config || {}, base);
+            for (var wi = 0; wi < 3; wi += 1) {
+                var wifiPath = base + '.' + wi;
+                if (known[wifiPath]) continue;
+                defs.push({
+                    path: wifiPath,
+                    value: Array.isArray(values) && typeof values[wi] === 'string' ? values[wi].trim() : '',
+                    section: assetSection(base.split('.')[0]),
+                    label: optional[1] + ' ' + (wi + 1) + ' of 3 (' + ['weak', 'medium', 'strong'][wi] + ')',
+                    kind: 'image'
+                });
+            }
+        });
         /* Item chrome: always expose Item selected background, Item background,
            and Item right arrow so clicking left-side menu text or right-side
            icons can always focus and suggest them even on minimal configs. */
@@ -4321,6 +4613,9 @@
         { path: 'statusConfig.blConnected', label: 'Bluetooth connected', state: { bluetoothState: 'connected' } },
         { path: 'statusConfig.blConnecting', label: 'Bluetooth connecting', state: { bluetoothState: 'connecting' } },
         { path: 'statusConfig.blDisconnected', label: 'Bluetooth off', state: { bluetoothState: 'disconnected' } },
+        { path: 'solarConfig.wifi.0', label: 'Wi-Fi weak', state: { wifiState: '0' } },
+        { path: 'solarConfig.wifi.1', label: 'Wi-Fi medium', state: { wifiState: '1' } },
+        { path: 'solarConfig.wifi.2', label: 'Wi-Fi strong', state: { wifiState: '2' } },
         { path: 'statusConfig.headsetWithMic', label: 'Headset, with mic', state: { headsetState: 'withMic' } },
         { path: 'statusConfig.headsetWithoutMic', label: 'Headset, no mic', state: { headsetState: 'withoutMic' } },
         { path: 'statusConfig.playing', label: 'Playing', state: { playState: 'playing' } },
@@ -4347,10 +4642,23 @@
             '<strong>White</strong>' +
             '<span class="studio-hint">Fixed: the player draws the status bar text in white and ignores other values.</span>' +
             '</div>' +
+            '<div class="studio-status-solar" hidden>' +
+            '<label class="studio-inline-check">' +
+            '<input id="studio-solar-status-match" type="checkbox" />' +
+            '<span>Match the status bar text to list-item text</span>' +
+            '</label>' +
+            '<p class="studio-hint">Solar reads <code>solarConfig.enableStatus_Bar_Match_Font</code>. It uses <code>itemConfig.itemTextColor</code>, then <code>menuConfig.menuItemTextColor</code>, and writes the chosen line into this theme.</p>' +
+            '</div>' +
             '<div class="studio-status-chips" role="group" aria-label="Status bar states"></div>';
         var anchor = el.colorEditor && el.colorEditor.parentNode === pane ? el.colorEditor : pane.querySelector('.studio-pane-actions');
         if (anchor && anchor.parentNode === pane) pane.insertBefore(host, anchor);
         else pane.appendChild(host);
+        var solarToggle = host.querySelector('#studio-solar-status-match');
+        if (solarToggle) {
+            solarToggle.addEventListener('change', function () {
+                setSolarStatusMatch(solarToggle.checked);
+            });
+        }
         el.statusEditor = host;
         return host;
     }
@@ -4359,19 +4667,99 @@
         return state.sourceType === 'gallery' && String(state.folder || '').trim().toLowerCase() === 'y2_default';
     }
 
+    function activePreviewIsSolar() {
+        var target = activePreviewTarget();
+        return !!(
+            target &&
+            (target.solar === true ||
+                target.id === 'solar' ||
+                String(target.firmware || '').toLowerCase() === 'solar')
+        );
+    }
+
+    function solarConfigObject(create) {
+        var config = state.config;
+        if (!config || typeof config !== 'object') return null;
+        var solar = config.solarConfig;
+        if (!solar || typeof solar !== 'object' || Array.isArray(solar)) {
+            if (!create) return null;
+            solar = {};
+            config.solarConfig = solar;
+        }
+        return solar;
+    }
+
+    function solarConfigKey(solar, name) {
+        if (!solar) return null;
+        var wanted = String(name || '').toLowerCase();
+        var keys = Object.keys(solar);
+        for (var i = 0; i < keys.length; i += 1) {
+            if (keys[i].toLowerCase() === wanted) return keys[i];
+        }
+        return null;
+    }
+
+    function solarValueOn(value) {
+        if (value === true) return true;
+        if (typeof value === 'number') return value !== 0;
+        var text = String(value == null ? '' : value).trim().toLowerCase();
+        return text === 'true' || text === '1' || text === 'on' || text === 'yes';
+    }
+
+    function solarStatusMatchEnabled(config) {
+        var solar = config && config.solarConfig;
+        if (!solar || typeof solar !== 'object' || Array.isArray(solar)) return false;
+        var setKey = solarConfigKey(solar, 'setStatus_Bar_Match_Font');
+        if (setKey) return solarValueOn(solar[setKey]);
+        if (solarConfigKey(solar, 'disableStatus_Bar_Match_Font')) return false;
+        return !!solarConfigKey(solar, 'enableStatus_Bar_Match_Font');
+    }
+
+    function setSolarStatusMatch(on) {
+        var solar = solarConfigObject(true);
+        if (!solar) return;
+        ['enableStatus_Bar_Match_Font', 'disableStatus_Bar_Match_Font', 'setStatus_Bar_Match_Font'].forEach(
+            function (name) {
+                var key = solarConfigKey(solar, name);
+                if (key) delete solar[key];
+            }
+        );
+        /* Solar's enable/disable prefix is the state, so write the form that
+           says what this theme wants instead of depending on a previous theme's
+           saved preference. */
+        if (on) solar.enableStatus_Bar_Match_Font = true;
+        else solar.disableStatus_Bar_Match_Font = true;
+        markDirty();
+        renderStatusEditor();
+        scheduleColorPreview();
+    }
+
     function renderStatusEditor() {
         var host = statusEditorHost();
         if (!host) return;
+        var solarTarget = activePreviewIsSolar();
+        var solarBlock = host.querySelector('.studio-status-solar');
+        var solarToggle = host.querySelector('#studio-solar-status-match');
+        var matchesListText = solarStatusMatchEnabled(state.config);
+        if (solarBlock) solarBlock.hidden = !solarTarget;
+        if (solarToggle) solarToggle.checked = matchesListText;
         var fixedRow = host.querySelector('.studio-status-text--fixed');
         if (fixedRow) {
             var strongEl = fixedRow.querySelector('strong');
             var hintEl = fixedRow.querySelector('.studio-hint');
-            if (isY2DefaultLoaded()) {
+            if (solarTarget) {
+                if (strongEl) strongEl.textContent = matchesListText ? 'Matches list-item text' : 'White';
+                if (hintEl) {
+                    hintEl.textContent = matchesListText
+                        ? 'Solar follows the list-item text colour. Change it under Item text in the colour editor.'
+                        : 'Solar draws white unless the theme enables “Match the status bar text to list-item text”.';
+                }
+            } else if (isY2DefaultLoaded()) {
                 if (strongEl) strongEl.textContent = 'Dark (Y2 Default)';
                 if (hintEl) hintEl.textContent = 'Built-in Y2 Default privilege: only the factory Y2 Default theme uses dark status bar text on light menus.';
             } else {
                 if (strongEl) strongEl.textContent = 'White';
-                if (hintEl) hintEl.textContent = 'Fixed: the player draws the status bar text in white on custom themes and ignores other values.';
+                if (hintEl) hintEl.textContent = 'Fixed on stock players. Preview As Solar to opt into list-item text matching.';
             }
         }
         var chips = host.querySelector('.studio-status-chips');
@@ -4380,7 +4768,9 @@
         chips.className = 'studio-status-overview';
         chips.setAttribute('role', 'group');
         chips.setAttribute('aria-label', 'Status bar icon groups and preview states');
-        STATUS_GROUPS.forEach(function (group) {
+        STATUS_GROUPS.filter(function (group) {
+            return !group.solarOnly || solarTarget;
+        }).forEach(function (group) {
             var row = document.createElement('div');
             row.className = 'studio-status-overview-row';
             var name = document.createElement('button');
@@ -5214,6 +5604,12 @@
         'statusConfig.blConnected': { bluetoothState: 'connected' },
         'statusConfig.blConnecting': { bluetoothState: 'connecting' },
         'statusConfig.blDisconnected': { bluetoothState: 'disconnected' },
+        'solarConfig.wifi.0': { wifiState: '0' },
+        'solarConfig.wifi.1': { wifiState: '1' },
+        'solarConfig.wifi.2': { wifiState: '2' },
+        'statusConfig.wifi.0': { wifiState: '0' },
+        'statusConfig.wifi.1': { wifiState: '1' },
+        'statusConfig.wifi.2': { wifiState: '2' },
         'statusConfig.headsetWithMic': { headsetState: 'withMic' },
         'statusConfig.headsetWithoutMic': { headsetState: 'withoutMic' },
         'statusConfig.playing': { playState: 'playing' },
@@ -5299,6 +5695,20 @@
             ]
         },
         {
+            id: 'wifi',
+            label: 'Wi-Fi',
+            short: 'Wi-Fi',
+            icon: 'fa-wifi',
+            visibleKey: 'wifiState',
+            defaultValue: '2',
+            solarOnly: true,
+            options: [
+                ['0', 'Weak signal'],
+                ['1', 'Medium signal'],
+                ['2', 'Strong signal']
+            ]
+        },
+        {
             id: 'battery',
             label: 'Battery',
             short: 'Battery',
@@ -5327,6 +5737,7 @@
         if (/^statusConfig\.bl/.test(id)) return 'bluetooth';
         if (/^statusConfig\.headset/.test(id)) return 'headset';
         if (/^statusConfig\.battery/.test(id)) return 'battery';
+        if (/^(?:solarConfig|statusConfig)\.wifi\./.test(id)) return 'wifi';
         return '';
     }
 
@@ -5338,6 +5749,7 @@
         if (groupId === 'playback') return status.playState || def.defaultValue;
         if (groupId === 'bluetooth') return status.bluetoothState || def.defaultValue;
         if (groupId === 'headset') return status.headsetState || def.defaultValue;
+        if (groupId === 'wifi') return status.wifiState || def.defaultValue;
         return def.defaultValue;
     }
 
@@ -5354,6 +5766,13 @@
             return 'statusConfig.' + (value === 'connected' ? 'blConnected' : value === 'connecting' ? 'blConnecting' : 'blDisconnected');
         }
         if (groupId === 'headset') return 'statusConfig.' + (value === 'withoutMic' ? 'headsetWithoutMic' : 'headsetWithMic');
+        if (groupId === 'wifi') {
+            var index = Math.max(0, Math.min(2, Number(value) || 0));
+            var base = activePreviewIsSolar() || !(state.config && state.config.statusConfig && Array.isArray(state.config.statusConfig.wifi))
+                ? 'solarConfig.wifi'
+                : 'statusConfig.wifi';
+            return base + '.' + index;
+        }
         if (groupId === 'battery') {
             var level = Math.max(0, Math.min(3, Number(value) || 0));
             return 'statusConfig.' + (charging ? 'batteryCharging.' : 'battery.') + level;
@@ -5429,7 +5848,9 @@
         tabs.className = 'studio-status-tabs';
         tabs.setAttribute('role', 'group');
         tabs.setAttribute('aria-label', 'Status icon groups');
-        STATUS_GROUPS.forEach(function (group) {
+        STATUS_GROUPS.filter(function (group) {
+            return !group.solarOnly || activePreviewIsSolar();
+        }).forEach(function (group) {
             var tab = document.createElement('button');
             tab.type = 'button';
             tab.className = 'studio-status-tab' + (group.id === groupId ? ' is-active' : '') + (statusGroupVisible(group.id) ? '' : ' is-off');
@@ -5540,11 +5961,14 @@
                     renderStatusEditor();
                 })
                 .catch(function () {});
-        } else if (options && options.reveal) {
+        } else         if (options && options.reveal) {
             revealAssetContext(id);
         } else {
             highlightPreviewAsset(id);
         }
+        /* A selection is not a theme edit, so it does not need a recovery
+           write; it still has to survive a reload and the edit-intent modal. */
+        scheduleWorkspaceSave(statusChanged ? 650 : 220);
         /* Only a fresh pick brings the card into view on a narrow layout;
            re-selecting the row being edited (a replace, blank or reset) must
            leave the page where the reader is. */
@@ -6082,6 +6506,27 @@
     /* A colour is not a file in the asset list, so clicking the status text or
        the bar itself opens the strip around it instead: every status icon plus
        the two colours that paint the bar, with nothing simulated changing. */
+    function revealColorPath(path) {
+        if (!path) return false;
+        setMode('edit');
+        renderColorEditor();
+        var row = el.colorEditor
+            ? el.colorEditor.querySelector('[data-color-path="' + String(path).replace(/"/g, '\\"') + '"]')
+            : null;
+        if (!row) return false;
+        var group = row.closest('details');
+        if (group) group.open = true;
+        each(el.colorEditor.querySelectorAll('.studio-color-row.is-focused'), function (oldRow) {
+            oldRow.classList.remove('is-focused');
+        });
+        row.classList.add('is-focused');
+        row.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        var picker = row.querySelector('input[type="color"]');
+        if (picker) picker.focus({ preventScroll: true });
+        toast((row.querySelector('label') || {}).textContent + ' — colour ready to edit.');
+        return true;
+    }
+
     function revealStatusColors() {
         var anchor = state.assetById.fontFamily ? 'fontFamily' : '';
         if (!anchor) {
@@ -6234,6 +6679,9 @@
         }
         if (path === 'statusConfig.statusBarColor') return 'Status bar colour';
         if (path === 'statusConfig.statusTextColor') return 'Status bar text colour';
+        if (path === 'playerConfig.progressColor') return 'Progress slider fill';
+        if (path === 'playerConfig.progressBackgroundColor') return 'Progress slider background';
+        if (path === 'playerConfig.progressTextColor') return 'Progress slider text';
         return '';
     }
 
@@ -6269,7 +6717,7 @@
                     !fallbackInRow &&
                     fallbackNode &&
                     fallbackNode.tagName === 'IMG' &&
-                    /^(?:homePageConfig|settingConfig|fileConfig)\./.test(fallbackPath)
+                    /^(?:homePageConfig|settingConfig|fileConfig|solarConfig)\./.test(fallbackPath)
                 ),
                 rowIconPath: fallbackRow ? fallbackRow.getAttribute('data-theme-row-icon-path') || '' : '',
                 isScreenLayer: false
@@ -6335,7 +6783,7 @@
         var isLeftRowText = !!(hit.isMenuItemText || (hit.inMenuRow && !hit.isRowImage));
         var isRightIcon = !!(
             hit.isRightIcon ||
-            (!hit.inMenuRow && !hit.isScreenLayer && /^(?:homePageConfig|settingConfig|fileConfig)\./.test(path))
+            (!hit.inMenuRow && !hit.isScreenLayer && /^(?:homePageConfig|settingConfig|fileConfig|solarConfig)\./.test(path))
         );
 
         if (isLeftRowText) {
@@ -6476,9 +6924,16 @@
         var hit = resolvePreviewHit(event);
         if (!hit || !hit.path) return false;
         var path = hit.path;
-        if (!state.assetById[path] && /^statusConfig\.[A-Za-z]+Color$/.test(path)) {
+        if (!state.assetById[path] && /^statusConfig\.[A-Za-z]+Colou?r$/.test(path)) {
             event.preventDefault();
             event.stopPropagation();
+            revealStatusColors();
+            return true;
+        }
+        if (!state.assetById[path] && /^(?:statusConfig|playerConfig)\.[A-Za-z]+Colou?r$/.test(path)) {
+            event.preventDefault();
+            event.stopPropagation();
+            if (revealColorPath(path)) return true;
             revealStatusColors();
             return true;
         }
@@ -6796,6 +7251,7 @@
         state.dirty = true;
         if (el.unsaved) el.unsaved.hidden = false;
         scheduleRecoverySave();
+        scheduleWorkspaceSave(300);
     }
 
     /* Blanking a slot rewrites its config line instead of adding an override, so
@@ -7220,24 +7676,71 @@
         return state.galleryConfigs[folder];
     }
 
+    function themeAllowsAssetReuse(theme) {
+        if (!theme) return false;
+        if (window.ThemeAuthorPolicy && typeof window.ThemeAuthorPolicy.themeAssetReuseAllowed === 'function') {
+            return window.ThemeAuthorPolicy.themeAssetReuseAllowed({ theme: theme });
+        }
+        return true;
+    }
+
+    /* Y1 draws Bluetooth from homePageConfig.bluetooth; Y2 draws the same idea
+       from its Settings row and older themes often left that second slot blank
+       or transparent. Let either artwork be imported into either slot: the
+       target theme still ends up with the right config.json key for its own
+       player, but the picker is no longer limited to themes that already use
+       the exact same key. */
+    function themePickerSourcePaths(asset) {
+        var path = String((asset && asset.path) || '');
+        var paths = path ? [path] : [];
+        var partner = bluetoothCounterpartId(path);
+        if (partner && paths.indexOf(partner) === -1) paths.push(partner);
+        return paths;
+    }
+
+    function themePickerSourceLabel(asset, sourcePath) {
+        if (!sourcePath || !asset || sourcePath === asset.path) return '';
+        if (sourcePath === 'homePageConfig.bluetooth') return 'Y1 Home Bluetooth';
+        if (sourcePath === 'settingConfig.bluetooth') return 'Y2 Settings Bluetooth';
+        return sourcePath;
+    }
+
     function inspectThemePickerCandidate(theme, asset, manifest) {
         var folder = theme && theme.folder;
         if (!folder || !asset) return Promise.resolve(null);
         return themeConfig(folder).then(function (config) {
-            var value = config ? String(readPath(config, asset.path) || '').trim() : '';
-            if (!value) return null;
+            var paths = themePickerSourcePaths(asset);
             var missingMap = missingMapForFolder(manifest, folder);
-            if (missingMap[value.toLowerCase()]) return null;
-            var url = catalogAssetUrl(folder, value);
-            if (!url) return null;
-            if (asset.kind === 'font') {
-                return { theme: theme, value: value, url: url, isFont: true };
+            function tryPath(index) {
+                if (index >= paths.length) return Promise.resolve(null);
+                var sourcePath = paths[index];
+                var value = config ? String(readPath(config, sourcePath) || '').trim() : '';
+                if (!value) return tryPath(index + 1);
+                if (missingMap[value.toLowerCase()]) return tryPath(index + 1);
+                var url = catalogAssetUrl(folder, value);
+                if (!url) return tryPath(index + 1);
+                if (asset.kind === 'font') {
+                    return Promise.resolve({
+                        theme: theme,
+                        value: value,
+                        url: url,
+                        isFont: true,
+                        sourcePath: sourcePath
+                    });
+                }
+                if (isTransparentPlaceholderFileName(value)) return tryPath(index + 1);
+                return probeThemePickerImage(url).then(function (hasVisiblePixels) {
+                    if (!hasVisiblePixels) return tryPath(index + 1);
+                    return {
+                        theme: theme,
+                        value: value,
+                        url: url,
+                        isFont: false,
+                        sourcePath: sourcePath
+                    };
+                });
             }
-            if (isTransparentPlaceholderFileName(value)) return null;
-            return probeThemePickerImage(url).then(function (hasVisiblePixels) {
-                if (!hasVisiblePixels) return null;
-                return { theme: theme, value: value, url: url, isFont: false };
-            });
+            return tryPath(0);
         });
     }
 
@@ -7278,8 +7781,9 @@
 
         var badge = document.createElement('span');
         badge.className = 'studio-theme-row-badge';
-        badge.textContent = fileName(candidate.value) || 'Included';
-        badge.title = candidate.value;
+        var sourceLabel = themePickerSourceLabel(asset, candidate.sourcePath);
+        badge.textContent = sourceLabel || fileName(candidate.value) || 'Included';
+        badge.title = (sourceLabel ? sourceLabel + ' · ' : '') + candidate.value;
 
         row.appendChild(thumb);
         row.appendChild(copy);
@@ -7313,9 +7817,9 @@
         if (themePickerState.shownCount === 0) {
             if (oldMore) oldMore.remove();
             if (el.themePickerEmpty) {
-                el.themePickerEmpty.textContent = themePickerState.query
-                    ? 'No matching gallery themes have a non-blank asset for this slot.'
-                    : 'No gallery themes have a non-blank asset for this slot.';
+                                    el.themePickerEmpty.textContent = themePickerState.query
+                    ? 'No matching reusable themes have a non-blank asset for this slot.'
+                    : 'No reusable themes have a non-blank asset for this slot. Authors can opt a theme out of reuse without leaving the gallery.';
                 el.themePickerEmpty.hidden = false;
             }
             return;
@@ -7384,6 +7888,7 @@
         var themes = state.gallery.filter(function (theme) {
             if (!theme || !theme.folder) return false;
             if (state.sourceType === 'gallery' && theme.folder === state.folder) return false;
+            if (!themeAllowsAssetReuse(theme)) return false;
             if (!q) return true;
             return [theme.name, theme.folder, theme.author].join(' ').toLowerCase().indexOf(q) !== -1;
         });
@@ -7893,18 +8398,75 @@
         }
     }
 
+    /* Updates and details changes are reviewed by a person, so the pull request
+       carries the author's own note about what changed. The field is created
+       here (like the edit-intent card) so all localized Studio shells get it
+       without a thirty-file markup copy. */
+    function ensureChangeSummaryField() {
+        if (document.getElementById('studio-change-summary')) return;
+        var form = document.getElementById('studio-submit-form');
+        if (!form) return;
+        var wrap = document.createElement('div');
+        wrap.className = 'studio-field studio-change-summary';
+        wrap.id = 'studio-change-summary-wrap';
+        wrap.hidden = true;
+        wrap.innerHTML =
+            '<label for="studio-change-summary">What changed? <span class="studio-required">Required for updates</span></label>' +
+            '<textarea id="studio-change-summary" rows="3" maxlength="2000" placeholder="e.g. Added the Y2 File Manager icon and refreshed the Bluetooth row. New wallpaper, same layout and colours."></textarea>' +
+            '<p class="studio-hint">This note goes into the automated pull request for gallery maintainers. Say what you changed and anything they should check.</p>';
+        var notice = document.getElementById('studio-update-notice');
+        if (notice && notice.parentNode === form) form.insertBefore(wrap, notice);
+        else form.insertBefore(wrap, form.firstChild);
+        var reuse = document.createElement('div');
+        reuse.className = 'studio-field studio-reuse-assets';
+        reuse.id = 'studio-reuse-assets-wrap';
+        reuse.innerHTML =
+            '<label class="studio-inline-check" style="align-items:flex-start;gap:9px;">' +
+            '<input id="studio-reuse-assets" type="checkbox" checked />' +
+            '<span><strong>Allow other gallery themes to reuse this theme’s artwork</strong><br />' +
+            'Leave this on if other creators may import these icons and backgrounds with “Swap from another theme”. ' +
+            'Turning it off keeps your theme listed in the gallery, but hides its assets from other themes’ pickers.' +
+            '</span></label>';
+        form.insertBefore(reuse, wrap.nextSibling || null);
+        el.changeSummaryWrap = wrap;
+        el.changeSummary = document.getElementById('studio-change-summary');
+        el.reuseAssets = document.getElementById('studio-reuse-assets');
+        if (el.changeSummary) {
+            el.changeSummary.addEventListener('input', function () {
+                state.formDirty = true;
+                markDirty();
+                updateChecklist();
+            });
+        }
+        if (el.reuseAssets) {
+            el.reuseAssets.addEventListener('change', function () {
+                state.formDirty = true;
+                markDirty();
+            });
+        }
+    }
+
+    function reuseAssetsAllowed() {
+        return !el.reuseAssets || el.reuseAssets.checked !== false;
+    }
+
     function closeEditIntentModal(returnToPreview) {
         var modal = document.getElementById('studio-edit-intent-modal');
         if (!modal || modal.hidden) return;
         modal.hidden = true;
         state.editIntentOpen = false;
         if (returnToPreview && (state.mode === 'edit' || state.mode === 'submit')) setMode('preview');
+        scheduleWorkspaceSave(80);
     }
 
     function openEditIntentModal() {
         ensureEditIntentElements();
         var modal = document.getElementById('studio-edit-intent-modal');
         if (!modal || !state.meta) return;
+        /* The question covers the editor. Save the exact row and screen even
+           if the reader reloads before answering it. Defer one task so a
+           preview click finishes selecting its asset first. */
+        window.setTimeout(writeWorkspaceNow, 0);
         var listing = galleryListingForIntent();
         var name = document.getElementById('studio-edit-intent-name');
         if (name) name.textContent = '\u201c' + ((listing && listing.name) || state.meta.name || state.folder || 'this theme') + '\u201d';
@@ -7977,6 +8539,7 @@
         updateUpdateNotice();
         syncEditIntent();
         markDirty();
+        writeWorkspaceNow();
         if (kind === 'starting') toast('Your changes will become a new theme.');
         else if (kind === 'own') toast('Editing your theme. Updates go to review.');
         else toast('Your changes will become a new theme.');
@@ -8127,6 +8690,7 @@
         }
         if (el.identityResultTitle) el.identityResultTitle.textContent = resultTitle;
         if (el.identityResultText) el.identityResultText.textContent = resultText;
+        if (el.changeSummaryWrap) el.changeSummaryWrap.hidden = !state.ownUpdate;
         /* The details fields only appear once the question has sent the
            submitter down a path that edits them. */
         if (el.submitDetails) el.submitDetails.hidden = state.editIntent ? false : !!listing && !editing && !ownTheme;
@@ -8471,6 +9035,9 @@
         else delete info.description;
         if (external) info.externalDownloadUrl = external;
         else delete info.externalDownloadUrl;
+        /* This is a config.json permission, not a gallery-only preference: the
+           exported package and the device both carry the same answer. */
+        info.reuseAssets = reuseAssetsAllowed();
         if (submissionMeta && submissionMeta.clientSubmittedAt) {
             if (submissionMeta.isUpdate) {
                 var orig = String(submissionMeta.originalSubmittedAt || info.submittedAt || '').trim();
@@ -9968,17 +10535,60 @@
         });
     }
 
-    async function saveTheme() {
+    function saveDestinationMessage(destination, fileName) {
+        if (destination === 'android-phone' || destination === 'android-tablet') {
+            return 'Downloaded ' + fileName + '. Open Downloads on the device, then copy the theme folder into your player’s Themes folder.';
+        }
+        if (destination === 'iphone' || destination === 'ipad') {
+            return 'Downloaded ' + fileName + '. In Safari open Downloads, tap the ZIP to unpack it, then transfer the folder to your player.';
+        }
+        if (destination === 'watch' || destination === 'tv' || destination === 'fridge') {
+            return 'Downloaded ' + fileName + '. These devices install themes from a folder copied over USB or from the gallery, so move the ZIP from Downloads when you are ready.';
+        }
+        return 'Saved ' + fileName + '. Copy it to your player’s theme folder to install.';
+    }
+
+    async function saveTheme(destination) {
         if (state.busy) return;
         if (!state.config) {
             toast('Open a theme first.');
             return;
         }
+        var pickerDestinations = { picker: true, pc: true, mac: true, usb: true };
+        var usePicker = pickerDestinations[destination] === true;
         var modelChoice = exportModelChoice();
         var targetModel = '';
         if (modelChoice.needsChoice) {
             targetModel = await promptExportModel(modelChoice);
             if (!targetModel) return;
+        }
+        var pickedHandle = null;
+        if (usePicker) {
+            if (typeof window.showSaveFilePicker !== 'function') {
+                usePicker = false;
+                toast('This browser saves to Downloads. The ZIP will open there.');
+            } else {
+                var pickTitle =
+                    (el.submitTitle && el.submitTitle.value.trim()) ||
+                    (state.meta && state.meta.name) ||
+                    state.folder ||
+                    'theme';
+                try {
+                    pickedHandle = await window.showSaveFilePicker({
+                        suggestedName: safeStem(pickTitle) + '.zip',
+                        types: [
+                            {
+                                description: 'Innioasis theme package',
+                                accept: { 'application/zip': ['.zip'] }
+                            }
+                        ]
+                    });
+                } catch (pickerErr) {
+                    if (pickerErr && pickerErr.name === 'AbortError') return;
+                    usePicker = false;
+                    toast('The folder picker is unavailable here. Saving to Downloads instead.');
+                }
+            }
         }
         setBusy(true, 'save');
         setSaveProgress(0, 'Preparing theme…');
@@ -9997,7 +10607,13 @@
                     type: 'application/zip'
                 });
             }
-            downloadBlob(file);
+            if (pickedHandle) {
+                var writable = await pickedHandle.createWritable();
+                await writable.write(file);
+                await writable.close();
+            } else {
+                downloadBlob(file);
+            }
             if (
                 state.sourceType === 'gallery' &&
                 state.folder &&
@@ -10006,7 +10622,7 @@
             ) {
                 window.ThemeAnalytics.trackZipDownload(state.folder, 'studio');
             }
-            setSaveProgress(100, 'Download started');
+            setSaveProgress(100, pickedHandle ? 'Saved to folder' : 'Download started');
             hideSaveProgress(2400);
             state.dirty = false;
             state.formDirty = false;
@@ -10016,7 +10632,11 @@
             clearRecovery();
             hideRecoveryBanner();
             var savedTitle = el.submitTitle.value.trim() || (state.meta && state.meta.name) || '';
-            toast('Saved ' + file.name + '. Copy it to your player’s theme folder to install.');
+            toast(
+                pickedHandle
+                    ? 'Saved ' + file.name + ' to the folder you chose.'
+                    : saveDestinationMessage(destination, file.name)
+            );
             announceSupportNote('save', {
                 themeName: savedTitle,
                 fileName: file.name,
@@ -10086,6 +10706,16 @@
             toast('Enter your own title and author — the suggested text in the fields does not count.');
             if (!title) el.submitTitle.focus();
             else el.submitAuthor.focus();
+            return;
+        }
+        var changeSummary = state.ownUpdate && el.changeSummary ? el.changeSummary.value.trim() : '';
+        if (state.ownUpdate && !changeSummary) {
+            if (el.changeSummaryWrap) el.changeSummaryWrap.hidden = false;
+            toast('Describe what changed before sending this update.');
+            if (el.changeSummary) {
+                el.changeSummary.focus();
+                el.changeSummary.scrollIntoView({ block: 'nearest' });
+            }
             return;
         }
         if (state.ownUpdate && existingListingIdentityChanged()) {
@@ -10191,6 +10821,8 @@
             form.set('themeTitle', title);
             form.set('themeAuthor', author);
             form.set('submissionIntent', state.ownUpdate ? 'update' : 'new');
+            if (state.ownUpdate) form.set('changeSummary', changeSummary);
+            form.set('reuseAssets', reuseAssetsAllowed() ? '1' : '0');
             form.set('clientSubmittedAt', clientSubmittedAt);
             if (state.ownUpdate && originalSubmittedAt) {
                 form.set('originalSubmittedAt', originalSubmittedAt);
@@ -10256,7 +10888,7 @@
                 var swScope = manifest ? new URL('./', manifest.href).pathname : '/studio-test/';
                 /* A version in the worker URL is what carries a corrected worker
                    past an edge-cached copy of sw.js on the previous release. */
-                var swVersion = '50';
+                var swVersion = '62';
                 navigator.serviceWorker.register(swUrl + '?v=' + swVersion, { scope: swScope, updateViaCache: 'none' }).catch(function (err) {
                     console.warn('Studio: service worker unavailable', err);
                 });
@@ -10333,6 +10965,12 @@
         setPlaceholder(el.submitAuthorUrl, state.meta.authorUrl);
         setPlaceholder(el.submitExternalUrl, state.meta.externalDownloadUrl);
         clearSubmitFields();
+        if (el.reuseAssets) {
+            var cfgInfo = state.config && state.config.theme_info && typeof state.config.theme_info === 'object'
+                ? state.config.theme_info
+                : {};
+            el.reuseAssets.checked = cfgInfo.reuseAssets !== false && state.meta.reuseAssets !== false;
+        }
         if (el.editAck) el.editAck.checked = false;
         populateAuthorOptions();
         syncIdentity();
@@ -11541,6 +12179,23 @@
         return targets[1] || targets[0];
     }
 
+    /* A launcher target is chosen by name, but the simulator reads the model's
+       firmware key. Keep the two in step so a restored "Solar" label can never
+       paint the stock Y1 Home tree while the picker says Solar. */
+    function syncPreviewTargetFirmware() {
+        if (!state.previewTargetId || state.previewTargetId === 'both') return;
+        var targets = previewTargets();
+        for (var i = 0; i < targets.length; i += 1) {
+            var target = targets[i];
+            if (target.id !== state.previewTargetId) continue;
+            if ((target.device === 'y1' || target.device === 'y2') && target.firmware) {
+                state.previewDeviceMode = target.device;
+                state.firmwareVersions[target.device] = target.firmware;
+            }
+            return;
+        }
+    }
+
     function firmwareVersionsFor(modelId) {
         var cat = window.Y1FirmwareCatalog;
         var model = cat && typeof cat.model === 'function' ? cat.model(modelId) : null;
@@ -11688,6 +12343,7 @@
 
 
     function applyPreviewControlsToSimulator() {
+        syncPreviewTargetFirmware();
         renderFirmwareControl();
         each(document.querySelectorAll('[data-preview-device]'), function (btn) {
             var active = btn.getAttribute('data-preview-device') === state.previewDeviceMode;
@@ -11718,7 +12374,9 @@
                 state.previewDeviceMode = chosen.device;
                 if (chosen.device === 'y1') state.firmwareVersions.y1 = chosen.firmware;
                 else if (chosen.firmware) state.firmwareVersions.y2 = chosen.firmware;
+                savePreviewPrefs();
                 applyPreviewControlsToSimulator();
+                scheduleWorkspaceSave(150);
             });
         }
         if (el.solarBars) {
@@ -11744,7 +12402,9 @@
                     state.previewTargetId = nextMode + ':' + firmware;
                     state.firmwareVersions[nextMode] = firmware;
                 }
+                savePreviewPrefs();
                 applyPreviewControlsToSimulator();
+                scheduleWorkspaceSave(150);
             });
         });
         if (el.mismatchAsNew) {
@@ -11769,8 +12429,220 @@
         }
     }
 
+    /* Phones, square Passport/Titan screens and tall foldable covers get a
+       labelled overflow menu instead of six shrinking icon buttons. The menu
+       is created here, not in each localized HTML shell, so every language
+       gets the same responsive chrome. */
+    function setupResponsiveChrome() {
+        if (document.querySelector('.studio-more')) return;
+        var actions = document.querySelector('.studio-command-actions');
+        var stage = document.querySelector('.studio-stage');
+
+        function closeMoreMenu() {
+            if (!el.moreMenu || !el.moreButton) return;
+            el.moreMenu.hidden = true;
+            el.moreButton.setAttribute('aria-expanded', 'false');
+        }
+
+        function runMoreAction(action) {
+            closeMoreMenu();
+            if (action === 'themes') {
+                if (el.openTheme) el.openTheme.click();
+            } else if (action === 'zip') {
+                if (el.zipInput) el.zipInput.click();
+            } else if (action === 'folder') {
+                if (el.folderInput) el.folderInput.click();
+            } else if (action === 'try') {
+                if (!state.meta) {
+                    toast('Open a theme first.');
+                    return;
+                }
+                if (el.tryDevice) el.tryDevice.click();
+            } else if (action === 'save-picker') {
+                saveTheme('picker');
+            } else if (action === 'save-device') {
+                if (el.save) el.save.click();
+            } else if (action.indexOf('save-') === 0) {
+                saveTheme(action.slice(5));
+            } else if (action === 'help') {
+                if (el.helpBtn) el.helpBtn.click();
+            }
+        }
+
+        if (actions) {
+            var wrap = document.createElement('div');
+            wrap.className = 'studio-more';
+
+            var button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'studio-more-btn';
+            button.id = 'studio-more-btn';
+            button.setAttribute('aria-label', 'More Studio actions');
+            button.setAttribute('aria-haspopup', 'menu');
+            button.setAttribute('aria-expanded', 'false');
+            button.setAttribute('title', 'More Studio actions');
+            button.innerHTML = '<i class="fa-solid fa-bars" aria-hidden="true"></i>';
+
+            var menu = document.createElement('div');
+            menu.className = 'studio-more-menu';
+            menu.id = 'studio-more-menu';
+            menu.setAttribute('role', 'menu');
+            menu.setAttribute('aria-labelledby', 'studio-more-btn');
+            menu.hidden = true;
+
+            function addItem(action, icon, label, detail) {
+                var item = document.createElement('button');
+                item.type = 'button';
+                item.className = 'studio-more-item';
+                item.setAttribute('role', 'menuitem');
+                item.setAttribute('data-studio-more-action', action);
+                item.innerHTML =
+                    '<i class="fa-solid ' + icon + '" aria-hidden="true"></i>' +
+                    '<span><strong>' + label + '</strong><small>' + detail + '</small></span>';
+                item.addEventListener('click', function () {
+                    runMoreAction(action);
+                });
+                menu.appendChild(item);
+                return item;
+            }
+
+            addItem('themes', 'fa-palette', 'Choose a theme', 'Start from a gallery template or switch themes.');
+            addItem('zip', 'fa-file-zipper', 'Open ZIP from device', 'Inspect and edit a theme package on this device.');
+            addItem('folder', 'fa-folder-open', 'Open theme folder', 'Edit an unpacked theme folder without zipping it.');
+            addItem('try', 'fa-mobile-screen-button', 'Try on Device', 'Copy the open theme to a connected Y1 or Y2 over USB.');
+            var sep = document.createElement('div');
+            sep.className = 'studio-more-sep';
+            sep.setAttribute('role', 'separator');
+            menu.appendChild(sep);
+            addItem(
+                'save-picker',
+                'fa-folder-open',
+                'Save ZIP to…',
+                'Pick a folder or drive for this PC, Mac, phone, tablet, iPhone, iPad, USB stick or mounted player.'
+            );
+            addItem(
+                'save-device',
+                'fa-download',
+                'Quick download',
+                'Use this browser’s Downloads folder, then move the ZIP wherever you need it.'
+            );
+            var destinationsHead = document.createElement('div');
+            destinationsHead.className = 'studio-more-heading';
+            destinationsHead.textContent = 'SAVE A COPY FOR';
+            menu.appendChild(destinationsHead);
+            var destinations = document.createElement('div');
+            destinations.className = 'studio-more-save-grid';
+            [
+                ['pc', 'fa-desktop', 'PC or Mac', 'Choose any folder on this computer.'],
+                ['usb', 'fa-usb', 'Player / USB', 'Choose the mounted Y1, Y2 or USB drive.'],
+                ['android-phone', 'fa-mobile-screen', 'Android phone', 'Download, then copy the folder from Downloads.'],
+                ['android-tablet', 'fa-tablet-screen-button', 'Android tablet', 'Download, then copy the folder from Downloads.'],
+                ['iphone', 'fa-mobile-screen-button', 'iPhone', 'Download, unpack in Files, then transfer the folder.'],
+                ['ipad', 'fa-tablet-screen-button', 'iPad', 'Download, unpack in Files, then transfer the folder.'],
+                ['watch', 'fa-clock', 'Apple Watch', 'Download and move the ZIP from your phone when ready.'],
+                ['tv', 'fa-tv', 'Smart TV', 'Download and use the TV’s file picker or USB route.'],
+                ['fridge', 'fa-box', 'Smart Fridge', 'Download, then use its USB or gallery install route.']
+            ].forEach(function (entry) {
+                var chip = document.createElement('button');
+                chip.type = 'button';
+                chip.className = 'studio-more-destination';
+                chip.setAttribute('role', 'menuitem');
+                chip.setAttribute('title', entry[3]);
+                chip.innerHTML =
+                    '<i class="fa-solid ' + entry[1] + '" aria-hidden="true"></i><span>' + entry[2] + '</span>';
+                chip.addEventListener('click', function () {
+                    runMoreAction('save-' + entry[0]);
+                });
+                destinations.appendChild(chip);
+            });
+            menu.appendChild(destinations);
+            var sepSave = document.createElement('div');
+            sepSave.className = 'studio-more-sep';
+            sepSave.setAttribute('role', 'separator');
+            menu.appendChild(sepSave);
+            addItem('help', 'fa-circle-question', 'How Studio works', 'Open the quick-start guide, tour and keyboard/touch tips.');
+
+            var discord = document.createElement('a');
+            discord.className = 'studio-more-item';
+            discord.setAttribute('role', 'menuitem');
+            discord.href = 'https://discord.gg/zHrT2zrcek';
+            discord.target = '_blank';
+            discord.rel = 'noopener noreferrer';
+            discord.innerHTML =
+                '<i class="fa-brands fa-discord" aria-hidden="true"></i>' +
+                '<span><strong>Get help on Discord</strong><small>Ask the community when a package or device misbehaves.</small></span>';
+            discord.addEventListener('click', closeMoreMenu);
+            menu.appendChild(discord);
+
+            wrap.appendChild(button);
+            wrap.appendChild(menu);
+            /* The overflow control belongs to the mode bar, not to a second
+               command row underneath it. Wrap the tablist (leaving its ARIA
+               role intact) so More sits flush with Preview / Edit / Upload. */
+            var modes = document.querySelector('.studio-modes');
+            if (modes && modes.parentNode) {
+                var modebar = document.createElement('div');
+                modebar.className = 'studio-modebar';
+                modes.parentNode.insertBefore(modebar, modes);
+                modebar.appendChild(modes);
+                modebar.appendChild(wrap);
+            } else {
+                actions.appendChild(wrap);
+            }
+            document.body.classList.add('has-studio-more');
+
+            el.moreButton = button;
+            el.moreMenu = menu;
+
+            button.addEventListener('click', function (event) {
+                event.stopPropagation();
+                var open = menu.hidden;
+                menu.hidden = !open;
+                button.setAttribute('aria-expanded', open ? 'true' : 'false');
+                if (open) {
+                    var first = menu.querySelector('.studio-more-item');
+                    if (first) window.setTimeout(function () { first.focus({ preventScroll: true }); }, 20);
+                }
+            });
+
+            document.addEventListener('click', function (event) {
+                if (!wrap.contains(event.target)) closeMoreMenu();
+            });
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape' && !menu.hidden) {
+                    closeMoreMenu();
+                    button.focus({ preventScroll: true });
+                }
+            });
+        }
+
+        /* Compact Edit keeps the player on screen. The rail names what is
+           visible and gives a one-tap route to the full wheel in Preview. */
+        if (stage && el.previewArea && !document.querySelector('.studio-preview-rail-head')) {
+            var rail = document.createElement('div');
+            rail.className = 'studio-preview-rail-head';
+            rail.innerHTML =
+                '<span><i class="fa-solid fa-eye" aria-hidden="true"></i>Live preview <em>screen only</em></span>';
+            var expand = document.createElement('button');
+            expand.type = 'button';
+            expand.className = 'studio-preview-rail-expand';
+            expand.setAttribute('aria-label', 'Open the full player preview');
+            expand.innerHTML =
+                '<i class="fa-solid fa-up-right-and-down-left-from-center" aria-hidden="true"></i><span>Expand</span>';
+            expand.addEventListener('click', function () {
+                closeMoreMenu();
+                setMode('preview');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+            rail.appendChild(expand);
+            stage.insertBefore(rail, el.previewArea);
+        }
+    }
+
     function bindEvents() {
         ensureEditIntentElements();
+        ensureChangeSummaryField();
+        setupResponsiveChrome();
         setupAssetListEvents();
         setupPreviewAssetFocus();
         setupPlatformBadge();
@@ -11963,7 +12835,7 @@
             submitTheme();
         });
 
-        if (el.save) el.save.addEventListener('click', saveTheme);
+        if (el.save) el.save.addEventListener('click', function () { saveTheme('download'); });
         if (el.tryDevice) el.tryDevice.addEventListener('click', openTryOnDeviceModal);
         if (el.tryDeviceX) el.tryDeviceX.addEventListener('click', closeTryOnDeviceModal);
         if (el.tryDeviceClose) el.tryDeviceClose.addEventListener('click', closeTryOnDeviceModal);
@@ -11983,11 +12855,11 @@
         if (el.trySaveFallback) {
             el.trySaveFallback.addEventListener('click', function () {
                 closeTryOnDeviceModal();
-                saveTheme();
+                saveTheme('download');
             });
         }
         each(document.querySelectorAll('[data-studio-save]'), function (button) {
-            button.addEventListener('click', saveTheme);
+            button.addEventListener('click', function () { saveTheme('download'); });
         });
         if (el.swap) {
             el.swap.addEventListener('click', function () {
@@ -12037,13 +12909,26 @@
                 closeY2FileManagerModal();
             }
         });
+        if (el.assetList) {
+            el.assetList.addEventListener(
+                'scroll',
+                function () {
+                    scheduleWorkspaceSave(240);
+                },
+                { passive: true }
+            );
+        }
         /* A debounced write can still be pending when the tab goes away; closing
-           the lid mid-edit should not cost the last asset change. */
+           the lid mid-edit should not cost the last asset change, and a reload
+           must keep the row, screen and launcher the reader was on. */
         window.addEventListener('pagehide', function () {
+            writeWorkspaceNow();
             if (recoveryTimer) saveRecoveryNow();
         });
         document.addEventListener('visibilitychange', function () {
-            if (document.visibilityState === 'hidden' && recoveryTimer) saveRecoveryNow();
+            if (document.visibilityState !== 'hidden') return;
+            writeWorkspaceNow();
+            if (recoveryTimer) saveRecoveryNow();
         });
         if (el.recoveryDiscard) el.recoveryDiscard.addEventListener('click', discardRecovery);
         if (el.recoveryDismiss) el.recoveryDismiss.addEventListener('click', hideRecoveryBanner);
@@ -12076,7 +12961,21 @@
             link.textContent = 'Track this request';
             status.appendChild(document.createTextNode(' '));
             status.appendChild(link);
+            status.appendChild(contactLink('Email', 'mailto:itsryanspecter@gmail.com?subject=' + encodeURIComponent('Theme submission ' + (prUrl || '')), false));
+            status.appendChild(contactLink('Discord', 'https://discord.gg/zHrT2zrcek', true));
         }
+    }
+
+    function contactLink(label, href, blank) {
+        var a = document.createElement('a');
+        a.href = href;
+        a.textContent = label;
+        a.className = 'studio-manage-contact';
+        if (blank) {
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+        }
+        return a;
     }
 
     /* Pull requests are tracked on our own page: it reads the merge state from
@@ -12207,6 +13106,10 @@
             '    <input id="studio-remove-optout" type="checkbox" />',
             '    <span>Do not block this theme’s files from being uploaded again later</span>',
             '  </label>',
+            '  <label class="studio-inline-check">',
+            '    <input id="studio-remove-reuse-optout" type="checkbox" checked />',
+            '    <span>Do not let other themes reuse this artwork if the theme is restored or re-uploaded</span>',
+            '  </label>',
             '  <div class="studio-manage-buttons">',
             '    <button class="studio-btn studio-btn--danger" type="submit">Ask for removal</button>',
             '    <button class="studio-btn" type="button" data-manage-cancel>Cancel</button>',
@@ -12301,6 +13204,7 @@
                 form.set('confirmContactEmail', email);
                 form.set('clientSubmittedAt', clientIsoTimestamp(new Date()));
                 if (section.querySelector('#studio-remove-optout').checked) form.set('blacklistOptOut', '1');
+                form.set('assetReuseOptOut', section.querySelector('#studio-remove-reuse-optout').checked ? '1' : '0');
                 var payload = await postManageForm('/api/removal-request', form);
                 var remPr = payload && payload.prUrl ? String(payload.prUrl) : '';
                 var remTrack = trackingUrlFor(remPr, folder);

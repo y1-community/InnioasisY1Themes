@@ -3773,6 +3773,30 @@ body.studio-app {
     color: var(--studio-danger, #ff8b85);
 }
 
+.studio-manage-status .studio-manage-contact {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    margin-left: 8px;
+    padding: 3px 9px;
+    border: 1px solid color-mix(in oklab, currentColor 38%, transparent);
+    border-radius: 7px;
+    color: inherit;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.studio-color-row.is-focused {
+    border-color: var(--studio-accent-line);
+    background: var(--studio-accent-soft);
+    box-shadow: inset 3px 0 0 var(--site-accent);
+}
+
+.studio-manage-status .studio-manage-contact:hover,
+.studio-manage-status .studio-manage-contact:focus-visible {
+    background: color-mix(in oklab, currentColor 14%, transparent);
+}
+
 .studio-btn--danger {
     background: color-mix(in oklab, var(--studio-danger, #ff8b85) 26%, transparent);
     border-color: color-mix(in oklab, var(--studio-danger, #ff8b85) 55%, transparent);
@@ -4881,6 +4905,18 @@ body.studio-app.y1-donate-panel-open #support-toolbar-slot {
 
 .studio-asset-status-controls .studio-status-state-select { height: 28px; }
 
+/* A hidden status group does not take space on the player. Keep its edit
+   target collapsed until the pointer enters the strip, so the default layout
+   stays pixel-identical to the firmware; hovering opens the empty slots so a
+   reader can see and target every icon the strip can carry. */
+.y1-tp-slots-edit .y1-tp-status .y1-tp-status-slot.is-placeholder {
+    display: none !important;
+}
+
+.y1-tp-slots-edit .y1-tp-status:hover .y1-tp-status-slot.is-placeholder {
+    display: flex !important;
+}
+
 /* Empty status artwork is still a slot: reveal its box only while the pointer
    is in the strip, so the normal preview stays 1:1 with the player. */
 .y1-tp-slots-edit .y1-tp-status:hover .y1-tp-status-slot.is-empty {
@@ -5887,5 +5923,493 @@ body.studio-app.y1-donate-panel-open #support-toolbar-slot {
 
     .studio-stage-meta {
         justify-content: flex-start;
+    }
+}
+
+/* ==========================================================================
+   Responsive Studio chrome: square phones, tall foldable covers, and narrow
+   handsets. The player stays visible while editing; secondary actions move
+   into one labelled overflow menu instead of shrinking to unlabeled specks.
+   ========================================================================== */
+
+.studio-more {
+    display: none;
+    position: relative;
+    flex: 0 0 auto;
+}
+
+.studio-more-btn {
+    width: 36px;
+    min-width: 36px;
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid var(--studio-line);
+    border-radius: 9px;
+    background: color-mix(in oklab, var(--site-text) 4%, transparent);
+    color: var(--site-text);
+    cursor: pointer;
+}
+
+.studio-more-btn:hover,
+.studio-more-btn[aria-expanded='true'] {
+    border-color: var(--studio-accent-line);
+    background: var(--studio-accent-soft);
+    color: var(--site-accent);
+}
+
+.studio-more-btn:focus-visible {
+    outline: 2px solid var(--site-accent);
+    outline-offset: 2px;
+}
+
+.studio-more-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 130;
+    width: min(320px, calc(100vw - 20px));
+    max-height: min(78vh, 680px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    display: grid;
+    gap: 2px;
+    padding: 6px;
+    border: 1px solid var(--studio-line-strong);
+    border-radius: 13px;
+    background: color-mix(in oklab, var(--site-bg-elevated) 97%, var(--site-bg));
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.42);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+}
+
+.studio-more-menu[hidden] {
+    display: none;
+}
+
+.studio-more-item {
+    width: 100%;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 9px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--site-text);
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.studio-more-heading {
+    padding: 10px 9px 4px;
+    color: var(--studio-muted, #9aa3b5);
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+}
+
+.studio-more-save-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    padding: 0 4px 4px;
+}
+
+.studio-more-destination {
+    min-height: 38px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 8px;
+    border: 1px solid var(--studio-line);
+    border-radius: 8px;
+    background: color-mix(in oklab, var(--site-text) 3%, transparent);
+    color: var(--site-text);
+    font-size: 0.76rem;
+    font-weight: 650;
+    text-align: left;
+    cursor: pointer;
+}
+
+.studio-more-destination i {
+    color: var(--studio-muted, #9aa3b5);
+    font-size: 0.78rem;
+}
+
+.studio-more-destination:hover,
+.studio-more-destination:focus-visible {
+    border-color: var(--studio-accent-line);
+    background: var(--studio-accent-soft);
+    color: var(--site-text);
+}
+
+.studio-more-destination:focus-visible {
+    outline: 2px solid var(--site-accent);
+    outline-offset: 1px;
+}
+
+.studio-more-item:hover,
+.studio-more-item:focus-visible {
+    background: var(--studio-accent-soft);
+    color: var(--site-text);
+    text-decoration: none;
+    outline: none;
+}
+
+.studio-more-item > i {
+    flex: 0 0 22px;
+    width: 22px;
+    display: grid;
+    place-items: center;
+    color: var(--site-accent);
+    font-size: 0.9rem;
+}
+
+.studio-more-item > span {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.studio-more-item strong {
+    font-size: 0.78rem;
+    font-weight: 650;
+    line-height: 1.25;
+}
+
+.studio-more-item small {
+    color: var(--site-muted);
+    font-size: 0.66rem;
+    line-height: 1.3;
+}
+
+.studio-more-sep {
+    height: 1px;
+    margin: 3px 6px;
+    background: var(--studio-line);
+}
+
+/* The live preview rail is created by studio.js so every localized page gets
+   it without a duplicate HTML shell. It is only visible in compact Edit mode. */
+.studio-preview-rail-head {
+    display: none;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 30px;
+    padding: 0 2px 2px;
+    color: var(--site-muted);
+    font: 600 0.64rem var(--site-font-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.studio-preview-rail-head > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+
+.studio-preview-rail-head i {
+    color: var(--site-accent);
+    font-size: 0.7rem;
+}
+
+.studio-preview-rail-head em {
+    font-style: normal;
+    letter-spacing: 0;
+    text-transform: none;
+    opacity: 0.72;
+}
+
+.studio-preview-rail-expand {
+    min-height: 28px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 8px;
+    border: 1px solid var(--studio-line);
+    border-radius: 7px;
+    background: transparent;
+    color: var(--site-text);
+    font: 600 0.62rem var(--site-font);
+    cursor: pointer;
+}
+
+.studio-preview-rail-expand:hover {
+    border-color: var(--studio-accent-line);
+    color: var(--site-accent);
+}
+
+.studio-preview-rail-expand:focus-visible {
+    outline: 2px solid var(--site-accent);
+    outline-offset: 1px;
+}
+
+@media (max-width: 760px) {
+    /* The command bar is a 3-tab mode switch, one primary Save action, and one
+       clearly labelled overflow menu. No 26px icon-only row. */
+    body.studio-app.has-studio-more .studio-command-actions > .studio-btn--themes,
+    body.studio-app.has-studio-more .studio-command-actions > .studio-btn--open-zip,
+    body.studio-app.has-studio-more .studio-command-actions > .studio-btn--try-device,
+    body.studio-app.has-studio-more .studio-command-actions > .studio-btn--discord,
+    body.studio-app.has-studio-more .studio-command-actions > .studio-btn--help {
+        display: none !important;
+    }
+
+    body.studio-app.has-studio-more .studio-more {
+        display: block;
+    }
+
+    body.studio-app .studio-stage-copy {
+        flex: 0 0 auto;
+    }
+
+    /* Compact Edit: the player owns a real rail at the top, the inspector owns
+       the rest. Both scroll independently, so neither can push the other off
+       screen on a square Passport/Titan viewport or a tall Fold cover. */
+    body.studio-app[data-mode='edit'] .studio-main {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    body.studio-app[data-mode='edit'] .studio-stage {
+        display: flex;
+        position: relative;
+        inset: auto;
+        flex: 0 0 clamp(190px, 50dvh, 420px);
+        height: auto;
+        max-height: none;
+        padding: 0 8px 2px;
+        overflow: hidden;
+        border-bottom: 1px solid var(--studio-line);
+    }
+
+    body.studio-app[data-mode='edit'] .studio-stage-head,
+    body.studio-app[data-mode='edit'] .studio-stage-foot {
+        display: none !important;
+    }
+
+    body.studio-app[data-mode='edit'] .studio-preview-rail-head {
+        display: flex;
+    }
+
+    body.studio-app[data-mode='edit'] .studio-preview-area {
+        flex: 1 1 auto;
+        min-height: 0;
+        padding: 0;
+        overflow: hidden;
+    }
+
+    body.studio-app[data-mode='edit'] .studio-preview {
+        height: 100%;
+        min-height: 0;
+    }
+
+    /* The wheel is decoration while choosing an asset; hide it so the screen
+       itself gets the pixels. Expand returns the full wheel in Preview. */
+    body.studio-app[data-mode='edit'] .studio-preview .y1-tp-clickwheel {
+        display: none !important;
+    }
+
+    body.studio-app[data-mode='edit'] .studio-preview .y1-tp-device--full {
+        width: min(100%, calc(50dvh - 86px), 360px);
+        max-width: min(100%, 360px);
+        padding: 7px 8px 8px;
+        gap: 6px;
+        border-radius: 18px;
+    }
+
+    body.studio-app[data-mode='edit'] .studio-preview-controls {
+        flex: 0 0 auto;
+        margin-top: 0;
+        padding: 4px 6px;
+        gap: 5px;
+        border-radius: 9px;
+    }
+
+    body.studio-app[data-mode='edit'] .studio-preview-controls .studio-firmware-label span,
+    body.studio-app[data-mode='edit'] .studio-preview-controls .studio-firmware-summary {
+        display: none;
+    }
+
+    body.studio-app[data-mode='edit'] .studio-preview-controls .studio-firmware-control {
+        width: 100%;
+        min-width: 0;
+    }
+
+    body.studio-app[data-mode='edit'] .studio-preview-controls .studio-firmware-select {
+        flex: 1 1 auto;
+        min-width: 0;
+        max-width: none;
+    }
+
+    body.studio-app[data-mode='edit'] .studio-panel {
+        position: relative;
+        inset: auto;
+        flex: 1 1 auto;
+        min-height: 0;
+        border-top: 0;
+        border-left: 0;
+    }
+
+    body.studio-app[data-mode='edit'] .studio-panel-scroll {
+        height: 100%;
+        overflow: auto;
+        padding-top: 10px;
+    }
+
+}
+
+@media (max-width: 760px) and (max-height: 560px) {
+    body.studio-app[data-mode='edit'] .studio-preview-rail-head {
+        display: none;
+    }
+
+    body.studio-app[data-mode='edit'] .studio-preview-controls {
+        display: none;
+    }
+
+    body.studio-app[data-mode='edit'] .studio-preview .y1-tp-device--full {
+        width: min(100%, 250px);
+    }
+}
+
+@media (max-width: 380px) {
+    body.studio-app .studio-more-btn {
+        width: 34px;
+        min-width: 34px;
+        min-height: 34px;
+    }
+
+    body.studio-app .studio-more-menu {
+        width: min(280px, calc(100vw - 12px));
+    }
+
+    body.studio-app[data-mode='edit'] .studio-preview-rail-head > span em {
+        display: none;
+    }
+}
+
+/* ==========================================================================
+   Compact mode bar and readable surfaces
+   The overflow menu sits inside the Preview / Edit / Upload bar instead of
+   consuming a second row. Lists and expanding groups get an opaque plate so
+   their edges never disappear into the page behind them.
+   ========================================================================== */
+
+.studio-modebar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 0;
+}
+
+.studio-modebar .studio-modes {
+    flex: 0 1 auto;
+    min-width: 0;
+}
+
+.studio-change-summary {
+    margin-top: 14px;
+}
+
+.studio-field input,
+.studio-field select,
+.studio-field textarea {
+    background: var(--site-bg);
+}
+
+.studio-firmware-control {
+    background: var(--site-bg-elevated);
+}
+
+.studio-firmware-select {
+    border-color: var(--studio-line);
+    background: var(--site-bg);
+}
+
+.studio-asset-filter:not(.is-active) {
+    border-color: var(--studio-line);
+    background: color-mix(in oklab, var(--site-bg) 72%, transparent);
+}
+
+.studio-asset-group {
+    background: var(--studio-card);
+}
+
+.studio-asset-group-head {
+    background: var(--site-bg-elevated);
+}
+
+.studio-seo-guide {
+    background: var(--studio-card);
+}
+
+.studio-theme-picker-list {
+    padding: 6px;
+    border: 1px solid var(--studio-line);
+    border-radius: 11px;
+    background: var(--studio-card);
+}
+
+.studio-mask-card {
+    border: 1px solid var(--studio-line);
+    border-radius: 10px;
+    background: var(--studio-card);
+}
+
+.studio-color-editor {
+    padding: 14px;
+    border: 1px solid var(--studio-line);
+    border-radius: 11px;
+    background: var(--studio-card);
+}
+
+@media (max-width: 760px) {
+    body.studio-app .studio-commandbar .studio-modebar {
+        grid-row: 1;
+        width: min(100%, 560px);
+        justify-self: center;
+    }
+
+    body.studio-app .studio-commandbar .studio-modebar .studio-modes {
+        flex: 1 1 auto;
+        width: auto;
+        min-width: 0;
+    }
+
+    body.studio-app .studio-commandbar .studio-modebar .studio-mode {
+        min-width: 0;
+        flex: 1 1 0;
+    }
+
+    body.studio-app .studio-modebar .studio-more {
+        display: block;
+        margin-left: 2px;
+    }
+}
+
+@media (max-width: 360px) {
+    body.studio-app .studio-commandbar .studio-modebar .studio-mode {
+        gap: 4px;
+        padding: 7px 4px;
+        font-size: 0.74rem;
+    }
+
+    body.studio-app .studio-commandbar .studio-modebar .studio-mode i {
+        font-size: 0.72rem;
     }
 }

@@ -538,10 +538,14 @@
         return id;
     }
 
-    function buildHomeItems(homeCfg, settingCfg, opts) {
+    function buildHomeItems(homeCfg, settingCfg, opts, themeCfg) {
         homeCfg = homeCfg || {};
         settingCfg = settingCfg || {};
         opts = opts || {};
+        /* Solar resolves its Home icons through solarConfig, which lives on
+           the root config rather than the homePageConfig block passed here.
+           Keep that root available without changing every row helper. */
+        themeCfg = themeCfg && typeof themeCfg === 'object' ? themeCfg : {};
         var mode = String(opts.mode || 'menu').toLowerCase();
         var deviceMode = normalizeDeviceMode(opts.deviceMode, homeCfg, mode);
         var fw = firmwareFor({ deviceMode: deviceMode, firmware: opts.firmware });
@@ -576,39 +580,64 @@
             shuffleQuick: 'Shuffle quick'
         };
         /* Solar does not use MainActivity's list at all. HomeMenuConfig schema
-           9 seeds these eight shortcuts; extra rows are Solar-native art, while
-           the stock keys still resolve through homePageConfig. */
+           9 seeds these eight shortcuts; Solar resolves each icon through
+           solarConfig.app{EnglishLabel} first, then its stock homePageConfig
+           fallback, then the launcher's own drawable. */
         if (fw.menuProfile === 'solar') {
             var solarKeys = (fw.home && fw.home.length
                 ? fw.home
                 : ['nowPlaying', 'music', 'ebook', 'radio', 'settings', 'wifiTransfer', 'podcasts', 'getMusic']
             ).slice();
-            var solarLabels = {
-                nowPlaying: 'Now Playing',
-                music: 'Music',
-                ebook: 'E-Book',
-                radio: 'Radio',
-                settings: 'Settings',
-                wifiTransfer: 'Wi\u2011Fi Transfer',
-                podcasts: 'Podcasts',
-                getMusic: 'Get Music'
+            var solarDefs = {
+                nowPlaying: { label: 'Now Playing', appLabel: 'Now Playing', stockKey: 'nowPlaying' },
+                music: { label: 'Music', appLabel: 'Music', stockKey: 'music' },
+                ebook: { label: 'E-Book', appLabel: 'E-Book', stockKey: 'ebook' },
+                radio: { label: 'Radio', appLabel: 'Radio', stockKey: 'fm' },
+                settings: { label: 'Settings', appLabel: 'Settings', stockKey: 'settings' },
+                /* HomeMenuConfig calls this PC Upload; its id was once
+                   wifi_transfer. The visible label is the source string. */
+                wifiTransfer: {
+                    label: 'PC Upload',
+                    appLabel: 'PC Upload',
+                    stockKey: '',
+                    nativeUrl: NATIVE_SOLAR_FILE_SYNC_URL
+                },
+                podcasts: {
+                    label: 'Podcasts',
+                    appLabel: 'Podcasts',
+                    stockKey: 'audiobooks',
+                    nativeUrl: NATIVE_SOLAR_MUSIC_LIST_URL
+                },
+                getMusic: {
+                    label: 'Get Music',
+                    appLabel: 'Get Music',
+                    stockKey: 'music',
+                    nativeUrl: NATIVE_SOLAR_MUSIC_LIST_URL
+                }
             };
-            var solarNative = {
-                wifiTransfer: NATIVE_SOLAR_FILE_SYNC_URL,
-                podcasts: NATIVE_SOLAR_MUSIC_LIST_URL,
-                getMusic: NATIVE_SOLAR_MUSIC_LIST_URL
-            };
-            return solarKeys.map(function (key) {
-                var assetKey = key === 'radio' ? 'fm' : key;
-                var file = solarNative[key] ? undefined : homePageIconFromCfg(homeCfg, assetKey);
-                return {
-                    id: key,
-                    label: previewText(solarLabels[key] || key),
-                    iconFile: typeof file === 'string' ? file : undefined,
-                    iconUrl: solarNative[key] || undefined,
-                    assetPath: solarNative[key] ? undefined : 'homePageConfig.' + assetKey
-                };
-            });
+            return solarKeys
+                .filter(function (key) {
+                    return !!solarDefs[key];
+                })
+                .map(function (key) {
+                    var def = solarDefs[key];
+                    var solarAsset = solarAppAsset(themeCfg, def.appLabel);
+                    var stockFile = def.stockKey ? homePageIconFromCfg(homeCfg, def.stockKey) : '';
+                    var stockUsable = typeof stockFile === 'string' && isUsableHomeIcon(stockFile);
+                    var file = solarAsset.file || (stockUsable ? stockFile : '');
+                    return {
+                        id: key,
+                        label: previewText(def.label),
+                        iconFile: file || undefined,
+                        iconUrl: !file && def.nativeUrl ? def.nativeUrl : undefined,
+                        /* Always focus the Solar-specific key, even when the
+                           row currently draws the stock fallback. Otherwise
+                           clicking Podcasts would edit the shared Y1
+                           audiobook icon and there would be no way to add
+                           solarConfig.appPodcasts from the preview. */
+                        assetPath: solarAsset.path
+                    };
+                });
         }
         /* Exact firmware MainActivity.initView() order verified from Y1 1.7.6–3.1.2
            and Y2 3.1.7–3.2.8 APKs:
@@ -698,7 +727,132 @@
         return items;
     }
 
-    function buildColors(itemCfg, menuCfg, statusCfg, cfg, catalogFolder, deviceMode) {
+    /* Solar keeps the Y1 config blocks but reads a solarConfig block for its
+       own behaviour. Its SettingLookup turns enable/disable/set keys into
+       preferences; the theme is what decides the default, so the preview must
+       follow the same key without needing a user preference store. */
+    function solarConfigFor(cfg) {
+        var solar = cfg && cfg.solarConfig;
+        return solar && typeof solar === 'object' && !Array.isArray(solar) ? solar : null;
+    }
+
+    function solarConfigEntry(solar, name) {
+        if (!solar) return null;
+        var wanted = String(name || '').toLowerCase();
+        var keys = Object.keys(solar);
+        for (var i = 0; i < keys.length; i += 1) {
+            if (keys[i].toLowerCase() === wanted) return { key: keys[i], value: solar[keys[i]] };
+        }
+        return null;
+    }
+
+    /* ThemeManager.solarAppConfigKey(): "Get Music" -> appGet_Music. The
+       legacy pre-underscore key (appGetMusic) is still read by Solar. */
+    function solarLabelSuffix(label) {
+        return String(label || '')
+            .replace(/[^a-zA-Z0-9]+/g, '_')
+            .replace(/^_+|_+$/g, '');
+    }
+
+    function solarConfigAsset(cfg, canonicalKey, legacyKey) {
+        var solar = solarConfigFor(cfg);
+        var keys = legacyKey ? [canonicalKey, legacyKey] : [canonicalKey];
+        for (var i = 0; i < keys.length; i += 1) {
+            var entry = solarConfigEntry(solar, keys[i]);
+            if (entry && typeof entry.value === 'string' && entry.value.trim()) {
+                return { file: entry.value.trim(), path: 'solarConfig.' + entry.key };
+            }
+        }
+        return { file: '', path: 'solarConfig.' + canonicalKey };
+    }
+
+    function solarAppAsset(cfg, appLabel) {
+        var suffix = solarLabelSuffix(appLabel);
+        if (!suffix) return { file: '', path: 'solarConfig.app' };
+        return solarConfigAsset(
+            cfg,
+            'app' + suffix,
+            String(appLabel || '').replace(/[^a-zA-Z0-9]/g, '')
+                ? 'app' + String(appLabel || '').replace(/[^a-zA-Z0-9]/g, '')
+                : ''
+        );
+    }
+
+    function solarSettingsAsset(cfg, settingsLabel) {
+        var suffix = solarLabelSuffix(settingsLabel);
+        return solarConfigAsset(cfg, suffix ? 'settings' + suffix : 'settings');
+    }
+
+    /* Solar reads Wi-Fi frames from solarConfig.wifi[] and falls back to
+       statusConfig.wifi[]. Index 0 is the weak glyph, 2 the strong one. Like
+       its battery picker it uses the requested frame, then a weaker one, then
+       a stronger one, so a theme that ships only one frame still draws. */
+    function solarWifiFrames(cfg, statusCfg) {
+        var solar = solarConfigFor(cfg);
+        var entry = solarConfigEntry(solar, 'wifi');
+        if (entry && Array.isArray(entry.value)) {
+            return { frames: entry.value, base: 'solarConfig.' + entry.key };
+        }
+        if (statusCfg && Array.isArray(statusCfg.wifi)) {
+            return { frames: statusCfg.wifi, base: 'statusConfig.wifi' };
+        }
+        return null;
+    }
+
+    function solarWifiAsset(cfg, statusCfg, signalIndex) {
+        var source = solarWifiFrames(cfg, statusCfg);
+        if (!source) return null;
+        var frames = source.frames;
+        var index = Math.max(0, Math.min(2, Number(signalIndex) || 0));
+        for (var i = index; i >= 0; i -= 1) {
+            if (typeof frames[i] === 'string' && frames[i].trim()) {
+                return { file: frames[i].trim(), path: source.base + '.' + i };
+            }
+        }
+        for (var j = index + 1; j < frames.length; j += 1) {
+            if (typeof frames[j] === 'string' && frames[j].trim()) {
+                return { file: frames[j].trim(), path: source.base + '.' + j };
+            }
+        }
+        return null;
+    }
+
+    function solarValueIsOn(value) {
+        if (value === true) return true;
+        if (typeof value === 'number') return value !== 0;
+        var text = String(value == null ? '' : value).trim().toLowerCase();
+        return text === 'true' || text === '1' || text === 'on' || text === 'yes';
+    }
+
+    /* Theme lines are honoured even when their JSON value is false, matching
+       SettingLookup: the enable/disable prefix chooses the state. An explicit
+       set* key uses its boolean value, as Solar does. */
+    function solarMatchItemText(cfg) {
+        var solar = solarConfigFor(cfg);
+        if (!solar) return false;
+        var setEntry = solarConfigEntry(solar, 'setStatus_Bar_Match_Font');
+        if (setEntry) return solarValueIsOn(setEntry.value);
+        var disable = solarConfigEntry(solar, 'disableStatus_Bar_Match_Font');
+        if (disable) return false;
+        return !!solarConfigEntry(solar, 'enableStatus_Bar_Match_Font');
+    }
+
+    function solarStatusTextColor(cfg, itemCfg, menuCfg) {
+        var solar = solarConfigFor(cfg);
+        if (!solar) return '';
+        var explicit = solarConfigEntry(solar, 'statusBarTextColor');
+        if (explicit && typeof explicit.value === 'string' && explicit.value.trim()) {
+            return explicit.value.trim();
+        }
+        if (solarMatchItemText(cfg)) {
+            /* ThemeManager.getItemTextColorNormal(): item text, then menu text,
+               then white. It never borrows the green default used for rows. */
+            return itemCfg.itemTextColor || menuCfg.menuItemTextColor || '#ffffff';
+        }
+        return '';
+    }
+
+    function buildColors(itemCfg, menuCfg, statusCfg, cfg, catalogFolder, deviceMode, firmware) {
         itemCfg = itemCfg || {};
         menuCfg = menuCfg || {};
         statusCfg = statusCfg || {};
@@ -714,7 +868,7 @@
             menu_text_primary: menuCfg.menuItemTextColor || text_primary,
             menu_text_selected: menuCfg.menuItemSelectedTextColor || text_selected,
             status_bar_bg: statusCfg.statusBarColor || '#0000004e',
-            status_text: statusTextColor(statusCfg, itemCfg, cfg, catalogFolder, deviceMode)
+            status_text: statusTextColor(statusCfg, itemCfg, menuCfg, cfg, catalogFolder, deviceMode, firmware)
         };
     }
 
@@ -756,7 +910,23 @@
         return null;
     }
 
-    function statusTextColor(statusCfg, itemCfg, cfg, catalogFolder, deviceMode) {
+    function statusTextColor(statusCfg, itemCfg, menuCfg, cfg, catalogFolder, deviceMode, firmware) {
+        /* Solar replaces StatusBarFloatView's white-only rule with its own
+           resolution chain (ThemeManager.getStatusBarTextColor). */
+        if (firmware && firmware.solar === true) {
+            var solarColor = solarStatusTextColor(cfg, itemCfg, menuCfg);
+            if (solarColor) return solarColor;
+            var homeCfg = cfg && cfg.homePageConfig;
+            if (homeCfg && typeof homeCfg.statusBarTextColor === 'string' && homeCfg.statusBarTextColor.trim()) {
+                return homeCfg.statusBarTextColor.trim();
+            }
+            var solarDeclared =
+                statusCfg && typeof statusCfg.statusTextColor === 'string'
+                    ? statusCfg.statusTextColor.trim()
+                    : '';
+            if (solarDeclared) return solarDeclared;
+            return '#ffffff';
+        }
         /* On stock Y1 & Y2 hardware, StatusBarFloatView forces white text/icons
            for every custom theme; only the built-in factory Y2 light theme
            (HoloPebble, no theme chosen) renders dark ink in its status bar. */
@@ -1799,36 +1969,96 @@
         return node;
     }
 
+    /* Player colours are not files, but the Studio still treats the painted
+       element as the way in: clicking the progress bar opens the exact
+       playerConfig colour that draws it. */
+    function tagColorHotspot(node, path, label) {
+        if (!node) return node;
+        node.setAttribute('data-theme-asset-path', path);
+        node.style.cursor = 'pointer';
+        node.title = label + ' — click to edit this colour';
+        return node;
+    }
+
     /* One status icon: the same size and object-fit the player uses, tagged so
        a click in the Studio can open that file. */
-    function appendStatusIcon(rightEl, statusCfg, key, buildFileUrl, contentFolder, mode) {
-        var file = statusCfg && statusCfg[key];
+    function appendStatusIcon(rightEl, statusCfg, key, buildFileUrl, contentFolder, mode, fileOverride, pathOverride, tintColor) {
+        var file = fileOverride !== undefined && fileOverride !== null ? fileOverride : statusCfg && statusCfg[key];
         if (!file) return null;
         var raw = buildFileUrl(contentFolder, file);
         if (!raw) return null;
+        var assetPath = pathOverride || 'statusConfig.' + key;
         var preview = mode === 'gallery' || mode === 'menu' ? previewAssetUrl(raw, 'png') : raw;
-        var img = document.createElement('img');
-        img.src = preview;
-        img.alt = '';
-        img.style.cssText = 'height:25px;width:25px;object-fit:contain;display:block;';
-        img.setAttribute('data-theme-asset-path', 'statusConfig.' + key);
         var slot = document.createElement('span');
         slot.className = 'y1-tp-status-slot' + (isBlankStatusFile(file) ? ' is-empty' : '');
         slot.setAttribute('data-theme-status-slot', key);
-        slot.setAttribute('data-theme-slot-path', 'statusConfig.' + key);
+        slot.setAttribute('data-theme-slot-path', assetPath);
         slot.setAttribute('data-theme-status-group', statusGroupForKey(key));
         slot.style.cssText =
             'position:relative;display:flex;align-items:center;justify-content:center;width:25px;height:25px;flex:0 0 25px;';
-        if (preview !== raw) {
-            img.onerror = function () {
-                img.onerror = null;
-                img.src = raw;
-            };
+        var tint = String(tintColor || '').trim();
+        var needsTint = tint && tint.toLowerCase() !== '#ffffff' && tint.toLowerCase() !== 'white';
+        if (needsTint) {
+            /* Solar paints the Wi-Fi bitmap with SRC_IN, so only its alpha
+               survives. A CSS mask reproduces that exactly instead of trying
+               to approximate an arbitrary ink colour with filters. */
+            slot.style.backgroundColor = tint;
+            slot.style.webkitMaskImage = 'url("' + preview.replace(/"/g, '%22') + '")';
+            slot.style.maskImage = 'url("' + preview.replace(/"/g, '%22') + '")';
+            slot.style.webkitMaskRepeat = 'no-repeat';
+            slot.style.maskRepeat = 'no-repeat';
+            slot.style.webkitMaskPosition = 'center';
+            slot.style.maskPosition = 'center';
+            slot.style.webkitMaskSize = 'contain';
+            slot.style.maskSize = 'contain';
+        } else {
+            var img = document.createElement('img');
+            img.src = preview;
+            img.alt = '';
+            img.style.cssText = 'height:25px;width:25px;object-fit:contain;display:block;';
+            img.setAttribute('data-theme-asset-path', assetPath);
+            if (preview !== raw) {
+                img.onerror = function () {
+                    img.onerror = null;
+                    img.src = raw;
+                };
+            }
+            bindPreviewImgFallback(img, { eager: mode === 'full' });
+            slot.appendChild(img);
         }
-        bindPreviewImgFallback(img, { eager: mode === 'full' });
-        slot.appendChild(img);
         rightEl.appendChild(slot);
-        return img;
+        return slot;
+    }
+
+    /* A status group that is switched off still occupies its place on the
+       strip. Keeping an invisible, correctly sized slot in the DOM makes the
+       hidden icon reachable in the Studio: hovering the bar outlines every
+       empty slot, exactly where the launcher would draw it. */
+    function appendStatusPlaceholder(rightEl, statusCfg, key, label, mode, pathOverride) {
+        var slot = document.createElement('span');
+        slot.className = 'y1-tp-status-slot is-empty is-placeholder';
+        slot.setAttribute('data-theme-status-slot', key);
+        slot.setAttribute('data-theme-slot-path', pathOverride || 'statusConfig.' + key);
+        slot.setAttribute('data-theme-status-group', statusGroupForKey(key));
+        slot.setAttribute('data-theme-status-hidden', 'true');
+        slot.setAttribute('role', 'button');
+        slot.setAttribute('aria-label', label + ' — hidden status icon. Click to edit.');
+        slot.title = label + ' — hidden in this preview. Click to edit.';
+        slot.style.cssText =
+            'position:relative;display:flex;align-items:center;justify-content:center;width:25px;height:25px;flex:0 0 25px;';
+        rightEl.appendChild(slot);
+        return slot;
+    }
+
+    /* Pick a real status artwork path for a hidden group so clicking its
+       placeholder opens the same tray row as the visible state. Falls back to
+       the group's first state when the theme does not carry the artwork yet; in
+       that case the Studio opens the group's controls instead of a broken file. */
+    function hiddenStatusPath(statusCfg, keys, fallback) {
+        for (var i = 0; i < keys.length; i += 1) {
+            if (statusCfg && statusCfg[keys[i]]) return keys[i];
+        }
+        return fallback;
     }
 
     function isBlankStatusFile(file) {
@@ -1847,6 +2077,7 @@
         if (/^battery/i.test(value)) return 'battery';
         if (/^bl/.test(value)) return 'bluetooth';
         if (/^headset/i.test(value)) return 'headset';
+        if (/^wifi/i.test(value)) return 'wifi';
         return 'playback';
     }
 
@@ -2215,22 +2446,32 @@
             if (deviceMode === 'both') base.push(allEntries.shutdown);
         } else if (fw.menuProfile === 'solar') {
             /* Solar's SettingsActivity root (buildSettingsUI), not a stock
-               flat list. Power is conditional on root access at runtime. */
+               flat list. getSettingsRowIcon() reads solarConfig.settings*,
+               then app*, then settingConfig; Power is conditional at runtime. */
+            function solarSettingRow(id, label) {
+                var asset = solarSettingsAsset(cfg, label);
+                return {
+                    id: id,
+                    label: label,
+                    iconFile: asset.file || undefined,
+                    assetPath: asset.path
+                };
+            }
             base = [
-                { id: 'solar_playback', label: 'Playback' },
-                { id: 'solar_flow', label: 'Flow' },
-                { id: 'solar_device', label: 'Device' },
-                { id: 'solar_connections', label: 'Connections' },
-                { id: 'solar_library', label: 'Library' },
-                { id: 'solar_appearance', label: 'Appearance' },
-                { id: 'solar_media', label: 'Media' },
-                { id: 'solar_reach', label: 'Reach' },
-                { id: 'solar_power', label: 'Power' },
-                { id: 'solar_reset', label: 'Reset' },
-                { id: 'solar_update', label: 'Update' },
-                { id: 'solar_report_issue', label: 'Report Issue' },
-                { id: 'solar_donations', label: 'Donations' },
-                { id: 'solar_about', label: 'About' }
+                solarSettingRow('solar_playback', 'Playback'),
+                solarSettingRow('solar_flow', 'Flow'),
+                solarSettingRow('solar_device', 'Device'),
+                solarSettingRow('solar_connections', 'Connections'),
+                solarSettingRow('solar_library', 'Library'),
+                solarSettingRow('solar_appearance', 'Appearance'),
+                solarSettingRow('solar_media', 'Media'),
+                solarSettingRow('solar_reach', 'Reach'),
+                solarSettingRow('solar_power', 'Power'),
+                solarSettingRow('solar_reset', 'Reset'),
+                solarSettingRow('solar_update', 'Update'),
+                solarSettingRow('solar_report_issue', 'Report Issue'),
+                solarSettingRow('solar_donations', 'Donations'),
+                solarSettingRow('solar_about', 'About')
             ];
         } else if (deviceMode === 'y1' || fw.settingsStyle !== 'categories') {
             /* Flat Settings list. Row membership comes from the release:
@@ -2885,7 +3126,15 @@
                     firmware: opts.firmware || null
                 };
 
-                var colors = buildColors(itemCfg, menuCfg, statusCfg, cfg, catalogFolder, previewOpts.deviceMode);
+                var colors = buildColors(
+                    itemCfg,
+                    menuCfg,
+                    statusCfg,
+                    cfg,
+                    catalogFolder,
+                    previewOpts.deviceMode,
+                    firmwareFor(previewOpts)
+                );
                 var bgMerged = mergeItemBackgrounds(cfg, buildFileUrl, contentFolder);
                 var itemBackgroundStyle = bgMerged.itemBackgroundStyle;
                 var itemSelectedBackgroundStyle = bgMerged.itemSelectedBackgroundStyle;
@@ -2920,7 +3169,7 @@
                     ? buildFileUrl(contentFolder, settingCfg.settingMask)
                     : '';
 
-                var homeItems = buildHomeItems(cfg.homePageConfig || {}, settingCfg, previewOpts);
+                var homeItems = buildHomeItems(cfg.homePageConfig || {}, settingCfg, previewOpts, cfg);
                 var currentFirmware = firmwareFor(previewOpts);
                 var folderIconFile = (cfg.fileConfig && cfg.fileConfig.folderIcon) || '';
                 var folderIconUrl = folderIconFile
@@ -3453,7 +3702,7 @@
                     return { path: path, alpha: alpha };
                 }
 
-                var RIGHT_ICON_PATH_RE = /^(?:homePageConfig|settingConfig|fileConfig)\./;
+                var RIGHT_ICON_PATH_RE = /^(?:homePageConfig|settingConfig|fileConfig|solarConfig)\./;
 
                 /* True when an <img> shows nothing at all: not loaded, a 1x1
                    placeholder, hidden by the art loader, or every pixel 100%
@@ -3681,7 +3930,7 @@
                                 node: node,
                                 inMenuRow: !!imgRow,
                                 isRowImage: !!imgRow,
-                                isRightIcon: !imgRow && /^(?:homePageConfig|settingConfig|fileConfig)\./.test(path),
+                                isRightIcon: !imgRow && /^(?:homePageConfig|settingConfig|fileConfig|solarConfig)\./.test(path),
                                 rowIconPath: imgRow ? imgRow.getAttribute('data-theme-row-icon-path') || '' : '',
                                 isScreenLayer: false,
                                 alpha: alpha == null ? 1 : alpha
@@ -3705,7 +3954,7 @@
                         var rowIconPath =
                             (rowEl && rowEl.getAttribute('data-theme-row-icon-path')) ||
                             (path !== 'itemConfig.itemSelectedBackground' &&
-                            /^(?:homePageConfig|settingConfig|fileConfig)\./.test(path)
+                            /^(?:homePageConfig|settingConfig|fileConfig|solarConfig)\./.test(path)
                                 ? path
                                 : '');
                         return {
@@ -3720,15 +3969,10 @@
                         };
                     }
 
-                    /* Blank status-bar space is still a status-bar target. The
-                       launcher collapses icons that are not currently shown, so
-                       this is the only way to edit a hidden state from the bar
-                       instead of falling through to the mask or wallpaper. */
-                    if (!dialogOnTop) {
-                        var statusSpace = statusBarSpaceAtPoint(clientX, clientY);
-                        if (statusSpace) return statusSpace;
-                    }
-
+                    /* Blank status-bar space belongs to the screen underneath.
+                       Hidden groups are represented by their own placeholder
+                       slots, so a point between icons must not resolve to an
+                       unrelated battery state. */
                     var maskHit = maskAtPoint(clientX, clientY);
                     if (maskHit && (maskHit.alpha == null || maskHit.alpha > 0)) {
                         return {
@@ -3789,50 +4033,6 @@
                         };
                     }
                     return null;
-                }
-
-                function statusFallbackPath() {
-                    var candidates = [];
-                    if (!sim.playState) candidates.push('playing');
-                    if (!sim.headsetState) candidates.push('headsetWithMic');
-                    if (!sim.bluetoothState) candidates.push('blConnected');
-                    candidates.push(
-                        sim && sim.isCharging ? 'batteryCharging.3' : 'battery.3'
-                    );
-                    for (var fi = 0; fi < candidates.length; fi += 1) {
-                        var key = candidates[fi];
-                        var rootKey = key.split('.')[0];
-                        if (statusCfg[key] || statusCfg[rootKey]) {
-                            return rootKey === key ? 'statusConfig.' + key : 'statusConfig.' + key;
-                        }
-                    }
-                    return '';
-                }
-
-                function statusBarSpaceAtPoint(clientX, clientY) {
-                    var bar = canvas.querySelector('.y1-tp-status');
-                    if (!bar) return null;
-                    var br = bar.getBoundingClientRect();
-                    if (
-                        br.width < 1 ||
-                        br.height < 1 ||
-                        clientX < br.left ||
-                        clientX > br.right ||
-                        clientY < br.top ||
-                        clientY > br.bottom
-                    ) {
-                        return null;
-                    }
-                    var path = statusFallbackPath();
-                    if (!path) return null;
-                    return {
-                        path: path,
-                        node: bar,
-                        inMenuRow: false,
-                        isStatusSpace: true,
-                        isScreenLayer: false,
-                        alpha: 1
-                    };
                 }
 
                 /* Per-mount scroll & live-list state so multiple previews or
@@ -4117,7 +4317,16 @@
                        Y2 HoloPebble screen uses dark status ink, the Y1 theme
                        does not. Rebuild them so a Preview As switch repaints the
                        status bar instead of keeping mount-time colours. */
-                    colors = buildColors(itemCfg, menuCfg, statusCfg, cfg, catalogFolder, previewOpts.deviceMode);
+                    var activeFirmware = firmwareFor(previewOpts);
+                    colors = buildColors(
+                        itemCfg,
+                        menuCfg,
+                        statusCfg,
+                        cfg,
+                        catalogFolder,
+                        previewOpts.deviceMode,
+                        activeFirmware
+                    );
                     if (sim.themeViewId !== scrollState.lastViewId) {
                         scrollState.lastViewId = sim.themeViewId;
                         scrollState.lastY = 0;
@@ -4189,10 +4398,52 @@
                     /* Headset and Bluetooth are ordinary status icons in the
                        theme, so they obey the same rules as the play badge: the
                        state picks the file, and the file is the thing you edit. */
+                    var showStatusPlaceholders = opts.editableSlots === true;
+                    var headsetIcon = null;
                     if (sim.headsetState) {
                         var headsetKey = sim.headsetState === 'withoutMic' ? 'headsetWithoutMic' : 'headsetWithMic';
-                        appendStatusIcon(right, statusCfg, headsetKey, buildFileUrl, contentFolder, mode);
+                        headsetIcon = appendStatusIcon(right, statusCfg, headsetKey, buildFileUrl, contentFolder, mode);
                     }
+                    if (!headsetIcon && showStatusPlaceholders) {
+                        appendStatusPlaceholder(
+                            right,
+                            statusCfg,
+                            hiddenStatusPath(statusCfg, ['headsetWithMic', 'headsetWithoutMic'], 'headsetWithMic'),
+                            'Headset icon',
+                            mode
+                        );
+                    }
+                    /* Solar's layout puts Wi-Fi between headset and Bluetooth.
+                       Stock Y1/Y2 have no status Wi-Fi glyph, so this slot only
+                       exists in a Solar preview. */
+                    if (activeFirmware && activeFirmware.solar === true) {
+                        if (sim.wifiState !== null && sim.wifiState !== undefined && sim.wifiState !== '') {
+                            var wifiAsset = solarWifiAsset(cfg, statusCfg, sim.wifiState);
+                            if (wifiAsset) {
+                                appendStatusIcon(
+                                    right,
+                                    statusCfg,
+                                    'wifi',
+                                    buildFileUrl,
+                                    contentFolder,
+                                    mode,
+                                    wifiAsset.file,
+                                    wifiAsset.path,
+                                    solarMatchItemText(cfg) ? activeStatusText : '#ffffff'
+                                );
+                            }
+                        } else if (showStatusPlaceholders) {
+                            appendStatusPlaceholder(
+                                right,
+                                statusCfg,
+                                'wifi',
+                                'Wi-Fi signal icon',
+                                mode,
+                                solarWifiFrames(cfg, statusCfg) ? solarWifiFrames(cfg, statusCfg).base + '.2' : 'solarConfig.wifi.2'
+                            );
+                        }
+                    }
+                    var bluetoothIcon = null;
                     if (sim.bluetoothState) {
                         var btKey =
                             sim.bluetoothState === 'connected'
@@ -4200,8 +4451,22 @@
                                 : sim.bluetoothState === 'connecting'
                                   ? 'blConnecting'
                                   : 'blDisconnected';
-                        appendStatusIcon(right, statusCfg, btKey, buildFileUrl, contentFolder, mode);
+                        bluetoothIcon = appendStatusIcon(right, statusCfg, btKey, buildFileUrl, contentFolder, mode);
                     }
+                    if (!bluetoothIcon && showStatusPlaceholders) {
+                        appendStatusPlaceholder(
+                            right,
+                            statusCfg,
+                            hiddenStatusPath(
+                                statusCfg,
+                                ['blConnected', 'blConnecting', 'blDisconnected'],
+                                'blConnected'
+                            ),
+                            'Bluetooth connected icon',
+                            mode
+                        );
+                    }
+                    var playIcon = null;
                     if (sim.playState) {
                         var pk =
                             sim.playState === 'playing'
@@ -4213,7 +4478,20 @@
                                     : sim.playState === 'fmPlaying'
                                       ? 'fmPlaying'
                                       : 'audiobookPlaying';
-                        appendStatusIcon(right, statusCfg, pk, buildFileUrl, contentFolder, mode);
+                        playIcon = appendStatusIcon(right, statusCfg, pk, buildFileUrl, contentFolder, mode);
+                    }
+                    if (!playIcon && showStatusPlaceholders) {
+                        appendStatusPlaceholder(
+                            right,
+                            statusCfg,
+                            hiddenStatusPath(
+                                statusCfg,
+                                ['playing', 'pause', 'stop', 'fmPlaying', 'audiobookPlaying'],
+                                'playing'
+                            ),
+                            'Playback icon',
+                            mode
+                        );
                     }
                     var battRaw = sim && sim.batteryLevel;
                     var battLvl =
@@ -6167,8 +6445,10 @@
                         var barTrack = document.createElement('div');
                         barTrack.style.cssText =
                             'flex:1;height:8px;overflow:hidden;background:' + progBgCol + ';margin:0 2px;';
+                        tagColorHotspot(barTrack, 'playerConfig.progressBackgroundColor', 'Progress slider background');
                         var barFill = document.createElement('div');
                         barFill.style.cssText = 'width:42%;height:100%;background:' + progCol + ';';
+                        tagColorHotspot(barFill, 'playerConfig.progressColor', 'Progress slider fill');
                         barTrack.appendChild(barFill);
                         var durSec = mock.duration || 243;
                         var durStr =
@@ -8053,7 +8333,7 @@
                             previewOpts.firmware = nextOpts.firmware;
                         }
                         currentFirmware = firmwareFor(previewOpts);
-                        homeItems = buildHomeItems(cfg.homePageConfig || {}, settingCfg, previewOpts);
+                        homeItems = buildHomeItems(cfg.homePageConfig || {}, settingCfg, previewOpts, cfg);
                         sim.themeSelectorInitialized = false;
                         sim.themeCurrentDeleted = false;
                         sim.themeFullPreview = false;
@@ -8221,7 +8501,7 @@
                                     showLegacyHome: true,
                                     showUnimplementedHome: true,
                                     firmware: previewOpts.firmware
-                                });
+                                }, cfg);
                                 tempHomeOverride = true;
                             }
                         }
@@ -8634,7 +8914,15 @@
         var menuCfg = cfg.menuConfig || {};
         var statusCfg = cfg.statusConfig || {};
         var settingCfg = cfg.settingConfig || {};
-        var colors = buildColors(itemCfg, menuCfg, statusCfg, cfg, catalogFolder, opts.deviceMode || 'y2');
+        var colors = buildColors(
+            itemCfg,
+            menuCfg,
+            statusCfg,
+            cfg,
+            catalogFolder,
+            opts.deviceMode || 'y2',
+            firmwareFor(opts)
+        );
         var statusH = statusBarHeightPx(cfg);
         var isSel9Patch = isNinePatchCandidate(
             itemCfg,
@@ -8645,7 +8933,7 @@
         var homeItems = [];
         try {
             global.STUDIO_PREVIEW_LOCALE = 'en';
-            homeItems = buildHomeItems(cfg.homePageConfig || {}, settingCfg);
+            homeItems = buildHomeItems(cfg.homePageConfig || {}, settingCfg, null, cfg);
         } finally {
             if (prevStudioLocale === undefined) delete global.STUDIO_PREVIEW_LOCALE;
             else global.STUDIO_PREVIEW_LOCALE = prevStudioLocale;
