@@ -167,6 +167,16 @@
             background: #4752c4;
         }
 
+        a.btn--email {
+            border-color: transparent;
+            background: #0f766e;
+            color: #ffffff;
+        }
+
+        a.btn--email:hover {
+            background: #0d5f59;
+        }
+
         a.btn svg {
             width: 16px;
             height: 16px;
@@ -223,6 +233,7 @@
             var OWNER = 'y1-community';
             var REPO = 'innioasisy1themes';
             var DISCORD_INVITE_URL = 'https://discord.gg/zHrT2zrcek';
+            var CONTACT_EMAIL = 'itsryanspecter@gmail.com';
             var UPLOAD_SERVICE_ACCOUNTS = {
                 'ryan-specter': true,
                 'github-actions[bot]': true,
@@ -310,6 +321,14 @@
                 if (hasPr && htmlUrl) {
                     addAction('Open the pull request', htmlUrl, !(folder && !isRemoval && (isMerged || isLive)), false);
                 }
+                var emailSubject = 'Theme request' + (prNumber ? ' #' + prNumber : '') + (folder ? ' — ' + folder : '');
+                addAction(
+                    'Email us',
+                    'mailto:' + CONTACT_EMAIL + '?subject=' + encodeURIComponent(emailSubject),
+                    'btn--email',
+                    true,
+                    '<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M2.5 4.5h15a1 1 0 011 1v9a1 1 0 01-1 1h-15a1 1 0 01-1-1v-9a1 1 0 011-1zm.9 1.4L10 10.9l6.6-5H3.4zm13.1 1.6l-6 4.5a1 1 0 01-1.2 0l-6-4.5v7h13.2v-7z"/></svg>'
+                );
                 addAction('Chat with us on Discord', DISCORD_INVITE_URL, 'btn--discord', false, DISCORD_ICON_SVG);
                 addAction('Back to the gallery', '/', false, true);
             }

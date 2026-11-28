@@ -337,6 +337,36 @@
   #support-toolbar-container .y1-donate-completion-link[hidden] {
     display: none !important;
   }
+  #support-toolbar-container .y1-donate-completion-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  #support-toolbar-container .y1-donate-completion-actions[hidden] {
+    display: none !important;
+  }
+  #support-toolbar-container .y1-donate-completion-action {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 5px 10px;
+    border-radius: 7px;
+    border: 1px solid rgba(110, 231, 183, 0.45);
+    color: #d1fae5;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  #support-toolbar-container .y1-donate-completion-action:hover,
+  #support-toolbar-container .y1-donate-completion-action:focus-visible {
+    background: rgba(110, 231, 183, 0.16);
+    color: #ecfdf5;
+  }
+  :root[data-lumen-theme="light"] #support-toolbar-container .y1-donate-completion-action {
+    border-color: rgba(4, 120, 87, 0.4);
+    color: #065f46;
+  }
   :root[data-lumen-theme="light"] #support-toolbar-container .y1-donate-completion-notice {
     background: rgba(16, 185, 129, 0.12);
     border-color: rgba(5, 150, 105, 0.42);
@@ -687,6 +717,10 @@
           <strong class="y1-donate-completion-title" id="y1-donate-completion-title"></strong>
           <p class="y1-donate-completion-text" id="y1-donate-completion-text"></p>
           <a class="y1-donate-completion-link" id="y1-donate-completion-link" href="#" target="_blank" rel="noopener noreferrer" hidden></a>
+          <div class="y1-donate-completion-actions" id="y1-donate-completion-actions" hidden>
+            <a class="y1-donate-completion-action" id="y1-donate-completion-email" href="mailto:itsryanspecter@gmail.com">Email us</a>
+            <a class="y1-donate-completion-action" id="y1-donate-completion-discord" href="https://discord.gg/zHrT2zrcek" target="_blank" rel="noopener noreferrer">Discord</a>
+          </div>
         </div>
       </div>
 
@@ -1759,6 +1793,8 @@
   function clearCompletionNotice() {
     var noticeBox = document.getElementById("y1-donate-completion-notice");
     var noticeLink = document.getElementById("y1-donate-completion-link");
+    var noticeActions = document.getElementById("y1-donate-completion-actions");
+    if (noticeActions) noticeActions.hidden = true;
     if (noticeBox) {
       noticeBox.hidden = true;
       noticeBox.style.display = "none";
@@ -1898,6 +1934,14 @@
           noticeLink.href = "#";
           noticeLink.textContent = "";
         }
+      }
+      var noticeActions = document.getElementById("y1-donate-completion-actions");
+      var noticeEmail = document.getElementById("y1-donate-completion-email");
+      if (noticeActions) noticeActions.hidden = !notice.linkUrl;
+      if (noticeEmail && notice.linkUrl) {
+        noticeEmail.href =
+          "mailto:itsryanspecter@gmail.com?subject=" +
+          encodeURIComponent("Theme request — " + notice.title);
       }
       noticeBox.hidden = false;
       noticeBox.style.display = "flex";
