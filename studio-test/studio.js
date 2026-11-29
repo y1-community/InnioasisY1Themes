@@ -4750,14 +4750,18 @@
         var solar = config && config.solarConfig;
         if (!solar || typeof solar !== 'object' || Array.isArray(solar)) return 'theme';
         var lcdKey = solarConfigKey(solar, 'enableLCD_album_art');
+        var disableLcdKey = solarConfigKey(solar, 'disableLCD_album_art');
         var threeKey = solarConfigKey(solar, 'enableNowPlaying3d_album_art');
-        var twoKey = solarConfigKey(solar, 'disableNowPlaying3d_album_art');
-        if (!lcdKey && !threeKey && !twoKey) return 'theme';
-        /* Solar ignores both keys when a theme sets both and keeps the loaded
-           preference, so show that as Theme default rather than claiming one. */
-        if (lcdKey && (threeKey || twoKey)) return 'theme';
+        var perspectiveKey = solarConfigKey(solar, 'setArtwork_Perspective');
+        if (!lcdKey && !disableLcdKey && !threeKey && !perspectiveKey) return 'theme';
+        /* Solar ignores both album-art keys when a theme sets both and keeps
+           the loaded preference, so show that as Theme default. */
+        if (lcdKey && threeKey) return 'theme';
         if (lcdKey) return solarValueOn(solar[lcdKey]) ? 'lcd' : '2d';
-        if (twoKey) return '2d';
+        if (disableLcdKey) return '2d';
+        if (perspectiveKey) {
+            return String(solar[perspectiveKey] || '').toLowerCase() === '3d' ? '3d' : '2d';
+        }
         return solarValueOn(solar[threeKey]) ? '3d' : '2d';
     }
 
@@ -4768,6 +4772,7 @@
         if (!solar) return;
         [
             'enableLCD_album_art',
+            'disableLCD_album_art',
             'enableNowPlaying3d_album_art',
             'disableNowPlaying3d_album_art',
             'setArtwork_Perspective'
@@ -4777,11 +4782,14 @@
                 if (key) delete solar[key];
             }
         );
-        /* One key at a time: Solar deliberately ignores a theme that sets both
+        /* One mode at a time: Solar deliberately ignores a theme that sets both
            LCD and 3D album-art defaults. */
         if (mode === 'lcd') solar.enableLCD_album_art = true;
         else if (mode === '3d') solar.enableNowPlaying3d_album_art = true;
-        else if (mode === '2d') solar.disableNowPlaying3d_album_art = true;
+        else if (mode === '2d') {
+            solar.disableLCD_album_art = true;
+            solar.setArtwork_Perspective = 'Flat';
+        }
         markDirty();
         renderStatusEditor();
         scheduleColorPreview();
@@ -5144,6 +5152,7 @@
     ];
 
     var solarIconFilter = '';
+    var solarFlagsLastTarget = null;
 
     function solarLabelToken(label) {
         return String(label || '')
@@ -5196,6 +5205,13 @@
     function solarBinaryEnabled(config, name, fallback) {
         var solar = config && config.solarConfig;
         if (!solar || typeof solar !== 'object' || Array.isArray(solar)) return !!fallback;
+        if (name === 'Menu_Item_Padding') {
+            /* Solar reads this one at runtime as a boolean, not through the
+               enable/disable SettingLookup path. */
+            var direct = solarConfigKey(solar, 'settingsMenu_Item_Padding');
+            if (!direct) direct = solarConfigKey(solar, 'settingMenu_Item_Padding');
+            if (direct) return solarValueOn(solar[direct]);
+        }
         if (solarConfigKey(solar, 'enable' + name)) return true;
         if (solarConfigKey(solar, 'disable' + name)) return false;
         var setValue = solarConfigKey(solar, 'set' + name);
@@ -5206,11 +5222,21 @@
     function setSolarBinary(name, on) {
         var solar = solarConfigObject(true);
         if (!solar) return;
-        ['enable' + name, 'disable' + name, 'set' + name].forEach(function (keyName) {
+        var names = ['enable' + name, 'disable' + name, 'set' + name];
+        if (name === 'Menu_Item_Padding') {
+            names = names.concat(['settingsMenu_Item_Padding', 'settingMenu_Item_Padding']);
+        }
+        names.forEach(function (keyName) {
             var key = solarConfigKey(solar, keyName);
             if (key) delete solar[key];
         });
-        solar[(on ? 'enable' : 'disable') + name] = true;
+        if (name === 'Menu_Item_Padding') {
+            /* ThemeManager.themeDefaultMenuItemPadding() reads the settings*
+               form directly and leaves user preferences untouched. */
+            solar.settingsMenu_Item_Padding = !!on;
+        } else {
+            solar[(on ? 'enable' : 'disable') + name] = true;
+        }
         afterSolarEdit(name.replace(/_/g, ' ') + ': ' + (on ? 'On' : 'Off'));
     }
 
@@ -5391,37 +5417,30 @@
         if (el.solarFlags) return el.solarFlags;
         var pane = document.getElementById('pane-edit');
         if (!pane) return null;
-        var host = document.createElement('div');
+        var host = document.createElement('details');
         host.className = 'studio-solar-flags';
         host.id = 'studio-solar-flags';
+        host.open = activePreviewIsSolar();
         host.innerHTML =
-            '<div class="studio-solar-flags-head">' +
-            '<div><h3>Solar theme flags</h3>' +
-            '<p class="studio-hint">Solar-only keys. Other launchers ignore this block; changing any Solar setting switches <strong>Preview As</strong> to Solar automatically so you can see it.</p></div>' +
+            '<summary class="studio-solar-flags-head">' +
+            '<span class="studio-solar-flags-title"><strong>Solar theme flags</strong><span class="studio-hint">Solar-only keys; other launchers ignore this block.</span></span>' +
             '<span class="studio-solar-flags-badge">Solar</span>' +
-            '</div>' +
+            '</summary>' +
+            '<div class="studio-solar-flags-body">' +
             '<div class="studio-solar-section">' +
             '<h4>Launcher defaults</h4>' +
             '<div class="studio-solar-toggle-grid">' +
-            '<label class="studio-inline-check"><input id="studio-solar-status-match" type="checkbox" /><span>Match status bar to theme text</span></label>' +
-            '<label class="studio-inline-check"><input type="checkbox" data-solar-binary="Full_Width_Menus" /><span>Full width menus</span></label>' +
-            '<label class="studio-inline-check"><input type="checkbox" data-solar-binary="Menu_Item_Padding" /><span>Menu item padding</span></label>' +
-            '<label class="studio-inline-check"><input type="checkbox" data-solar-binary="Infinite_Scroll" /><span>Infinite scroll</span></label>' +
-            '<label class="studio-inline-check"><input type="checkbox" data-solar-binary="Menu_Transitions" /><span>Menu transitions</span></label>' +
-            '<label class="studio-inline-check"><input type="checkbox" data-solar-binary="Match_Now_Playing_To_Theme" /><span>Match Now Playing to theme</span></label>' +
-            '<label class="studio-inline-check"><input type="checkbox" data-solar-binary="Now_Playing_Backdrop" /><span>Now Playing backdrop</span></label>' +
-            '<label class="studio-inline-check"><input type="checkbox" data-solar-binary="Show_Now_Playing_Info" /><span>Show Now Playing info</span></label>' +
-            '<label class="studio-inline-check"><input type="checkbox" data-solar-binary="Auto_Shut_Down" /><span>Auto shut down</span></label>' +
-            '<label class="studio-inline-check"><input type="checkbox" data-solar-binary="Turn_Off_Wi_Fi_When_Idle" /><span>Turn off Wi-Fi when idle</span></label>' +
-            '<label class="studio-inline-check"><input type="checkbox" data-solar-binary="USB_Auto_Connect" /><span>USB auto-connect</span></label>' +
-            '<label class="studio-inline-check"><input type="checkbox" data-solar-binary="Skip_Plug_In_Prompt" /><span>Skip plug-in prompt</span></label>' +
+            '<label class="studio-inline-check" title="Draw the status bar in the list-item text colour."><input type="checkbox" data-solar-binary="Status_Bar_Match_Font" /><span>Match status bar to theme text</span></label>' +
+            '<label class="studio-inline-check" title="Hide the two-pane preview and let every menu row use the full screen width."><input type="checkbox" data-solar-binary="Full_Width_Menus" /><span>Full width menus</span></label>' +
+            '<label class="studio-inline-check" title="Keep the stock left gutter. Off makes the menu edge flush."><input type="checkbox" data-solar-binary="Menu_Item_Padding" /><span>Menu item padding</span></label>' +
+            '<label class="studio-inline-check" title="Animate screen changes like the device does."><input type="checkbox" data-solar-binary="Menu_Transitions" /><span>Menu transitions</span></label>' +
+            '<label class="studio-inline-check" title="Use the list-item text colour for the Now Playing title, artist and album."><input type="checkbox" data-solar-binary="Match_Now_Playing_To_Theme" /><span>Match Now Playing to theme</span></label>' +
             '</div>' +
             '<div class="studio-solar-select-grid">' +
             '<label class="studio-solar-art-mode"><span>Album artwork</span><select id="studio-solar-artwork-mode"><option value="theme">Theme default</option><option value="lcd">LCD album art (pixel art)</option><option value="2d">2D (flat)</option><option value="3d">3D perspective</option></select></label>' +
-            '<label class="studio-solar-art-mode"><span>Status bar text</span><select id="studio-solar-status-text"><option value="">Theme default</option><option value="Clock">Clock</option><option value="Title">Title</option></select></label>' +
             '<label class="studio-solar-art-mode"><span>Artwork perspective</span><select id="studio-solar-art-perspective"><option value="">Theme default</option><option value="Flat">Flat</option><option value="3D">3D</option></select></label>' +
             '</div>' +
-            '<p class="studio-hint">Writes Solar\u2019s <code>enable*</code> / <code>disable*</code> / <code>set*</code> defaults. The same theme still runs on Koensayr, Better-Y, stock Y1 and Y2; those launchers ignore this block.</p>' +
+            '<p class="studio-hint">These five flags are the theme-level settings Solar\u2019s <code>SettingLookup</code> accepts and draws. Device-only preferences (Wi-Fi, USB, power) are left to the player.</p>' +
             '</div>' +
             '<details class="studio-solar-section studio-solar-details">' +
             '<summary>Settings defaults in this theme</summary>' +
@@ -5459,22 +5478,12 @@
             '<button type="button" id="studio-solar-custom-add">Choose artwork\u2026</button>' +
             '</div>' +
             '</details>' +
-            '<details class="studio-solar-section studio-solar-details">' +
-            '<summary>Add a Solar setting default</summary>' +
-            '<p class="studio-hint">Uses the registered English settings label. <strong>Enabled</strong> writes <code>enableName</code>, <strong>Disabled</strong> writes <code>disableName</code>, and <strong>Set value</strong> writes <code>setName</code> with a boolean or English option such as <code>Clock</code>.</p>' +
-            '<div class="studio-solar-custom-form">' +
-            '<label><span>English settings label</span><input id="studio-solar-setting-label" type="text" placeholder="e.g. Full Width Menus" /></label>' +
-            '<label><span>Mode</span><select id="studio-solar-setting-mode"><option value="enable">Enabled</option><option value="disable">Disabled</option><option value="set">Set value</option></select></label>' +
-            '<label><span>Set value</span><input id="studio-solar-setting-value" type="text" placeholder="true or Clock" /></label>' +
-            '<code id="studio-solar-setting-preview">solarConfig.enableFull_Width_Menus</code>' +
-            '<button type="button" id="studio-solar-setting-add">Add default</button>' +
-            '</div>' +
-            '</details>';
-        var anchor = document.getElementById('studio-assets') || document.getElementById('studio-status-editor');
+            '</div>';
+        /* Bottom-most tray: after the status editor, just before the pane's
+           action buttons. */
+        var anchor = pane.querySelector('.studio-pane-actions');
         if (anchor && anchor.parentNode === pane) pane.insertBefore(host, anchor);
         else pane.appendChild(host);
-        var toggle = host.querySelector('#studio-solar-status-match');
-        if (toggle) toggle.addEventListener('change', function () { setSolarStatusMatch(toggle.checked); });
         var art = host.querySelector('#studio-solar-artwork-mode');
         if (art) art.addEventListener('change', function () { setSolarArtworkMode(art.value); });
         each(host.querySelectorAll('[data-solar-binary]'), function (input) {
@@ -5482,12 +5491,6 @@
                 setSolarBinary(input.getAttribute('data-solar-binary'), input.checked);
             });
         });
-        var statusText = host.querySelector('#studio-solar-status-text');
-        if (statusText) {
-            statusText.addEventListener('change', function () {
-                solarSetOption('setStatus_Bar_Text', statusText.value, 'Clock');
-            });
-        }
         var perspective = host.querySelector('#studio-solar-art-perspective');
         if (perspective) {
             perspective.addEventListener('change', function () {
@@ -5571,57 +5574,6 @@
                 openSolarIconSlot(label, minKey, key);
             });
         }
-        function settingPreview() {
-            var label = host.querySelector('#studio-solar-setting-label');
-            var mode = host.querySelector('#studio-solar-setting-mode');
-            var preview = host.querySelector('#studio-solar-setting-preview');
-            var key = solarSettingKeyFor(label ? label.value : '', mode ? mode.value : 'enable');
-            if (preview) preview.textContent = key ? 'solarConfig.' + key : 'solarConfig.enableExample';
-            return key;
-        }
-        ['#studio-solar-setting-label', '#studio-solar-setting-mode'].forEach(function (selector) {
-            var input = host.querySelector(selector);
-            if (input) input.addEventListener('input', settingPreview);
-            if (input) input.addEventListener('change', settingPreview);
-        });
-        var settingAdd = host.querySelector('#studio-solar-setting-add');
-        if (settingAdd) {
-            settingAdd.addEventListener('click', function () {
-                var labelInput = host.querySelector('#studio-solar-setting-label');
-                var label = String(labelInput && labelInput.value ? labelInput.value : '').trim();
-                var mode = host.querySelector('#studio-solar-setting-mode');
-                var modeValue = mode ? mode.value : 'enable';
-                var key = settingPreview();
-                if (!label || !key) {
-                    toast('Type the registered English settings label.');
-                    return;
-                }
-                var solar = solarConfigObject(true);
-                if (!solar) return;
-                var actual = solarConfigKey(solar, key) || key;
-                var family = actual.replace(/^(?:enable|disable|set)/, '');
-                ['enable', 'disable', 'set'].forEach(function (prefix) {
-                    if (prefix === modeValue) return;
-                    var stale = solarConfigKey(solar, prefix + family);
-                    if (stale) delete solar[stale];
-                });
-                if (modeValue === 'set') {
-                    var valueInput = host.querySelector('#studio-solar-setting-value');
-                    var raw = String(valueInput && valueInput.value ? valueInput.value : '').trim();
-                    if (!raw) {
-                        toast('Set value needs true, false, or an English option label.');
-                        return;
-                    }
-                    solar[actual] = /^(true|false)$/i.test(raw) ? raw.toLowerCase() === 'true' : raw;
-                } else {
-                    solar[actual] = true;
-                }
-                afterSolarEdit(label + ' default added as solarConfig.' + actual + '.');
-                var valueField = host.querySelector('#studio-solar-setting-value');
-                if (valueField) valueField.value = '';
-                settingPreview();
-            });
-        }
         el.solarFlags = host;
         return host;
     }
@@ -5633,38 +5585,67 @@
         return name || 'Set';
     }
 
+    function solarSettingDisplayName(key) {
+        var text = String(key || '')
+            .replace(/^(?:enable|disable|set)/, '')
+            .replace(/_/g, ' ')
+            .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+            .replace(/\s+/g, ' ')
+            .trim();
+        var names = {
+            'status bar match font': 'Match status bar to theme text',
+            'full width menus': 'Full width menus',
+            'menu item padding': 'Menu item padding',
+            'menu transitions': 'Menu transitions',
+            'match now playing to theme': 'Match Now Playing to theme',
+            'infinite scroll': 'Infinite scroll',
+            'now playing backdrop': 'Now Playing backdrop',
+            'show now playing info': 'Show Now Playing info',
+            'auto shut down': 'Auto shut down',
+            'turn off wi fi when idle': 'Turn off Wi-Fi when idle',
+            'usb auto connect': 'USB auto-connect',
+            'skip plug in prompt': 'Skip plug-in prompt',
+            'lcd album art': 'LCD album artwork',
+            'now playing3d album art': '3D album artwork',
+            'artwork perspective': 'Artwork perspective'
+        };
+        return names[text.toLowerCase()] || text;
+    }
+
+    function solarSettingStateLabel(key, value) {
+        var name = String(key || '');
+        if (/^enable/.test(name)) return 'On';
+        if (/^disable/.test(name)) return 'Off';
+        if (value === true) return 'true';
+        if (value === false) return 'false';
+        return String(value == null ? '' : value);
+    }
+
     function renderSolarFlags() {
         var host = solarFlagsHost();
         if (!host) return;
         var solarTarget = activePreviewIsSolar();
-        var toggle = host.querySelector('#studio-solar-status-match');
+        if (solarFlagsLastTarget !== solarTarget) {
+            /* The tray opens for Solar and gets out of the way for the other
+               launchers; the author can still toggle it by hand afterwards. */
+            host.open = solarTarget;
+            solarFlagsLastTarget = solarTarget;
+        }
         var art = host.querySelector('#studio-solar-artwork-mode');
-        if (toggle) toggle.checked = solarStatusMatchEnabled(state.config);
         if (art) art.value = solarArtworkMode(state.config);
         var badge = host.querySelector('.studio-solar-flags-badge');
         if (badge) badge.textContent = solarTarget ? 'Live in preview' : 'Solar only';
-        var statusText = host.querySelector('#studio-solar-status-text');
-        if (statusText) {
-            var statusValue = solarOptionValue(state.config, 'setStatus_Bar_Text', '');
-            statusText.value = statusValue === 'Title' || statusValue === 'Clock' ? statusValue : '';
-        }
         var perspective = host.querySelector('#studio-solar-art-perspective');
         if (perspective) {
             var perspectiveValue = solarOptionValue(state.config, 'setArtwork_Perspective', '');
             perspective.value = perspectiveValue === 'Flat' || perspectiveValue === '3D' ? perspectiveValue : '';
         }
         var binaryDefaults = {
+            Status_Bar_Match_Font: false,
             Full_Width_Menus: false,
             Menu_Item_Padding: true,
-            Infinite_Scroll: false,
             Menu_Transitions: true,
-            Match_Now_Playing_To_Theme: false,
-            Now_Playing_Backdrop: true,
-            Show_Now_Playing_Info: false,
-            Auto_Shut_Down: false,
-            Turn_Off_Wi_Fi_When_Idle: false,
-            USB_Auto_Connect: false,
-            Skip_Plug_In_Prompt: false
+            Match_Now_Playing_To_Theme: false
         };
         each(host.querySelectorAll('[data-solar-binary]'), function (input) {
             var name = input.getAttribute('data-solar-binary');
@@ -5703,21 +5684,23 @@
                     var value = solar[key];
                     var row = document.createElement('div');
                     row.className = 'studio-solar-setting-row';
-                    var code = document.createElement('code');
-                    code.textContent = 'solarConfig.' + key;
-                    code.title = code.textContent;
+                    row.title = 'solarConfig.' + key;
+                    var label = document.createElement('span');
+                    label.className = 'studio-solar-setting-name';
+                    label.textContent = solarSettingDisplayName(key);
                     var val = document.createElement('span');
-                    val.textContent =
-                        value === true ? 'true' : value === false ? 'false' : String(value == null ? '' : value);
+                    val.className = 'studio-solar-setting-value';
+                    val.textContent = solarSettingStateLabel(key, value);
                     val.title = val.textContent;
                     var remove = document.createElement('button');
                     remove.type = 'button';
-                    remove.setAttribute('aria-label', 'Remove ' + key);
+                    remove.setAttribute('aria-label', 'Remove solarConfig.' + key);
+                    remove.title = 'Remove solarConfig.' + key;
                     remove.textContent = '\u00d7';
                     remove.addEventListener('click', function () {
                         removeSolarSettingKey(key);
                     });
-                    row.appendChild(code);
+                    row.appendChild(label);
                     row.appendChild(val);
                     row.appendChild(remove);
                     settingList.appendChild(row);
@@ -7009,6 +6992,9 @@
 
     function selectAsset(id, options) {
         if (!id || !state.assetById[id]) return;
+        /* A Solar asset only exists on Solar, so picking one is also a request
+           to see the launcher that draws it. */
+        if (/^solarConfig\./.test(String(id))) ensureSolarPreviewTarget();
         var wasSelected = state.selectedAssetId === id;
         state.selectedAssetId = id;
         var statusChanged = options && options.keepStatus ? false : applyStatusStateForAsset(id);

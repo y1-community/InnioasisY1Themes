@@ -179,11 +179,46 @@
 
     /** Matches Theme Maker `constants.tsx` MOCK_SONGS for now-playing preview. */
     var MOCK_SONGS_PREVIEW = [
-        { id: '1', title: 'Blinding Lights', artist: 'The Weeknd', album: 'After Hours', duration: 200 },
-        { id: '2', title: 'Escapism.', artist: 'RAYE', album: 'My 21st Century Blues', duration: 272 },
-        { id: '3', title: 'Easy On Me', artist: 'Adele', album: '30', duration: 224 },
-        { id: '4', title: 'Wonderwall', artist: 'Oasis', album: '(What\u2019s the Story) Morning Glory?', duration: 258 },
-        { id: '5', title: 'Billie Jean', artist: 'Michael Jackson', album: 'Thriller', duration: 294 }
+        {
+            id: '1',
+            title: 'Blinding Lights',
+            artist: 'The Weeknd',
+            album: 'After Hours',
+            duration: 200,
+            cover: nativeStudioAssetUrl('assets/gallery-simulator/cover-after-hours.jpg?v=20261129covers')
+        },
+        {
+            id: '2',
+            title: 'Escapism.',
+            artist: 'RAYE',
+            album: 'My 21st Century Blues',
+            duration: 272,
+            cover: nativeStudioAssetUrl('assets/gallery-simulator/cover-my-21st-century-blues.jpg?v=20261129covers')
+        },
+        {
+            id: '3',
+            title: 'Easy On Me',
+            artist: 'Adele',
+            album: '30',
+            duration: 224,
+            cover: nativeStudioAssetUrl('assets/gallery-simulator/cover-30.jpg?v=20261129covers')
+        },
+        {
+            id: '4',
+            title: 'Wonderwall',
+            artist: 'Oasis',
+            album: '(What\u2019s the Story) Morning Glory?',
+            duration: 258,
+            cover: nativeStudioAssetUrl('assets/gallery-simulator/cover-morning-glory.jpg?v=20261129covers')
+        },
+        {
+            id: '5',
+            title: 'Billie Jean',
+            artist: 'Michael Jackson',
+            album: 'Thriller',
+            duration: 294,
+            cover: nativeStudioAssetUrl('assets/gallery-simulator/cover-thriller.jpg?v=20261129covers')
+        }
     ];
 
     /* ThemedContextMenu.buildContextQuickBar() order on the shipped Solar build:
@@ -949,6 +984,44 @@
         return !!solarConfigEntry(solar, 'enableStatus_Bar_Match_Font');
     }
 
+    /* enable/disable/set<Label> is Solar's theme-default form. The prefix is
+       the state; a set* key uses its own boolean. Unknown labels are ignored
+       by SettingLookup on the device, so the simulator only reads the ones
+       this table knows. */
+    function solarThemeFlag(cfg, name, fallback) {
+        var solar = solarConfigFor(cfg);
+        if (!solar) return fallback;
+        if (solarConfigEntry(solar, 'enable' + name)) return true;
+        if (solarConfigEntry(solar, 'disable' + name)) return false;
+        var setEntry = solarConfigEntry(solar, 'set' + name);
+        if (setEntry) return solarValueIsOn(setEntry.value);
+        return fallback;
+    }
+
+    function solarMatchNowPlayingText(cfg, override) {
+        if (override === true || override === false) return override;
+        return solarThemeFlag(cfg, 'Match_Now_Playing_To_Theme', false);
+    }
+
+    /* ThemeManager.themeDefaultMenuItemPadding(): direct settings* form first,
+       then the enable/disable/set label form, default ON. */
+    function solarMenuPaddingEnabled(cfg) {
+        var solar = solarConfigFor(cfg);
+        if (!solar) return true;
+        var direct = solarConfigEntry(solar, 'settingsMenu_Item_Padding');
+        if (!direct) direct = solarConfigEntry(solar, 'settingMenu_Item_Padding');
+        if (direct) return solarValueIsOn(direct.value);
+        return solarThemeFlag(cfg, 'Menu_Item_Padding', true);
+    }
+
+    function solarFullWidthEnabled(cfg) {
+        return solarThemeFlag(cfg, 'Full_Width_Menus', false);
+    }
+
+    function solarMenuTransitionsEnabled(cfg) {
+        return solarThemeFlag(cfg, 'Menu_Transitions', true);
+    }
+
     function solarStatusTextColor(cfg, itemCfg, menuCfg, matchOverride) {
         var solar = solarConfigFor(cfg);
         if (!solar) return '';
@@ -1232,7 +1305,7 @@
         return 'default';
     }
 
-    function nowPlayingTextColor(cfg, fallback) {
+    function nowPlayingTextColor(cfg, fallback, matchOverride) {
         var blocks = [cfg && cfg.solarConfig, cfg && cfg.playerConfig];
         for (var i = 0; i < blocks.length; i += 1) {
             var block = blocks[i];
@@ -1240,14 +1313,22 @@
             var value = block.nowPlayingTextColour || block.nowPlayingTextColor;
             if (value) return value;
         }
+        var itemCfg = (cfg && cfg.itemConfig) || {};
+        var menuCfg = (cfg && cfg.menuConfig) || {};
+        if (solarMatchNowPlayingText(cfg, matchOverride)) {
+            return itemCfg.itemTextColor || menuCfg.menuItemTextColor || fallback;
+        }
+        if (nowPlayingInfoBarsMode(cfg) === 'item') {
+            return itemCfg.itemSelectedTextColor || menuCfg.menuItemSelectedTextColor || fallback;
+        }
         return fallback;
     }
 
-    function progressTextColor(cfg, fallback) {
+    function progressTextColor(cfg, fallback, matchOverride) {
         var player = (cfg && cfg.playerConfig) || {};
         var value = player.progressTextColor || player.progressTextColour;
         if (value) return value;
-        return nowPlayingTextColor(cfg, fallback);
+        return nowPlayingTextColor(cfg, fallback, matchOverride);
     }
 
     function mergeItemBackgrounds(spec, buildFileUrl, contentFolder) {
@@ -2940,7 +3021,6 @@
             solarNpBackdrop: true,
             solarShowNpInfo: false,
             solarNpBlur: false,
-            solarNpMatch: false,
             solarStatusMatch: false,
             solarStatusText: true,
             solarUsbAuto: false,
@@ -3481,6 +3561,18 @@
                     ) {
                         sim.solarStatusMatch = solarMatchItemText(cfg);
                     }
+                    if (!opts.simState || !Object.prototype.hasOwnProperty.call(opts.simState, 'solarFullWidth')) {
+                        sim.solarFullWidth = solarFullWidthEnabled(cfg);
+                    }
+                    if (!opts.simState || !Object.prototype.hasOwnProperty.call(opts.simState, 'solarMenuPadding')) {
+                        sim.solarMenuPadding = solarMenuPaddingEnabled(cfg);
+                    }
+                    if (!opts.simState || !Object.prototype.hasOwnProperty.call(opts.simState, 'solarMenuTransitions')) {
+                        sim.solarMenuTransitions = solarMenuTransitionsEnabled(cfg);
+                    }
+                    if (!opts.simState || !Object.prototype.hasOwnProperty.call(opts.simState, 'solarNowPlayingMatch')) {
+                        sim.solarNowPlayingMatch = solarMatchNowPlayingText(cfg);
+                    }
                     if (!sim.solarArtworkMode) sim.solarArtworkMode = solarArtworkModeFromConfig(cfg);
                 }
 
@@ -3738,11 +3830,17 @@
                     var solar = solarConfigFor(cfg);
                     if (!solar) return '2d';
                     var lcd = solarConfigEntry(solar, 'enableLCD_album_art');
+                    var disableLcd = solarConfigEntry(solar, 'disableLCD_album_art');
                     var three = solarConfigEntry(solar, 'enableNowPlaying3d_album_art');
-                    /* Solar ignores both keys when a theme sets both; its loaded
-                       preference (2D/Flat by default) wins in that case. */
+                    var perspective = solarConfigEntry(solar, 'setArtwork_Perspective');
+                    /* Solar ignores both album-art keys when a theme sets both;
+                       its loaded preference (2D/Flat by default) wins. */
                     if (lcd && three) return '2d';
                     if (lcd) return solarValueIsOn(lcd.value) ? 'lcd' : '2d';
+                    if (disableLcd) return '2d';
+                    if (perspective) {
+                        return String(perspective.value || '').toLowerCase() === '3d' ? '3d' : '2d';
+                    }
                     if (three) return solarValueIsOn(three.value) ? '3d' : '2d';
                     return '2d';
                 }
@@ -4821,6 +4919,7 @@
                 var activeRightPanel = null;
                 var eagerImages = !isPreviewMode;
                 var cleanedUp = false;
+                var lastPaintedView = '';
                 var preloadedArt = [];
 
                 function bindReusableArtImg(im) {
@@ -5418,30 +5517,72 @@
                         'position:absolute;left:0;top:0;width:' + W + 'px;height:' + H + 'px;z-index:8;';
                     canvas.appendChild(layer);
 
+                    /* Menu Transitions gates the launcher's screen change.
+                       Off snaps; on plays the same short slide/fade Solar uses
+                       for its list drill. */
+                    var viewChanged = !!lastPaintedView && lastPaintedView !== sim.themeViewId;
+                    lastPaintedView = sim.themeViewId;
+                    if (
+                        viewChanged &&
+                        currentFirmware &&
+                        currentFirmware.solar === true &&
+                        sim.solarMenuTransitions !== false &&
+                        typeof layer.animate === 'function'
+                    ) {
+                        try {
+                            layer.animate(
+                                [
+                                    { opacity: 0.35, transform: 'translateX(14px)' },
+                                    { opacity: 1, transform: 'translateX(0)' }
+                                ],
+                                { duration: 180, easing: 'cubic-bezier(0.22, 0.8, 0.35, 1)' }
+                            );
+                        } catch (e) {}
+                    }
+
                     if (sim.themeViewId === 'home') {
+                        /* Solar's applyFullWidthMenusLayout(): full-width uses
+                           MATCH_PARENT and drops the right preview; Menu Item
+                           Padding keeps the stock 9px gutter, and turning it
+                           off flushes the column to the status bar edge. */
+                        var solarHomeChrome = !!(currentFirmware && currentFirmware.solar === true);
+                        var solarHomePad = !solarHomeChrome || sim.solarMenuPadding !== false;
+                        var solarHomeFull = solarHomeChrome && sim.solarFullWidth === true;
+                        var homeLeft = solarHomeFull ? 0 : solarHomePad ? HOME_MENU_LEFT : 0;
+                        var homeTop = solarHomePad ? HOME_MENU_TOP : Math.max(0, statusH - 1);
+                        var homeWidth = solarHomeFull
+                            ? W
+                            : solarHomePad
+                              ? HOME_MENU_WIDTH
+                              : HOME_MENU_WIDTH + HOME_MENU_LEFT;
+                        var homeHeight = solarHomeFull
+                            ? Math.max(0, H - homeTop)
+                            : solarHomePad
+                              ? HOME_MENU_HEIGHT
+                              : Math.max(0, H - homeTop);
                         var menuBox = document.createElement('div');
                         menuBox.style.cssText =
                             'position:absolute;left:' +
-                            HOME_MENU_LEFT +
+                            homeLeft +
                             'px;top:' +
-                            HOME_MENU_TOP +
+                            homeTop +
                             'px;width:' +
-                            HOME_MENU_WIDTH +
+                            homeWidth +
                             'px;height:' +
-                            HOME_MENU_HEIGHT +
+                            homeHeight +
                             'px;overflow:hidden;z-index:10;';
                         activeMenuList = appendMenuRows(menuBox, {
                             items: homeItems,
                             selectedIndex: sim.themeSelectedIndex,
                             itemHeight: HOME_ROW_HEIGHT,
-                            visibleHeight: HOME_MENU_HEIGHT,
+                            visibleHeight: homeHeight,
                             colors: colors,
                             itemBackgroundStyle: itemBackgroundStyle,
                             itemSelectedBackgroundStyle: itemSelectedBackgroundStyle,
                             itemRightArrowUrl: itemRightArrowUrl,
-                            fullWidth: false,
+                            fullWidth: solarHomeFull,
                             leftPad: HOME_ROW_LEFT_PAD,
-                            rowWidth: HOME_ROW_WIDTH,
+                            rowWidth: homeWidth,
                             folderIconUrl: folderIconUrl,
                             musicIconUrl: musicIconUrl,
                             scrollState: scrollState,
@@ -5471,12 +5612,16 @@
                             'px;object-fit:contain;object-position:center;display:block;';
                         tile.appendChild(im);
                         layer.appendChild(tile);
-                        activeRightPanel = {
-                            kind: 'home',
-                            tile: tile,
-                            img: im
-                        };
-                        updateRightPanelInPlace();
+                        if (solarHomeFull) {
+                            tile.style.display = 'none';
+                        } else {
+                            activeRightPanel = {
+                                kind: 'home',
+                                tile: tile,
+                                img: im
+                            };
+                            updateRightPanelInPlace();
+                        }
                     } else if (
                         sim.themeViewId === 'music' ||
                         sim.themeViewId === 'music_folders' ||
@@ -5885,22 +6030,43 @@
                         var betterYFullList =
                             sim.themeViewId === 'settingsBetterY' ||
                             sim.themeViewId === 'settingsBetterYPlayer';
+                        /* applyFullWidthMenusLayout() hides settingsPreviewPane
+                           whenever Full Width Menus is on; padding toggles the
+                           same 9px gutter and flush top edge as Home. */
+                        var solarSettingsChrome = !!(currentFirmware && currentFirmware.solar === true);
+                        var solarSettingsPad = !solarSettingsChrome || sim.solarMenuPadding !== false;
+                        var solarSettingsWide = solarSettingsChrome && sim.solarFullWidth === true;
+                        var settingsWide = betterYFullList || solarSettingsWide;
+                        var settingsLeft = settingsWide
+                            ? 0
+                            : solarSettingsChrome && !solarSettingsPad
+                              ? 0
+                              : SETTINGS_MENU_LEFT;
+                        var settingsTop = solarSettingsPad ? SETTINGS_MENU_TOP : Math.max(0, statusH - 1);
+                        var settingsWidth = settingsWide
+                            ? W
+                            : solarSettingsChrome && !solarSettingsPad
+                              ? SETTINGS_MENU_WIDTH + SETTINGS_MENU_LEFT
+                              : SETTINGS_MENU_WIDTH;
+                        var settingsHeight = settingsWide || (solarSettingsChrome && !solarSettingsPad)
+                            ? Math.max(0, H - settingsTop)
+                            : SETTINGS_MENU_HEIGHT;
                         var sMenu = document.createElement('div');
                         sMenu.style.cssText =
                             'position:absolute;left:' +
-                            (betterYFullList ? 0 : SETTINGS_MENU_LEFT) +
+                            settingsLeft +
                             'px;top:' +
-                            SETTINGS_MENU_TOP +
+                            settingsTop +
                             'px;width:' +
-                            (betterYFullList ? W : SETTINGS_MENU_WIDTH) +
+                            settingsWidth +
                             'px;height:' +
-                            (betterYFullList ? Math.max(0, H - SETTINGS_MENU_TOP) : SETTINGS_MENU_HEIGHT) +
+                            settingsHeight +
                             'px;overflow:hidden;z-index:10;';
                         activeMenuList = appendSettingsMenuRows(sMenu, {
                             items: sItems,
                             selectedIndex: sim.themeSelectedIndex,
                             itemHeight: settingsRowHeightForCurrent(),
-                            visibleHeight: SETTINGS_MENU_HEIGHT,
+                            visibleHeight: settingsHeight,
                             colors: settingsColors,
                             itemBackgroundStyle: itemBackgroundStyle,
                             itemSelectedBackgroundStyle: itemSelectedBackgroundStyle,
@@ -5920,7 +6086,7 @@
                             'px;height:' +
                             H +
                             'px;z-index:10;' +
-                            (betterYFullList ? 'display:none;' : '');
+                            (settingsWide ? 'display:none;' : '');
                         var rt = document.createElement('div');
                         rt.style.cssText =
                             'position:absolute;top:58px;left:0;right:0;text-align:center;font-size:18px;font-weight:bold;color:' +
@@ -5958,7 +6124,7 @@
                         rp.appendChild(stx);
                         layer.appendChild(rp);
 
-                        if (!betterYFullList) {
+                        if (!settingsWide) {
                             activeRightPanel = {
                                 kind: 'settings',
                                 titleEl: rt,
@@ -6974,10 +7140,10 @@
                         var infoHeight = solarPlayer ? 225 : 0;
                         var infoPadTop = solarPlayer ? 8 : 0;
                         var npTextCol = solarPlayer
-                            ? nowPlayingTextColor(cfg, stockTextCol)
+                            ? nowPlayingTextColor(cfg, stockTextCol, sim.solarNowPlayingMatch)
                             : stockTextCol;
                         var npProgressText = solarPlayer
-                            ? progressTextColor(cfg, stockTextCol)
+                            ? progressTextColor(cfg, stockTextCol, sim.solarNowPlayingMatch)
                             : npTextCol;
                         var rowBg;
                         var rowDivider = '';
@@ -7066,10 +7232,10 @@
                             (tiltCover
                                 ? 'box-shadow:0 10px 24px rgba(0,0,0,0.36);'
                                 : 'box-shadow:0 2px 10px rgba(0,0,0,0.22);');
-                        /* The sample tracks ship no embedded art: the player
-                           shows its own no-artwork placeholder, never the
-                           theme's gallery cover. */
-                        var coverU = UNKNOWN_ALBUM_ART_URL;
+                        /* Every sample track now carries its own cover so the
+                           LCD/3D/2D artwork modes render real art, not the
+                           player's no-artwork glyph. */
+                        var coverU = mock.cover || UNKNOWN_ALBUM_ART_URL;
                         if (coverU) {
                             if (solarLcdArt) {
                                 /* AlbumCoverPipeline → AlbumArtLcdFilter:
@@ -7080,7 +7246,7 @@
                                 lcdCanvas.height = coverH;
                                 lcdCanvas.style.cssText =
                                     'width:' + coverW + 'px;height:' + coverH + 'px;display:block;image-rendering:pixelated;image-rendering:crisp-edges;';
-                                lcdCanvas.setAttribute('aria-label', 'No album artwork — LCD pixel art');
+                                lcdCanvas.setAttribute('aria-label', (mock.album || 'Album') + ' — LCD pixel art');
                                 art.appendChild(lcdCanvas);
                                 paintSolarLcdCover(
                                     lcdCanvas,
@@ -7092,7 +7258,7 @@
                             } else {
                                 var ai = document.createElement('img');
                                 ai.src = coverU;
-                                ai.alt = 'No album artwork';
+                                ai.alt = (mock.album || 'Album') + ' album artwork';
                                 bindPreviewImgFallback(ai, { eager: eagerImages });
                                 ai.style.cssText =
                                     'width:100%;height:100%;object-fit:' +
@@ -9125,7 +9291,7 @@
                         solar_list_wraparound: 'solarListWraparound',
                         solar_stem_features: 'solarStemFeatures',
                         solar_premix: 'solarPremix',
-                        solar_np_match: 'solarNpMatch',
+                        solar_np_match: 'solarNowPlayingMatch',
                         solar_full_width: 'solarFullWidth',
                         solar_menu_padding: 'solarMenuPadding',
                         solar_infinite_scroll: 'solarInfiniteScroll',
@@ -9148,6 +9314,15 @@
                                 ': ' +
                                 (sim[toggles[rowId]] ? 'On' : 'Off')
                         );
+                        if (
+                            rowId === 'solar_full_width' ||
+                            rowId === 'solar_menu_padding' ||
+                            rowId === 'solar_np_match' ||
+                            rowId === 'solar_np_backdrop' ||
+                            rowId === 'solar_show_np_info'
+                        ) {
+                            paint();
+                        }
                         return;
                     }
                     var cycleValues = {
@@ -10284,6 +10459,33 @@
                 function assetContextView(assetPath) {
                     var path = String(assetPath || '');
                     var isY1 = previewOpts.deviceMode === 'y1';
+                    /* Solar icon slots are derived from the English row label,
+                       so their screen is the row that draws that key. Walk the
+                       real Settings tree instead of guessing from the key. */
+                    if (/^solarConfig\.settings/i.test(path)) {
+                        var solarViews = ['settings'];
+                        Object.keys(VIEW_TITLES).forEach(function (viewId) {
+                            if (viewId.indexOf('solarMenu_') === 0) solarViews.push(viewId);
+                        });
+                        for (var sv = 0; sv < solarViews.length; sv++) {
+                            var solarItems = [];
+                            try {
+                                solarItems = settingsItemsForView(solarViews[sv]) || [];
+                            } catch (e) {
+                                solarItems = [];
+                            }
+                            for (var si = 0; si < solarItems.length; si++) {
+                                if (solarItems[si] && solarItems[si].assetPath === path) return solarViews[sv];
+                            }
+                        }
+                        return 'settings';
+                    }
+                    if (/^solarConfig\.app/i.test(path)) return 'home';
+                    if (/^solarConfig\.wifi/i.test(path)) return 'home';
+                    if (/^solarConfig\.(?:home|setting|statusBar)/i.test(path)) {
+                        return /^solarConfig\.setting/i.test(path) ? 'settings' : 'home';
+                    }
+                    if (/^solarConfig\./i.test(path)) return 'home';
                     if (path === 'homePageConfig.bluetooth' && previewOpts.deviceMode === 'y2') return 'settings';
                     if (/^homePageConfig\./.test(path)) return 'home';
                     if (/^settingConfig\.equalizer_/i.test(path)) return 'settingsEqualizer';
@@ -10407,6 +10609,10 @@
                         currentFirmware = firmwareFor(previewOpts);
                         if (!wasSolar && currentFirmware && currentFirmware.solar === true) {
                             sim.solarStatusMatch = solarMatchItemText(cfg);
+                            sim.solarFullWidth = solarFullWidthEnabled(cfg);
+                            sim.solarMenuPadding = solarMenuPaddingEnabled(cfg);
+                            sim.solarMenuTransitions = solarMenuTransitionsEnabled(cfg);
+                            sim.solarNowPlayingMatch = solarMatchNowPlayingText(cfg);
                             sim.solarArtworkMode = solarArtworkModeFromConfig(cfg);
                         }
                         homeItems = buildHomeItems(cfg.homePageConfig || {}, settingCfg, previewOpts, cfg);

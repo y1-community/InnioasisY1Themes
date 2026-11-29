@@ -4614,7 +4614,7 @@ body.studio-app.y1-donate-panel-open #support-toolbar-slot {
 
 .studio-solar-flags {
     margin: 4px 0 14px;
-    padding: 12px;
+    padding: 0 12px 12px;
     border: 1px solid color-mix(in oklab, var(--site-accent) 38%, var(--studio-line));
     border-radius: 12px;
     background: color-mix(in oklab, var(--site-accent) 4%, transparent);
@@ -4622,14 +4622,35 @@ body.studio-app.y1-donate-panel-open #support-toolbar-slot {
 
 .studio-solar-flags-head {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
     gap: 10px;
-    margin-bottom: 8px;
+    padding: 11px 0 9px;
+    cursor: pointer;
+    list-style: none;
 }
 
-.studio-solar-flags-head h3 { margin: 0 0 4px; font-size: 0.95rem; }
-.studio-solar-flags-head .studio-hint { margin: 0; }
+.studio-solar-flags-head::-webkit-details-marker { display: none; }
+.studio-solar-flags-head::before {
+    content: "\25B8";
+    flex: 0 0 auto;
+    color: var(--studio-muted, #9aa3b5);
+    font-size: 0.8rem;
+    transition: transform 120ms ease;
+}
+.studio-solar-flags[open] > .studio-solar-flags-head::before { transform: rotate(90deg); }
+
+.studio-solar-flags-title {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.studio-solar-flags-title strong { font-size: 0.92rem; }
+.studio-solar-flags-head .studio-hint { margin: 0; font-size: 0.68rem; }
+.studio-solar-flags-body { border-top: 1px solid color-mix(in oklab, var(--studio-line) 75%, transparent); }
 
 .studio-solar-flags-badge {
     flex: 0 0 auto;
@@ -4644,7 +4665,7 @@ body.studio-app.y1-donate-panel-open #support-toolbar-slot {
     white-space: nowrap;
 }
 
-.studio-solar-flags .studio-inline-check { margin-bottom: 6px; }
+.studio-solar-flags .studio-inline-check { margin-bottom: 3px; font-size: 0.75rem; }
 
 .studio-solar-section {
     margin: 10px 0;
@@ -4673,7 +4694,8 @@ body.studio-app.y1-donate-panel-open #support-toolbar-slot {
 
 .studio-solar-toggle-grid {
     display: grid;
-    gap: 2px;
+    grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+    gap: 1px 10px;
     margin-bottom: 8px;
 }
 
@@ -4858,33 +4880,34 @@ body.studio-app.y1-donate-panel-open #support-toolbar-slot {
 
 .studio-solar-setting-list {
     display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
     gap: 4px;
-    max-height: 230px;
+    max-height: 180px;
     overflow: auto;
     padding-right: 2px;
 }
 
 .studio-solar-setting-row {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto 28px;
+    grid-template-columns: minmax(0, 1fr) auto 24px;
     align-items: center;
-    gap: 7px;
+    gap: 6px;
     padding: 4px 6px;
     border: 1px solid var(--studio-line);
     border-radius: 7px;
     background: var(--site-bg);
 }
 
-.studio-solar-setting-row code,
-.studio-solar-setting-row span {
+.studio-solar-setting-name,
+.studio-solar-setting-value {
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-.studio-solar-setting-row code { color: var(--site-text); font-size: 0.66rem; }
-.studio-solar-setting-row span { color: var(--site-accent); font-size: 0.66rem; }
+.studio-solar-setting-name { color: var(--site-text); font-size: 0.68rem; }
+.studio-solar-setting-value { color: var(--site-accent); font-size: 0.68rem; font-weight: 700; }
 
 .studio-solar-setting-row button {
     min-height: 24px;
