@@ -1250,6 +1250,28 @@
             "screenshotPreview": "./BO2/screenshot_preview.jpg"
         },
         {
+            "name": "Bongocat",
+            "folder": "Bongocat",
+            "author": "Bongoraccoon32",
+            "description": "Bongocat",
+            "reuseAssets": true,
+            "submittedAt": "2026-11-29T11:29:28+01:00",
+            "screenshot": "./Bongocat/cover.jpg",
+            "screenshotPreview": "./Bongocat/screenshot_preview.jpg",
+            "modelFolders": {
+                "y1": "Models/Y1",
+                "y2": ""
+            },
+            "modelLabels": {
+                "y1": "Y1 (Dark)",
+                "y2": "Y2 (Light Default)"
+            },
+            "defaultModel": "y2",
+            "sourceType": "internal",
+            "sortName": "bongocat",
+            "searchText": "bongocat bongocat bongoraccoon32 bongocat"
+        },
+        {
             "name": "Botan",
             "folder": "Botan",
             "author": "Nexorin",
@@ -4740,7 +4762,8 @@
             "screenshotPreview": "./MINE BAKA/screenshot_preview.jpg",
             "sourceType": "internal",
             "sortName": "mine baka",
-            "searchText": "mine baka  :d mine baka"
+            "searchText": "mine baka  :d mine baka",
+            "description": ""
         },
         {
             "name": "MINE BAKA123",
