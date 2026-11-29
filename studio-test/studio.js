@@ -363,7 +363,9 @@
             playState: null,
             bluetoothState: null,
             headsetState: null,
-            wifiState: null
+            /* Solar draws a Wi-Fi status glyph by default; the status editor
+               can hide it or choose weak/medium/strong. */
+            wifiState: '2'
         },
         assetFilter: 'all',
         relatedAnchor: '',
@@ -3492,6 +3494,7 @@
             var clean = String(value || '').trim();
             if (clean) writePath(state.config || {}, def.path, clean);
             else deletePath(state.config || {}, def.path);
+            if (String(def.path).indexOf('solarConfig.') === 0) ensureSolarPreviewTarget();
             markDirty();
             scheduleColorPreview();
         }
@@ -3899,6 +3902,20 @@
         return null;
     }
 
+    function solarCatalogAssetSlots() {
+        var slots = [];
+        var seen = Object.create(null);
+        SOLAR_ICON_CATALOG.forEach(function (group) {
+            group.labels.forEach(function (label) {
+                var key = solarIconKeyFor(group.prefix, label);
+                if (!key || seen[key.toLowerCase()]) return;
+                seen[key.toLowerCase()] = true;
+                slots.push(['solarConfig.' + key, 'Solar: ' + label + ' icon']);
+            });
+        });
+        return slots;
+    }
+
     function recommendedBlankSize(asset) {
         var target = asset ? assetTargetSize(asset.path) : null;
         return target || { width: 480, height: 360 };
@@ -4222,31 +4239,9 @@
             ['fileConfig.musicIcon', 'Music file icon'],
             ['homePageConfig.fileManager', 'File manager icon'],
             ['homePageConfig.bluetooth', 'Bluetooth - Y1 Home'],
-            ['settingConfig.bluetooth', 'Bluetooth - Y2 Settings'],
-            ['solarConfig.appNow_Playing', 'Solar: Now Playing icon'],
-            ['solarConfig.appMusic', 'Solar: Music icon'],
-            ['solarConfig.appE_Book', 'Solar: E-Book icon'],
-            ['solarConfig.appRadio', 'Solar: Radio icon'],
-            ['solarConfig.appSettings', 'Solar: Settings icon'],
-            ['solarConfig.appPC_Upload', 'Solar: PC Upload icon'],
-            ['solarConfig.appPodcasts', 'Solar: Podcasts icon'],
-            ['solarConfig.appGet_Music', 'Solar: Get Music icon'],
-            ['solarConfig.appReach', 'Solar: Reach icon'],
-            ['solarConfig.settingsPlayback', 'Solar Settings: Playback icon'],
-            ['solarConfig.settingsFlow', 'Solar Settings: Flow icon'],
-            ['solarConfig.settingsDevice', 'Solar Settings: Device icon'],
-            ['solarConfig.settingsConnections', 'Solar Settings: Connections icon'],
-            ['solarConfig.settingsLibrary', 'Solar Settings: Library icon'],
-            ['solarConfig.settingsAppearance', 'Solar Settings: Appearance icon'],
-            ['solarConfig.settingsMedia', 'Solar Settings: Media icon'],
-            ['solarConfig.settingsReach', 'Solar Settings: Reach icon'],
-            ['solarConfig.settingsPower', 'Solar Settings: Power icon'],
-            ['solarConfig.settingsReset', 'Solar Settings: Reset icon'],
-            ['solarConfig.settingsUpdate', 'Solar Settings: Update icon'],
-            ['solarConfig.settingsReport_Issue', 'Solar Settings: Report Issue icon'],
-            ['solarConfig.settingsDonations', 'Solar Settings: Donations icon'],
-            ['solarConfig.settingsAbout', 'Solar Settings: About icon']
+            ['settingConfig.bluetooth', 'Bluetooth - Y2 Settings']
         ]
+            .concat(solarCatalogAssetSlots())
             .concat(Y2_OPTIONAL_SETTING_SLOTS)
             .forEach(function (optional) {
                 if (known[optional[0]]) return;
@@ -4288,8 +4283,8 @@
             ['itemConfig.itemRightArrow', 'Item right arrow', true],
             ['menuConfig.menuItemBackground', 'Menu item background', false],
             ['menuConfig.menuItemSelectedBackground', 'Selected menu item background', false],
-            ['dialogConfig.dialogOptionBackground', 'Dialog option background', false],
-            ['dialogConfig.dialogOptionSelectedBackground', 'Selected dialog option background', false]
+            ['dialogConfig.dialogOptionBackground', 'Dialog option background', true],
+            ['dialogConfig.dialogOptionSelectedBackground', 'Selected dialog option background', true]
         ].forEach(function (optional) {
             if (known[optional[0]]) return;
             var declared = readPath(config || {}, optional[0]);
@@ -4330,6 +4325,16 @@
     var PLACEHOLDER_PNG_BASE64 =
         'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR42mNgAAIAAAUAAen63NgAAAAASUVORK5CYII=';
 
+    /* Slots where an omitted key is the design: the player draws its own
+       artwork. Never write transparent.png there, because that counts as
+       artwork and suppresses the system default (an invisible dialog button).
+       Keep in sync with scripts/backfill_legacy_os_keys.py and
+       theme-packaging.js. */
+    var SYSTEM_FALLBACK_SLOTS = {
+        'dialogConfig.dialogOptionBackground': true,
+        'dialogConfig.dialogOptionSelectedBackground': true
+    };
+
     var BLANK_SLOT_PATHS = [
         'desktopWallpaper',
         'globalWallpaper',
@@ -4339,8 +4344,6 @@
         'itemConfig.itemRightArrow',
         'menuConfig.menuItemBackground',
         'menuConfig.menuItemSelectedBackground',
-        'dialogConfig.dialogOptionBackground',
-        'dialogConfig.dialogOptionSelectedBackground',
         'homePageConfig.ebook',
         'homePageConfig.calendar',
         'homePageConfig.calculator',
@@ -4416,6 +4419,44 @@
 
     function isPlaceholderValue(value) {
         return fileName(String(value || '')).toLowerCase() === PLACEHOLDER_FILE;
+    }
+
+    function isLegacyBackfillPlaceholder(value) {
+        return fileName(String(value || '')).toLowerCase() === 'backfill.png';
+    }
+
+    function isSystemFallbackSlot(path) {
+        return !!SYSTEM_FALLBACK_SLOTS[path];
+    }
+
+    /* Older ingest runs wrote transparent.png into the dialog option slots,
+       which hides the player's own button. Loading and exporting both call
+       this so those packages are repaired instead of copied forward. */
+    function dropSystemFallbackPlaceholders(config, opts) {
+        if (!config || typeof config !== 'object') return false;
+        var useMissing = !opts || opts.useMissing !== false;
+        var changed = false;
+        Object.keys(SYSTEM_FALLBACK_SLOTS).forEach(function (path) {
+            var value = readPath(config, path);
+            if (typeof value !== 'string') return;
+            var asset = state.assetById && state.assetById[path];
+            var missing =
+                useMissing &&
+                ((state.missingAssetValues && state.missingAssetValues[path]) ||
+                    (asset && (asset.missing || asset.localMissing)));
+            if (!value.trim() || isPlaceholderValue(value) || isLegacyBackfillPlaceholder(value) || !!missing) {
+                deletePath(config, path);
+                if (state.missingAssetValues) delete state.missingAssetValues[path];
+                if (state.missingAssetPaths) delete state.missingAssetPaths[path];
+                changed = true;
+            }
+        });
+        var dialog = config.dialogConfig;
+        if (dialog && typeof dialog === 'object' && !Array.isArray(dialog) && !Object.keys(dialog).length) {
+            delete config.dialogConfig;
+            changed = true;
+        }
+        return changed;
     }
 
     function configUsesPlaceholder(config) {
@@ -4508,9 +4549,12 @@
     }
 
     function applyBlankSlots(config) {
-        var changed = fillBlankSlots(config);
+        var changed = dropSystemFallbackPlaceholders(config);
+        if (fillBlankSlots(config)) changed = true;
         if (blankUnresolvedFileManager(config)) changed = true;
-        if (changed || configUsesPlaceholder(config)) ensurePlaceholderAsset();
+        /* Only create the shared file when a remaining line actually names it;
+           a dropped dialog placeholder must not leave an unused asset behind. */
+        if (configUsesPlaceholder(config)) ensurePlaceholderAsset();
         return changed;
     }
 
@@ -4642,23 +4686,10 @@
             '<strong>White</strong>' +
             '<span class="studio-hint">Fixed: the player draws the status bar text in white and ignores other values.</span>' +
             '</div>' +
-            '<div class="studio-status-solar" hidden>' +
-            '<label class="studio-inline-check">' +
-            '<input id="studio-solar-status-match" type="checkbox" />' +
-            '<span>Match the status bar text to list-item text</span>' +
-            '</label>' +
-            '<p class="studio-hint">Solar reads <code>solarConfig.enableStatus_Bar_Match_Font</code>. It uses <code>itemConfig.itemTextColor</code>, then <code>menuConfig.menuItemTextColor</code>, and writes the chosen line into this theme.</p>' +
-            '</div>' +
             '<div class="studio-status-chips" role="group" aria-label="Status bar states"></div>';
         var anchor = el.colorEditor && el.colorEditor.parentNode === pane ? el.colorEditor : pane.querySelector('.studio-pane-actions');
         if (anchor && anchor.parentNode === pane) pane.insertBefore(host, anchor);
         else pane.appendChild(host);
-        var solarToggle = host.querySelector('#studio-solar-status-match');
-        if (solarToggle) {
-            solarToggle.addEventListener('change', function () {
-                setSolarStatusMatch(solarToggle.checked);
-            });
-        }
         el.statusEditor = host;
         return host;
     }
@@ -4715,7 +4746,58 @@
         return !!solarConfigKey(solar, 'enableStatus_Bar_Match_Font');
     }
 
+    function solarArtworkMode(config) {
+        var solar = config && config.solarConfig;
+        if (!solar || typeof solar !== 'object' || Array.isArray(solar)) return 'theme';
+        var lcdKey = solarConfigKey(solar, 'enableLCD_album_art');
+        var threeKey = solarConfigKey(solar, 'enableNowPlaying3d_album_art');
+        var twoKey = solarConfigKey(solar, 'disableNowPlaying3d_album_art');
+        if (!lcdKey && !threeKey && !twoKey) return 'theme';
+        /* Solar ignores both keys when a theme sets both and keeps the loaded
+           preference, so show that as Theme default rather than claiming one. */
+        if (lcdKey && (threeKey || twoKey)) return 'theme';
+        if (lcdKey) return solarValueOn(solar[lcdKey]) ? 'lcd' : '2d';
+        if (twoKey) return '2d';
+        return solarValueOn(solar[threeKey]) ? '3d' : '2d';
+    }
+
+    function setSolarArtworkMode(mode) {
+        if (mode !== 'theme' && mode !== 'lcd' && mode !== '2d' && mode !== '3d') mode = 'theme';
+        ensureSolarPreviewTarget();
+        var solar = solarConfigObject(true);
+        if (!solar) return;
+        [
+            'enableLCD_album_art',
+            'enableNowPlaying3d_album_art',
+            'disableNowPlaying3d_album_art',
+            'setArtwork_Perspective'
+        ].forEach(
+            function (name) {
+                var key = solarConfigKey(solar, name);
+                if (key) delete solar[key];
+            }
+        );
+        /* One key at a time: Solar deliberately ignores a theme that sets both
+           LCD and 3D album-art defaults. */
+        if (mode === 'lcd') solar.enableLCD_album_art = true;
+        else if (mode === '3d') solar.enableNowPlaying3d_album_art = true;
+        else if (mode === '2d') solar.disableNowPlaying3d_album_art = true;
+        markDirty();
+        renderStatusEditor();
+        scheduleColorPreview();
+        toast(
+            mode === 'lcd'
+                ? 'Album artwork default: LCD pixel art.'
+                : mode === '3d'
+                  ? 'Album artwork default: 3D perspective.'
+                  : mode === '2d'
+                    ? 'Album artwork default: 2D flat.'
+                    : 'Album artwork default cleared from this theme.'
+        );
+    }
+
     function setSolarStatusMatch(on) {
+        ensureSolarPreviewTarget();
         var solar = solarConfigObject(true);
         if (!solar) return;
         ['enableStatus_Bar_Match_Font', 'disableStatus_Bar_Match_Font', 'setStatus_Bar_Match_Font'].forEach(
@@ -4731,18 +4813,989 @@
         else solar.disableStatus_Bar_Match_Font = true;
         markDirty();
         renderStatusEditor();
+        renderSolarFlags();
+        renderFirmwareControl();
         scheduleColorPreview();
+    }
+
+    /* —— Solar-only theme controls ——
+
+       Solar reads a dedicated solarConfig block. Y1, Y2 and Better-Y do not
+       read any of these keys, so the same theme can carry Solar defaults
+       without changing how it looks on those launchers. Keep this panel in
+       the editor even when another target is selected: the flags belong to
+       the theme, not to the preview target. */
+
+    /* Solar derives icon keys from the English UI label, not from a fixed
+       catalog: app{Name} for Home, settings{Name} for Settings and submenu
+       parents. These are the shipped Solar 2026-11-26 labels; custom keys added
+       in the form below are listed from config.json too, so a future build's
+       row can be themed before Studio knows it. */
+    var SOLAR_ICON_CATALOG = [
+        {
+            group: 'Home screen',
+            prefix: 'app',
+            labels: [
+                'Now Playing',
+                'Music',
+                'E-Book',
+                'Radio',
+                'Settings',
+                'PC Upload',
+                'Podcasts',
+                'Get Music',
+                'Themes',
+                'Videos',
+                'Photos',
+                'Audiobooks',
+                'Apps',
+                'Bluetooth',
+                'Deezer',
+                'YouTube Audio'
+            ]
+        },
+        {
+            group: 'Settings rows',
+            prefix: 'settings',
+            labels: [
+                'Playback',
+                'Flow',
+                'Device',
+                'Connections',
+                'Library',
+                'Appearance',
+                'Media',
+                'Reach',
+                'Power',
+                'Reset',
+                'Update',
+                'Report Issue',
+                'Donations',
+                'About'
+            ]
+        },
+        {
+            group: 'Settings submenus and rows',
+            prefix: 'settings',
+            labels: [
+                'Equalizer',
+                'Hearing Safety',
+                'Preamp',
+                'Reset flat',
+                'A/B Compare',
+                'Save preset to card',
+                'Import preset',
+                'Button Sound',
+                'Button Vibrate',
+                'Screen Timeout',
+                'Language',
+                'Brightness',
+                'Storage info',
+                'Date & Time',
+                'Wi-Fi',
+                'Wi-Fi Transfer',
+                'Bluetooth',
+                'Bluetooth pairing PIN',
+                'USB',
+                'Auto-Connect',
+                'Enable Now',
+                'Music library',
+                'Auto Fetch Album Art',
+                'Loop list scroll',
+                'Navidrome server',
+                'Plex server',
+                'Jellyfin server',
+                'Clear Art Cache',
+                'Split featured artists',
+                'Normalize album capitalization',
+                'Guest artist browse',
+                'Artist list',
+                'Sort artists by',
+                'Sort songs by',
+                'Sort album tracks by',
+                'Sort albums by',
+                'Album owner subtitles',
+                'Guest song subtitles',
+                'Include Reach in library search',
+                'Status bar & fonts',
+                'Layout & motion',
+                'Home Screen',
+                'Now Playing',
+                'Background source',
+                'Themes',
+                'FM Radio',
+                'Radio',
+                'Video',
+                'Enable Stem features',
+                'Stem Player API key (Lalal.ai)',
+                'Stem Melody premix (experimental)',
+                'Reach enabled',
+                'Soulseek',
+                'Deezer',
+                'Shut Down',
+                'Restart',
+                'Auto Shut Down',
+                'Turn Off Wi-Fi When Idle',
+                'Solar config',
+                'Stored Y1 themes',
+                'MicroSD contents',
+                'Caches',
+                'Everything',
+                'Continue',
+                'Current Version',
+                'Latest Version',
+                'Releases',
+                'Send device logs',
+                'Report from Device',
+                'Our Donors'
+            ]
+        },
+        {
+            /* Complete englishSettingsRowLabel set from Solar 2026-11-26
+               RowKeys.labelResId(). Includes experiment, storage and remote
+               rows that are not all in the compact guide groups above. */
+            group: 'Every Solar settings row',
+            prefix: 'settings',
+            labels: [
+                'Shuffle Mode',
+                'Repeat Mode',
+                'Equalizer',
+                'Playback',
+                'Button Sound',
+                'Button Vibrate',
+                'Hearing Safety',
+                'Screen-Off Control',
+                'Paint system apps with theme',
+                'Theme',
+                'Themes',
+                'Status Bar Text',
+                'Appearance',
+                'Status bar & fonts',
+                'Layout & motion',
+                'Match Status Bar to Theme Font',
+                'Match Now Playing to Theme',
+                'Now Playing Backdrop',
+                'Show Now Playing Info',
+                'LCD album art',
+                'Artwork perspective',
+                '3D album art',
+                'Screen Timeout',
+                'Full Width Menus',
+                'Menu Item Padding',
+                'Infinite Scroll',
+                'Menu Transitions',
+                'Shut Down',
+                'Restart',
+                'Auto Shut Down',
+                'Turn Off Wi\u2011Fi When Idle',
+                'Device',
+                'Library',
+                'Media',
+                'Power',
+                'USB',
+                'Auto-Connect',
+                'Use Android USB dialog',
+                'Enable Now',
+                'Home launcher',
+                'Use Solar',
+                'Use JJ Launcher',
+                'Use Stock (Innioasis)',
+                'Reset',
+                'Solar config',
+                'Stored Y1 themes',
+                'MicroSD contents',
+                'Caches',
+                'Flow Cache',
+                'Stems',
+                'Everything',
+                'Continue',
+                'Wi\u2011Fi Transfer',
+                'Connections',
+                'Wi-Fi',
+                'Reach',
+                'Soulseek',
+                'Deezer',
+                'Stem Player API key (Lalal.ai)',
+                'Enable Stem features',
+                'Stem Melody premix (experimental)',
+                'Auto Fetch Album Art',
+                'Music library',
+                'Split featured artists',
+                'Normalize album capitalization',
+                'Guest artist browse',
+                'Artist list',
+                'Sort artists by',
+                'Sort songs by',
+                'Sort album tracks by',
+                'Album owner subtitles',
+                'Guest song subtitles',
+                'Include Reach in library search',
+                'Loop list scroll',
+                'Server URL',
+                'Username',
+                'Password',
+                'Test connection',
+                'X-Plex-Token',
+                'About',
+                'Background diagnostic reports',
+                'Report Issue',
+                'Send device logs',
+                'Donations',
+                'Our Donors',
+                'Debug and Experiments',
+                'JJ Themes',
+                'Wireless ADB',
+                'Error Toasts',
+                'Bluetooth (experiment)',
+                'Radio / FM experiment',
+                'YouTube',
+                'Plex (experiment)',
+                'Jellyfin (experiment)',
+                'A5 Landscape mode (experiment)',
+                'Portrait orientation (experiment)',
+                'USB mass storage (Y2 experiment)',
+                'Flow Mode',
+                'OK \u2192 Library',
+                'Theme Decoration',
+                'No Reflections',
+                'Xposed modules',
+                'Apply selections and reboot',
+                'Agent Developer Menu',
+                'Install test APK',
+                'Restart Solar',
+                'Flow',
+                'Flow experiments',
+                'Multi-Track Albums',
+                'App Version',
+                'Update',
+                'Bluetooth pairing PIN',
+                'Brightness',
+                'Storage info',
+                'Use internal for new media',
+                'Hold OK to sleep',
+                'Menu buttons',
+                'Screen orientation',
+                'Primary storage',
+                'MicroSD',
+                'Internal Storage',
+                'MicroSD format',
+                'Background source',
+                'Now Playing',
+                'Blurred album artwork',
+                'Clear Art Cache',
+                'Date & Time',
+                'Language',
+                'Settings: Radio',
+                'Settings: FM Radio',
+                'Settings: Video',
+                'Auto-detect FM region',
+                'Buffer radio on SD card',
+                'Sleep screen during playback',
+                'Picture fit',
+                'Home Screen',
+                'Search',
+                'Account',
+                'Connection',
+                'Regenerate auto account',
+                'Hide results over 320 kbps',
+                'Share library',
+                'Enable Reach',
+                'Enable Soulseek',
+                'Allow messaging',
+                'Find user',
+                'Find other Reach users',
+                'Messages',
+                'Chat rooms',
+                'Enable Deezer',
+                'Include in Get Music',
+                'Clear account',
+                'Set up on PC',
+                'Preferred quality',
+                'Widget: Clock & Date',
+                'Widget: Battery Status',
+                'Widget: Now Playing Album',
+                'Arrange Menu',
+                'More',
+                'Manage More menu',
+                'Background Image Source',
+                'Select New Background',
+                'Clear Custom Background',
+                'Bluetooth Power',
+                'Wi-Fi Power',
+                'Current Version',
+                'Latest Stable',
+                'Latest Nightly',
+                'Latest Version',
+                'Internet Time',
+                'Time Zone',
+                'Observe Daylight Saving',
+                'Sync Time Now',
+                'Year',
+                'Month',
+                'Day',
+                'Hour (24H)',
+                'Minute',
+                'System default',
+                'English',
+                'Korean',
+                'Spanish'
+            ]
+        }
+    ];
+
+    var solarIconFilter = '';
+
+    function solarLabelToken(label) {
+        return String(label || '')
+            .replace(/[^a-zA-Z0-9]+/g, '_')
+            .replace(/^_+|_+$/g, '');
+    }
+
+    function solarIconKeyFor(prefix, label) {
+        var token = solarLabelToken(label);
+        return token ? String(prefix || 'app') + token : '';
+    }
+
+    function solarSettingKeyFor(label, prefix) {
+        var token = solarLabelToken(String(label || '').split('(')[0]);
+        return token ? String(prefix || 'enable') + token : '';
+    }
+
+    function ensureSolarPreviewTarget() {
+        if (activePreviewIsSolar()) return false;
+        var targets = previewTargets();
+        var solar = null;
+        for (var i = 0; i < targets.length; i += 1) {
+            if (targets[i].solar === true || targets[i].id === 'solar') {
+                solar = targets[i];
+                break;
+            }
+        }
+        if (!solar) return false;
+        state.previewTargetId = solar.id;
+        state.previewDeviceMode = solar.device;
+        if (solar.device === 'y1') state.firmwareVersions.y1 = solar.firmware;
+        else if (solar.device === 'y2') state.firmwareVersions.y2 = solar.firmware;
+        savePreviewPrefs();
+        applyPreviewControlsToSimulator();
+        scheduleWorkspaceSave(150);
+        toast('Preview As switched to Solar so this launcher-only setting is visible.');
+        return true;
+    }
+
+    function afterSolarEdit(message) {
+        ensureSolarPreviewTarget();
+        markDirty();
+        renderSolarFlags();
+        renderStatusEditor();
+        renderFirmwareControl();
+        scheduleColorPreview();
+        if (message) toast(message);
+    }
+
+    function solarBinaryEnabled(config, name, fallback) {
+        var solar = config && config.solarConfig;
+        if (!solar || typeof solar !== 'object' || Array.isArray(solar)) return !!fallback;
+        if (solarConfigKey(solar, 'enable' + name)) return true;
+        if (solarConfigKey(solar, 'disable' + name)) return false;
+        var setValue = solarConfigKey(solar, 'set' + name);
+        if (setValue) return solarValueOn(solar[setValue]);
+        return !!fallback;
+    }
+
+    function setSolarBinary(name, on) {
+        var solar = solarConfigObject(true);
+        if (!solar) return;
+        ['enable' + name, 'disable' + name, 'set' + name].forEach(function (keyName) {
+            var key = solarConfigKey(solar, keyName);
+            if (key) delete solar[key];
+        });
+        solar[(on ? 'enable' : 'disable') + name] = true;
+        afterSolarEdit(name.replace(/_/g, ' ') + ': ' + (on ? 'On' : 'Off'));
+    }
+
+    function solarSetOption(name, value, fallback) {
+        var solar = solarConfigObject(true);
+        if (!solar) return fallback;
+        var key = solarConfigKey(solar, name);
+        var current = key ? solar[key] : undefined;
+        if (value === undefined || value === null || value === '') {
+            if (key) delete solar[key];
+            afterSolarEdit(name.replace(/_/g, ' ') + ': Auto');
+            return fallback;
+        }
+        solar[key || name] = value;
+        afterSolarEdit(name.replace(/_/g, ' ') + ': ' + value);
+        return current;
+    }
+
+    function solarOptionValue(config, name, fallback) {
+        var solar = config && config.solarConfig;
+        if (!solar || typeof solar !== 'object' || Array.isArray(solar)) return fallback;
+        var key = solarConfigKey(solar, name);
+        if (!key) return fallback;
+        var value = solar[key];
+        if (value === true) return 'true';
+        if (value === false) return 'false';
+        return String(value == null ? '' : value);
+    }
+
+    function normalizeSolarHex(value, fallback) {
+        var text = String(value || '').trim();
+        var hex = /^#([0-9a-f]{3,8})$/i.exec(text);
+        if (!hex) return fallback;
+        var digits = hex[1];
+        if (digits.length === 3 || digits.length === 4) {
+            digits = digits
+                .split('')
+                .map(function (ch) {
+                    return ch + ch;
+                })
+                .join('');
+        }
+        if (digits.length === 8) digits = digits.slice(0, 6);
+        return digits.length === 6 ? '#' + digits.toLowerCase() : fallback;
+    }
+
+    function setSolarColor(name, value) {
+        var solar = solarConfigObject(true);
+        if (!solar) return;
+        var key = solarConfigKey(solar, name);
+        if (!value) {
+            if (key) delete solar[key];
+            afterSolarEdit(name + ': Auto');
+            return;
+        }
+        solar[key || name] = value;
+        afterSolarEdit(name + ': ' + value);
+    }
+
+    function setSolarNumber(name, value, fallback) {
+        var solar = solarConfigObject(true);
+        if (!solar) return;
+        var key = solarConfigKey(solar, name);
+        var n = Number(value);
+        if (!isFinite(n)) {
+            if (key) delete solar[key];
+        } else {
+            solar[key || name] = Math.max(0, Math.round(n));
+        }
+        afterSolarEdit(name.replace(/_/g, ' ') + ': ' + (isFinite(n) ? Math.round(n) : fallback));
+    }
+
+    function solarKnownIconKeys() {
+        var keys = Object.create(null);
+        SOLAR_ICON_CATALOG.forEach(function (group) {
+            group.labels.forEach(function (label) {
+                keys[solarIconKeyFor(group.prefix, label).toLowerCase()] = true;
+            });
+        });
+        return keys;
+    }
+
+    function openSolarIconSlot(label, prefix, key) {
+        var solar = solarConfigObject(true);
+        if (!solar) return;
+        var wanted = key || solarIconKeyFor(prefix, label);
+        if (!wanted) return;
+        var actual = solarConfigKey(solar, wanted) || wanted;
+        var path = 'solarConfig.' + actual;
+        ensureSolarPreviewTarget();
+        var asset = state.assetById && state.assetById[path];
+        if (!asset) {
+            var current = solar[actual];
+            asset = {
+                id: path,
+                path: path,
+                value: typeof current === 'string' ? current.trim() : '',
+                label: 'Solar: ' + (label || actual),
+                section: 'solarConfig',
+                kind: 'image',
+                url: '',
+                override: null,
+                missing: false,
+                localMissing: false,
+                placeholder: false,
+                empty: !current,
+                changed: false,
+                order: 9999
+            };
+            state.assetById[path] = asset;
+        }
+        if (String(asset.value || '').trim()) {
+            ensureAssetTrayOpen(path);
+            selectAsset(path, { reveal: true });
+            focusTrayAsset(path);
+            toast('Editing ' + (label || actual) + ' (' + path + ').');
+            return;
+        }
+        openAssetPicker(path);
+        toast('Choose artwork for ' + (label || actual) + '. Solar writes ' + path + ' on import.');
+    }
+
+    function removeSolarIconKey(key) {
+        var solar = solarConfigObject(false);
+        if (!solar) return;
+        var actual = solarConfigKey(solar, key);
+        if (!actual) return;
+        delete solar[actual];
+        ensureSolarPreviewTarget();
+        markDirty();
+        rebuildAssets({ deferThumbRefresh: true });
+        renderSolarFlags();
+        remountPreview('Removing Solar icon ' + key + '…', { preserveScreen: true });
+        toast('Removed solarConfig.' + actual + ' from this theme.');
+    }
+
+    function solarCustomIconRow(solar, key) {
+        var path = 'solarConfig.' + key;
+        var value = solar[key];
+        var row = document.createElement('div');
+        row.className = 'studio-solar-custom-row';
+        row.innerHTML =
+            '<button type="button" class="studio-solar-icon-btn' +
+            (value ? ' is-set' : '') +
+            '"><span class="studio-solar-icon-label">' +
+            key +
+            '</span><span class="studio-solar-icon-value">' +
+            (value ? solarFlagFileLabel(value) : 'Auto') +
+            '</span></button>' +
+            '<button type="button" class="studio-solar-remove" title="Remove this Solar mapping" aria-label="Remove ' +
+            key +
+            '">\u00d7</button>';
+        row.querySelector('.studio-solar-icon-btn').addEventListener('click', function () {
+            openSolarIconSlot(key, key.indexOf('settings') === 0 ? 'settings' : 'app', key);
+        });
+        row.querySelector('.studio-solar-remove').addEventListener('click', function () {
+            removeSolarIconKey(key);
+        });
+        return row;
+    }
+
+    function removeSolarSettingKey(key) {
+        var solar = solarConfigObject(false);
+        if (!solar) return;
+        var actual = solarConfigKey(solar, key);
+        if (!actual) return;
+        delete solar[actual];
+        ensureSolarPreviewTarget();
+        markDirty();
+        renderSolarFlags();
+        renderStatusEditor();
+        renderFirmwareControl();
+        scheduleColorPreview();
+        toast('Removed solarConfig.' + actual + ' from this theme.');
+    }
+
+    function solarFlagsHost() {
+        if (el.solarFlags) return el.solarFlags;
+        var pane = document.getElementById('pane-edit');
+        if (!pane) return null;
+        var host = document.createElement('div');
+        host.className = 'studio-solar-flags';
+        host.id = 'studio-solar-flags';
+        host.innerHTML =
+            '<div class="studio-solar-flags-head">' +
+            '<div><h3>Solar theme flags</h3>' +
+            '<p class="studio-hint">Solar-only keys. Other launchers ignore this block; changing any Solar setting switches <strong>Preview As</strong> to Solar automatically so you can see it.</p></div>' +
+            '<span class="studio-solar-flags-badge">Solar</span>' +
+            '</div>' +
+            '<div class="studio-solar-section">' +
+            '<h4>Launcher defaults</h4>' +
+            '<div class="studio-solar-toggle-grid">' +
+            '<label class="studio-inline-check"><input id="studio-solar-status-match" type="checkbox" /><span>Match status bar to theme text</span></label>' +
+            '<label class="studio-inline-check"><input type="checkbox" data-solar-binary="Full_Width_Menus" /><span>Full width menus</span></label>' +
+            '<label class="studio-inline-check"><input type="checkbox" data-solar-binary="Menu_Item_Padding" /><span>Menu item padding</span></label>' +
+            '<label class="studio-inline-check"><input type="checkbox" data-solar-binary="Infinite_Scroll" /><span>Infinite scroll</span></label>' +
+            '<label class="studio-inline-check"><input type="checkbox" data-solar-binary="Menu_Transitions" /><span>Menu transitions</span></label>' +
+            '<label class="studio-inline-check"><input type="checkbox" data-solar-binary="Match_Now_Playing_To_Theme" /><span>Match Now Playing to theme</span></label>' +
+            '<label class="studio-inline-check"><input type="checkbox" data-solar-binary="Now_Playing_Backdrop" /><span>Now Playing backdrop</span></label>' +
+            '<label class="studio-inline-check"><input type="checkbox" data-solar-binary="Show_Now_Playing_Info" /><span>Show Now Playing info</span></label>' +
+            '<label class="studio-inline-check"><input type="checkbox" data-solar-binary="Auto_Shut_Down" /><span>Auto shut down</span></label>' +
+            '<label class="studio-inline-check"><input type="checkbox" data-solar-binary="Turn_Off_Wi_Fi_When_Idle" /><span>Turn off Wi-Fi when idle</span></label>' +
+            '<label class="studio-inline-check"><input type="checkbox" data-solar-binary="USB_Auto_Connect" /><span>USB auto-connect</span></label>' +
+            '<label class="studio-inline-check"><input type="checkbox" data-solar-binary="Skip_Plug_In_Prompt" /><span>Skip plug-in prompt</span></label>' +
+            '</div>' +
+            '<div class="studio-solar-select-grid">' +
+            '<label class="studio-solar-art-mode"><span>Album artwork</span><select id="studio-solar-artwork-mode"><option value="theme">Theme default</option><option value="lcd">LCD album art (pixel art)</option><option value="2d">2D (flat)</option><option value="3d">3D perspective</option></select></label>' +
+            '<label class="studio-solar-art-mode"><span>Status bar text</span><select id="studio-solar-status-text"><option value="">Theme default</option><option value="Clock">Clock</option><option value="Title">Title</option></select></label>' +
+            '<label class="studio-solar-art-mode"><span>Artwork perspective</span><select id="studio-solar-art-perspective"><option value="">Theme default</option><option value="Flat">Flat</option><option value="3D">3D</option></select></label>' +
+            '</div>' +
+            '<p class="studio-hint">Writes Solar\u2019s <code>enable*</code> / <code>disable*</code> / <code>set*</code> defaults. The same theme still runs on Koensayr, Better-Y, stock Y1 and Y2; those launchers ignore this block.</p>' +
+            '</div>' +
+            '<details class="studio-solar-section studio-solar-details">' +
+            '<summary>Settings defaults in this theme</summary>' +
+            '<p class="studio-hint">These are the Solar <code>enable*</code>, <code>disable*</code> and <code>set*</code> keys already carried by this theme. Remove one here or add a replacement below.</p>' +
+            '<div class="studio-solar-setting-list" id="studio-solar-setting-list"></div>' +
+            '</details>' +
+            '<details class="studio-solar-section studio-solar-details">' +
+            '<summary>Solar colours, radius & contrast</summary>' +
+            '<div class="studio-solar-color-grid">' +
+            '<label><span>Home unselected</span><input type="color" data-solar-color="homeUnselectedColor" value="#ffffff" /><button type="button" data-solar-clear-color="homeUnselectedColor">Auto</button></label>' +
+            '<label><span>Home selected</span><input type="color" data-solar-color="homeSelectedColor" value="#ffffff" /><button type="button" data-solar-clear-color="homeSelectedColor">Auto</button></label>' +
+            '<label><span>Settings unselected</span><input type="color" data-solar-color="settingUnselectedColor" value="#ffffff" /><button type="button" data-solar-clear-color="settingUnselectedColor">Auto</button></label>' +
+            '<label><span>Settings selected</span><input type="color" data-solar-color="settingSelectedColor" value="#ffffff" /><button type="button" data-solar-clear-color="settingSelectedColor">Auto</button></label>' +
+            '<label><span>Status bar text</span><input type="color" data-solar-color="statusBarTextColor" value="#ffffff" /><button type="button" data-solar-clear-color="statusBarTextColor">Auto</button></label>' +
+            '</div>' +
+            '<div class="studio-solar-select-grid">' +
+            '<label class="studio-solar-art-mode"><span>Panel corner radius</span><input id="studio-solar-radius" type="number" min="0" max="80" step="1" placeholder="10" /></label>' +
+            '<label class="studio-inline-check"><input id="studio-solar-high-contrast" type="checkbox" /><span>High-contrast text outline</span></label>' +
+            '</div>' +
+            '<p class="studio-hint">These feed Solar\u2019s context menu, lists and status bar. The context panel itself stays neutral, like the shipped launcher; your row selection, text and icons are themed.</p>' +
+            '</details>' +
+            '<details class="studio-solar-section studio-solar-details" open>' +
+            '<summary>Home, Settings & submenu icons</summary>' +
+            '<div class="studio-solar-icons-head"><span>Pick a label to add or replace its artwork</span><input id="studio-solar-icon-filter" type="search" placeholder="Filter labels\u2026" /></div>' +
+            '<div class="studio-solar-icon-grid" id="studio-solar-icon-grid"></div>' +
+            '</details>' +
+            '<details class="studio-solar-section studio-solar-details">' +
+            '<summary>Add a future Solar icon</summary>' +
+            '<p class="studio-hint">Solar derives <code>app{Name}</code> or <code>settings{Name}</code> from the English label, replacing non-alphanumeric runs with <code>_</code>. Parenthetical hints are ignored. Add a label now and the theme is ready when a later Solar build draws that row.</p>' +
+            '<div class="studio-solar-custom-form">' +
+            '<label><span>English label / string match</span><input id="studio-solar-custom-label" type="text" placeholder="e.g. Radio" /></label>' +
+            '<label><span>Key family</span><select id="studio-solar-custom-scope"><option value="app">Home shortcut (app*)</option><option value="settings">Settings / submenu (settings*)</option></select></label>' +
+            '<label><span>Exact key (optional)</span><input id="studio-solar-custom-key" type="text" placeholder="auto from label" /></label>' +
+            '<code id="studio-solar-custom-preview">solarConfig.appRadio</code>' +
+            '<button type="button" id="studio-solar-custom-add">Choose artwork\u2026</button>' +
+            '</div>' +
+            '</details>' +
+            '<details class="studio-solar-section studio-solar-details">' +
+            '<summary>Add a Solar setting default</summary>' +
+            '<p class="studio-hint">Uses the registered English settings label. <strong>Enabled</strong> writes <code>enableName</code>, <strong>Disabled</strong> writes <code>disableName</code>, and <strong>Set value</strong> writes <code>setName</code> with a boolean or English option such as <code>Clock</code>.</p>' +
+            '<div class="studio-solar-custom-form">' +
+            '<label><span>English settings label</span><input id="studio-solar-setting-label" type="text" placeholder="e.g. Full Width Menus" /></label>' +
+            '<label><span>Mode</span><select id="studio-solar-setting-mode"><option value="enable">Enabled</option><option value="disable">Disabled</option><option value="set">Set value</option></select></label>' +
+            '<label><span>Set value</span><input id="studio-solar-setting-value" type="text" placeholder="true or Clock" /></label>' +
+            '<code id="studio-solar-setting-preview">solarConfig.enableFull_Width_Menus</code>' +
+            '<button type="button" id="studio-solar-setting-add">Add default</button>' +
+            '</div>' +
+            '</details>';
+        var anchor = document.getElementById('studio-assets') || document.getElementById('studio-status-editor');
+        if (anchor && anchor.parentNode === pane) pane.insertBefore(host, anchor);
+        else pane.appendChild(host);
+        var toggle = host.querySelector('#studio-solar-status-match');
+        if (toggle) toggle.addEventListener('change', function () { setSolarStatusMatch(toggle.checked); });
+        var art = host.querySelector('#studio-solar-artwork-mode');
+        if (art) art.addEventListener('change', function () { setSolarArtworkMode(art.value); });
+        each(host.querySelectorAll('[data-solar-binary]'), function (input) {
+            input.addEventListener('change', function () {
+                setSolarBinary(input.getAttribute('data-solar-binary'), input.checked);
+            });
+        });
+        var statusText = host.querySelector('#studio-solar-status-text');
+        if (statusText) {
+            statusText.addEventListener('change', function () {
+                solarSetOption('setStatus_Bar_Text', statusText.value, 'Clock');
+            });
+        }
+        var perspective = host.querySelector('#studio-solar-art-perspective');
+        if (perspective) {
+            perspective.addEventListener('change', function () {
+                solarSetOption('setArtwork_Perspective', perspective.value, '3D');
+            });
+        }
+        each(host.querySelectorAll('[data-solar-color]'), function (input) {
+            input.addEventListener('change', function () {
+                setSolarColor(input.getAttribute('data-solar-color'), input.value);
+            });
+        });
+        each(host.querySelectorAll('[data-solar-clear-color]'), function (button) {
+            button.addEventListener('click', function () {
+                setSolarColor(button.getAttribute('data-solar-clear-color'), '');
+            });
+        });
+        var radius = host.querySelector('#studio-solar-radius');
+        if (radius) {
+            radius.addEventListener('change', function () {
+                setSolarNumber('button_radius', radius.value, 10);
+            });
+        }
+        var highContrast = host.querySelector('#studio-solar-high-contrast');
+        if (highContrast) {
+            highContrast.addEventListener('change', function () {
+                var solar = solarConfigObject(true);
+                if (!solar) return;
+                var key = solarConfigKey(solar, 'highContrastText');
+                if (highContrast.checked) solar[key || 'highContrastText'] = true;
+                else if (key) delete solar[key];
+                afterSolarEdit('High-contrast text: ' + (highContrast.checked ? 'On' : 'Off'));
+            });
+        }
+        var filter = host.querySelector('#studio-solar-icon-filter');
+        if (filter) {
+            filter.value = solarIconFilter;
+            filter.addEventListener('input', function () {
+                solarIconFilter = filter.value;
+                renderSolarFlags();
+            });
+        }
+        function customIconPreview() {
+            var label = host.querySelector('#studio-solar-custom-label');
+            var scope = host.querySelector('#studio-solar-custom-scope');
+            var exact = host.querySelector('#studio-solar-custom-key');
+            var preview = host.querySelector('#studio-solar-custom-preview');
+            if (!preview) return '';
+            var key = String(exact && exact.value ? exact.value : '').trim();
+            key = key.replace(/^solarConfig\./, '');
+            if (!key) key = solarIconKeyFor(scope ? scope.value : 'app', label ? label.value : '');
+            preview.textContent = key ? 'solarConfig.' + key : 'solarConfig.appNewItem';
+            return key;
+        }
+        ['#studio-solar-custom-label', '#studio-solar-custom-scope', '#studio-solar-custom-key'].forEach(
+            function (selector) {
+                var input = host.querySelector(selector);
+                if (input) input.addEventListener('input', customIconPreview);
+                if (input) input.addEventListener('change', customIconPreview);
+            }
+        );
+        var customAdd = host.querySelector('#studio-solar-custom-add');
+        if (customAdd) {
+            customAdd.addEventListener('click', function () {
+                var labelInput = host.querySelector('#studio-solar-custom-label');
+                var label = String(labelInput && labelInput.value ? labelInput.value : '').trim();
+                var scope = host.querySelector('#studio-solar-custom-scope');
+                var minKey = scope && scope.value === 'settings' ? 'settings' : 'app';
+                var key = customIconPreview();
+                if (!label) {
+                    toast('Type the English label Solar uses for that row.');
+                    return;
+                }
+                if (!/^(?:app|settings)[A-Za-z0-9_]+$/.test(key)) {
+                    toast('Use a Solar key that starts with app or settings, e.g. settingsRadio.');
+                    return;
+                }
+                if (key.indexOf(minKey) !== 0) {
+                    toast('The key family and prefix disagree. Use ' + minKey + '*.');
+                    return;
+                }
+                openSolarIconSlot(label, minKey, key);
+            });
+        }
+        function settingPreview() {
+            var label = host.querySelector('#studio-solar-setting-label');
+            var mode = host.querySelector('#studio-solar-setting-mode');
+            var preview = host.querySelector('#studio-solar-setting-preview');
+            var key = solarSettingKeyFor(label ? label.value : '', mode ? mode.value : 'enable');
+            if (preview) preview.textContent = key ? 'solarConfig.' + key : 'solarConfig.enableExample';
+            return key;
+        }
+        ['#studio-solar-setting-label', '#studio-solar-setting-mode'].forEach(function (selector) {
+            var input = host.querySelector(selector);
+            if (input) input.addEventListener('input', settingPreview);
+            if (input) input.addEventListener('change', settingPreview);
+        });
+        var settingAdd = host.querySelector('#studio-solar-setting-add');
+        if (settingAdd) {
+            settingAdd.addEventListener('click', function () {
+                var labelInput = host.querySelector('#studio-solar-setting-label');
+                var label = String(labelInput && labelInput.value ? labelInput.value : '').trim();
+                var mode = host.querySelector('#studio-solar-setting-mode');
+                var modeValue = mode ? mode.value : 'enable';
+                var key = settingPreview();
+                if (!label || !key) {
+                    toast('Type the registered English settings label.');
+                    return;
+                }
+                var solar = solarConfigObject(true);
+                if (!solar) return;
+                var actual = solarConfigKey(solar, key) || key;
+                var family = actual.replace(/^(?:enable|disable|set)/, '');
+                ['enable', 'disable', 'set'].forEach(function (prefix) {
+                    if (prefix === modeValue) return;
+                    var stale = solarConfigKey(solar, prefix + family);
+                    if (stale) delete solar[stale];
+                });
+                if (modeValue === 'set') {
+                    var valueInput = host.querySelector('#studio-solar-setting-value');
+                    var raw = String(valueInput && valueInput.value ? valueInput.value : '').trim();
+                    if (!raw) {
+                        toast('Set value needs true, false, or an English option label.');
+                        return;
+                    }
+                    solar[actual] = /^(true|false)$/i.test(raw) ? raw.toLowerCase() === 'true' : raw;
+                } else {
+                    solar[actual] = true;
+                }
+                afterSolarEdit(label + ' default added as solarConfig.' + actual + '.');
+                var valueField = host.querySelector('#studio-solar-setting-value');
+                if (valueField) valueField.value = '';
+                settingPreview();
+            });
+        }
+        el.solarFlags = host;
+        return host;
+    }
+
+    function solarFlagFileLabel(value) {
+        var text = String(value || '').trim();
+        if (!text) return 'Auto';
+        var name = text.split(/[\\/]/).pop();
+        return name || 'Set';
+    }
+
+    function renderSolarFlags() {
+        var host = solarFlagsHost();
+        if (!host) return;
+        var solarTarget = activePreviewIsSolar();
+        var toggle = host.querySelector('#studio-solar-status-match');
+        var art = host.querySelector('#studio-solar-artwork-mode');
+        if (toggle) toggle.checked = solarStatusMatchEnabled(state.config);
+        if (art) art.value = solarArtworkMode(state.config);
+        var badge = host.querySelector('.studio-solar-flags-badge');
+        if (badge) badge.textContent = solarTarget ? 'Live in preview' : 'Solar only';
+        var statusText = host.querySelector('#studio-solar-status-text');
+        if (statusText) {
+            var statusValue = solarOptionValue(state.config, 'setStatus_Bar_Text', '');
+            statusText.value = statusValue === 'Title' || statusValue === 'Clock' ? statusValue : '';
+        }
+        var perspective = host.querySelector('#studio-solar-art-perspective');
+        if (perspective) {
+            var perspectiveValue = solarOptionValue(state.config, 'setArtwork_Perspective', '');
+            perspective.value = perspectiveValue === 'Flat' || perspectiveValue === '3D' ? perspectiveValue : '';
+        }
+        var binaryDefaults = {
+            Full_Width_Menus: false,
+            Menu_Item_Padding: true,
+            Infinite_Scroll: false,
+            Menu_Transitions: true,
+            Match_Now_Playing_To_Theme: false,
+            Now_Playing_Backdrop: true,
+            Show_Now_Playing_Info: false,
+            Auto_Shut_Down: false,
+            Turn_Off_Wi_Fi_When_Idle: false,
+            USB_Auto_Connect: false,
+            Skip_Plug_In_Prompt: false
+        };
+        each(host.querySelectorAll('[data-solar-binary]'), function (input) {
+            var name = input.getAttribute('data-solar-binary');
+            input.checked = solarBinaryEnabled(state.config, name, binaryDefaults[name]);
+        });
+        var solar = solarConfigObject(false) || {};
+        each(host.querySelectorAll('[data-solar-color]'), function (input) {
+            var name = input.getAttribute('data-solar-color');
+            var value = solarConfigKey(solar, name) ? solar[solarConfigKey(solar, name)] : '';
+            input.value = normalizeSolarHex(value, '#ffffff');
+            input.title = value ? String(value) : 'Auto (theme default)';
+            var clear = host.querySelector('[data-solar-clear-color="' + name + '"]');
+            if (clear) clear.classList.toggle('is-set', !!value);
+        });
+        var radius = host.querySelector('#studio-solar-radius');
+        if (radius) {
+            var radiusKey = solarConfigKey(solar, 'button_radius');
+            radius.value = radiusKey ? String(solar[radiusKey]) : '';
+            radius.placeholder = '10';
+        }
+        var highContrast = host.querySelector('#studio-solar-high-contrast');
+        if (highContrast) highContrast.checked = solarValueOn(solar[solarConfigKey(solar, 'highContrastText')]);
+        var settingList = host.querySelector('#studio-solar-setting-list');
+        if (settingList) {
+            settingList.innerHTML = '';
+            var settingKeys = Object.keys(solar).filter(function (key) {
+                return /^(?:enable|disable|set)[A-Z]/.test(key);
+            });
+            if (!settingKeys.length) {
+                var empty = document.createElement('p');
+                empty.className = 'studio-hint';
+                empty.textContent = 'No Solar setting defaults in this theme yet.';
+                settingList.appendChild(empty);
+            } else {
+                settingKeys.sort().forEach(function (key) {
+                    var value = solar[key];
+                    var row = document.createElement('div');
+                    row.className = 'studio-solar-setting-row';
+                    var code = document.createElement('code');
+                    code.textContent = 'solarConfig.' + key;
+                    code.title = code.textContent;
+                    var val = document.createElement('span');
+                    val.textContent =
+                        value === true ? 'true' : value === false ? 'false' : String(value == null ? '' : value);
+                    val.title = val.textContent;
+                    var remove = document.createElement('button');
+                    remove.type = 'button';
+                    remove.setAttribute('aria-label', 'Remove ' + key);
+                    remove.textContent = '\u00d7';
+                    remove.addEventListener('click', function () {
+                        removeSolarSettingKey(key);
+                    });
+                    row.appendChild(code);
+                    row.appendChild(val);
+                    row.appendChild(remove);
+                    settingList.appendChild(row);
+                });
+            }
+        }
+        var grid = host.querySelector('#studio-solar-icon-grid');
+        if (!grid) return;
+        grid.innerHTML = '';
+        var filterText = String(solarIconFilter || '').trim().toLowerCase();
+        var known = solarKnownIconKeys();
+        var renderedKeys = Object.create(null);
+        SOLAR_ICON_CATALOG.forEach(function (group) {
+            var labels = group.labels.filter(function (label) {
+                if (!filterText) return true;
+                return (
+                    label.toLowerCase().indexOf(filterText) !== -1 ||
+                    solarIconKeyFor(group.prefix, label).toLowerCase().indexOf(filterText) !== -1
+                );
+            });
+            if (!labels.length) return;
+            var groupLabel = document.createElement('div');
+            groupLabel.className = 'studio-solar-icon-group-label';
+            groupLabel.textContent = group.group;
+            grid.appendChild(groupLabel);
+            labels.forEach(function (label) {
+                var key = solarIconKeyFor(group.prefix, label);
+                if (!key || renderedKeys[key.toLowerCase()]) return;
+                renderedKeys[key.toLowerCase()] = true;
+                var actual = solarConfigKey(solar, key) || key;
+                var path = 'solarConfig.' + actual;
+                var value = solar[actual];
+                var asset = state.assetById && state.assetById[path];
+                var button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'studio-solar-icon-btn' + (value || (asset && asset.value) ? ' is-set' : '');
+                button.title = value
+                    ? 'Edit ' + label + ' artwork (' + path + ')'
+                    : 'Choose artwork for ' + label + ' (' + path + ')';
+                button.innerHTML =
+                    '<span class="studio-solar-icon-label">' +
+                    label +
+                    '</span><code>solarConfig.' +
+                    actual +
+                    '</code><span class="studio-solar-icon-value">' +
+                    (value ? solarFlagFileLabel(value) : 'Auto') +
+                    '</span>';
+                button.addEventListener('click', function () {
+                    openSolarIconSlot(label, group.prefix, actual);
+                });
+                grid.appendChild(button);
+            });
+        });
+        var custom = Object.keys(solar).filter(function (key) {
+            if (!/^(?:app|settings)[A-Za-z0-9_]/.test(key)) return false;
+            if (known[key.toLowerCase()]) return false;
+            if (!filterText) return true;
+            return key.toLowerCase().indexOf(filterText) !== -1;
+        });
+        if (custom.length) {
+            var customLabel = document.createElement('div');
+            customLabel.className = 'studio-solar-icon-group-label';
+            customLabel.textContent = 'Custom keys in this theme';
+            grid.appendChild(customLabel);
+            custom.forEach(function (key) {
+                grid.appendChild(solarCustomIconRow(solar, key));
+            });
+        }
     }
 
     function renderStatusEditor() {
         var host = statusEditorHost();
         if (!host) return;
         var solarTarget = activePreviewIsSolar();
-        var solarBlock = host.querySelector('.studio-status-solar');
-        var solarToggle = host.querySelector('#studio-solar-status-match');
+        var editorTitle = host.querySelector('.studio-status-head h3');
         var matchesListText = solarStatusMatchEnabled(state.config);
-        if (solarBlock) solarBlock.hidden = !solarTarget;
-        if (solarToggle) solarToggle.checked = matchesListText;
+        if (editorTitle) editorTitle.textContent = 'Status bar';
+        renderSolarFlags();
         var fixedRow = host.querySelector('.studio-status-text--fixed');
         if (fixedRow) {
             var strongEl = fixedRow.querySelector('strong');
@@ -5096,7 +6149,11 @@
         if (asset.override && !asset.override.placeholder) return { label: 'Replaced', key: 'changed' };
         if (asset.localMissing) return { label: 'Missing', key: 'missing' };
         if (asset.missingFile) return { label: 'Missing', key: 'missing' };
-        if (asset.placeholder || asset.empty) return { label: 'Blank', key: 'empty' };
+        if (asset.placeholder || asset.empty) {
+            return isSystemFallbackSlot(asset.path)
+                ? { label: 'System default', key: 'empty' }
+                : { label: 'Blank', key: 'empty' };
+        }
         if (asset.changed) return { label: 'Changed', key: 'changed' };
         return { label: 'Ready', key: 'ready' };
     }
@@ -5105,7 +6162,9 @@
     function assetFileLabel(asset) {
         if (!asset) return 'Blank';
         if (asset.missingFile) return (fileName(asset.missingValue) || 'file') + ' (missing)';
-        if (asset.placeholder || !String(asset.value || '').trim()) return 'Blank';
+        if (asset.placeholder || !String(asset.value || '').trim()) {
+            return isSystemFallbackSlot(asset.path) ? 'System default' : 'Blank';
+        }
         return fileName(asset.value) || 'Blank';
     }
 
@@ -5120,8 +6179,14 @@
             ['save', 'fa-download', (saveTarget.saveAssetLabel || 'Save asset') + ' (' + label + ')'],
             ['paste', 'fa-paste', 'Paste into ' + label]
         ];
-        if (asset.kind !== 'font') {
-            specs.push(['blank', 'fa-trash-can', 'Bin ' + label + ' and use a transparent placeholder']);
+        if (asset.kind !== 'font' && (!isSystemFallbackSlot(asset.path) || !asset.empty)) {
+            specs.push([
+                'blank',
+                'fa-trash-can',
+                isSystemFallbackSlot(asset.path)
+                    ? 'Clear ' + label + ' and use the player default'
+                    : 'Bin ' + label + ' and use a transparent placeholder'
+            ]);
         }
         if (asset.changed) {
             specs.push(['reset', 'fa-rotate-left', 'Reset ' + label + ' to the theme original']);
@@ -7231,14 +8296,20 @@
         el.assetHint.textContent =
             (asset.localMissing
                 ? 'This file is referenced by config.json but is missing from the package. Import a replacement or reset it. '
-                : asset.placeholder || asset.empty
-                  ? 'This slot is blank: config.json points at the shared transparent.png placeholder, so the device keeps the gap instead of drawing its own art. Import an image to fill it. '
-                  : '') +
+                : isSystemFallbackSlot(asset.path) && (asset.placeholder || asset.empty)
+                  ? 'This slot is empty: the player uses its own default artwork. Add an image to style it. '
+                  : asset.placeholder || asset.empty
+                    ? 'This slot is blank: config.json points at the shared transparent.png placeholder, so the device keeps the gap instead of drawing its own art. Import an image to fill it. '
+                    : '') +
             sizeHint +
             (asset.kind === 'font'
                 ? ' Fonts cannot be pasted or blanked, but you can swap in a font from another theme.'
                 : ' Drop an image on this row, or copy one and press Ctrl+V / Cmd+V while the row is hovered.') +
-            (asset.kind === 'font' ? '' : ' Blank fills the slot with a transparent placeholder so the device keeps the gap instead of drawing its default icon.');
+            (asset.kind === 'font'
+                ? ''
+                : isSystemFallbackSlot(asset.path)
+                  ? ' Blank clears the line so the player uses its own default.'
+                  : ' Blank fills the slot with a transparent placeholder so the device keeps the gap instead of drawing its default icon.');
     }
 
     function setAssetFilter(filter) {
@@ -7323,6 +8394,7 @@
             return;
         }
         var working = file;
+        if (String(asset.path || '').indexOf('solarConfig.') === 0) ensureSolarPreviewTarget();
         if (asset.kind === 'image' && !/^image\//i.test(working.type || '')) {
             var ext = (fileName(working.name || '').split('.').pop() || 'png').toLowerCase();
             var inferred = ext === 'jpg' || ext === 'jpeg' ? 'image/jpeg' : ext === 'webp' ? 'image/webp' : ext === 'gif' ? 'image/gif' : ext === 'svg' ? 'image/svg+xml' : 'image/png';
@@ -7397,6 +8469,7 @@
         }
         markDirty();
         rebuildAssets({ deferThumbRefresh: true });
+        renderSolarFlags();
         selectAsset(asset.id, { skipRemount: true });
         remountPreview('Applying ' + fileName(targetValue) + '…', { focusAssetId: asset.id, preserveScreen: true });
         toast('Replaced ' + asset.label + '. Save when you are ready.');
@@ -7524,8 +8597,19 @@
             toast('Fonts cannot be blanked. Replace the font file, or reset it to the theme original.');
             return;
         }
+        if (String(asset.path || '').indexOf('solarConfig.') === 0) ensureSolarPreviewTarget();
         delete state.missingAssetPaths[asset.path];
         delete state.missingAssetValues[asset.path];
+        if (isSystemFallbackSlot(asset.path)) {
+            deletePath(state.config, asset.path);
+            if (configUsesPlaceholder(state.config)) ensurePlaceholderAsset();
+            markDirty();
+            rebuildAssets({ deferThumbRefresh: true });
+            selectAsset(asset.id, { skipRemount: true });
+            remountPreview('Clearing ' + asset.label + '…', { focusAssetId: asset.id, preserveScreen: true });
+            toast('Cleared ' + asset.label + ': the player now uses its own default.');
+            return;
+        }
         writePath(state.config, asset.path, PLACEHOLDER_FILE);
         ensurePlaceholderAsset();
         if (asset.path === 'themeCover') {
@@ -7535,6 +8619,7 @@
         }
         markDirty();
         rebuildAssets({ deferThumbRefresh: true });
+        renderSolarFlags();
         selectAsset(asset.id, { skipRemount: true });
         remountPreview('Blanking ' + asset.label + '…', { focusAssetId: asset.id, preserveScreen: true });
         toast('Binned ' + asset.label + ': the slot now reads Blank and points at the transparent placeholder.');
@@ -9063,8 +10148,12 @@
            compiled .9.png; a stretched 9-patch shows its 1px border on Y1. */
     function normalizeConfigForCrossCompat(config, devicePaths, options) {
         if (!config || typeof config !== 'object') return config;
+        dropSystemFallbackPlaceholders(config, { useMissing: false });
         ['itemConfig', 'dialogConfig', 'menuConfig', 'homePageConfig', 'fileConfig', 'settingConfig', 'statusConfig'].forEach(
             function (key) {
+                /* A dialog block is only needed when the theme actually styles
+                   one; an empty object adds noise to every generated config. */
+                if (key === 'dialogConfig' && !Object.prototype.hasOwnProperty.call(config, key)) return;
                 if (!config[key] || typeof config[key] !== 'object' || Array.isArray(config[key])) config[key] = {};
             }
         );
@@ -9173,6 +10262,7 @@
            as that listing's update; new themes use their own title. */
         var stem = safeStem(folderOverride || title);
         var config = cloneJson(state.config);
+        dropSystemFallbackPlaceholders(config);
         syncConfigMetadata(config, title, author, options && options.submissionMeta ? options.submissionMeta : null);
         reportPercent(2, 'Preparing theme…');
 
@@ -9288,6 +10378,9 @@
        into another look in the same package. */
     async function collectVariationPackage(sourceVariant, config, options, overrides) {
         if (!window.ThemePackaging) throw new Error('The theme packager did not load.');
+        /* The missing-file map belongs to the look on screen, not to every
+           variation travelling in the same update. */
+        dropSystemFallbackPlaceholders(config, { useMissing: false });
         var folder = sourceVariant ? state.folder + '/Variants/' + sourceVariant : state.folder;
         var values = collectConfigAssetValues(config);
         var seen = Object.create(null);
@@ -10888,7 +11981,7 @@
                 var swScope = manifest ? new URL('./', manifest.href).pathname : '/studio-test/';
                 /* A version in the worker URL is what carries a corrected worker
                    past an edge-cached copy of sw.js on the previous release. */
-                var swVersion = '62';
+                var swVersion = '63';
                 navigator.serviceWorker.register(swUrl + '?v=' + swVersion, { scope: swScope, updateViaCache: 'none' }).catch(function (err) {
                     console.warn('Studio: service worker unavailable', err);
                 });
@@ -12322,6 +13415,7 @@
        visibility switches which mirror launcher preferences. */
     function setNowPlayingBarsMode(mode) {
         if (mode !== 'default' && mode !== 'none' && mode !== 'item') mode = 'default';
+        ensureSolarPreviewTarget();
         writePath(state.config, 'solarConfig.nowPlayingInfoBars', mode);
         markDirty();
         renderFirmwareControl();
@@ -12359,6 +13453,10 @@
                 });
             } catch (e) {}
         }
+        /* The Solar-only status/artwork controls are part of the Edit pane,
+           which can already be built before the reader picks Solar. Refresh
+           them here so switching to Solar reveals the config toggles. */
+        renderStatusEditor();
     }
 
     function setupPreviewControls() {

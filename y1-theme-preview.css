@@ -432,6 +432,14 @@ body.site-themes-app .theme-card-media-skeleton::after {
     letter-spacing: 0.02em;
 }
 
+.y1-tp-strip-context {
+    flex: 0 0 44px;
+    min-width: 44px;
+    padding: 0;
+    color: #394452;
+    font-size: 1.08rem;
+}
+
 .y1-tp-strip-toggle {
     flex: 0 0 44px;
     min-width: 44px;
@@ -485,6 +493,11 @@ body.site-themes-app .theme-card-media-skeleton::after {
 @media (max-width: 420px) {
     .y1-tp-strip-btn--wide {
         font-size: 0.66rem;
+    }
+
+    .y1-tp-strip-context {
+        flex-basis: 40px;
+        min-width: 40px;
     }
 
     .y1-tp-wheel-collapse {

@@ -85,6 +85,28 @@
        embedded cover. This is deliberately not themeCover: the theme cover is
        the gallery/theme-switcher artwork, not the player's album art. */
     var UNKNOWN_ALBUM_ART_URL = nativeStudioAssetUrl('assets/albumart-unknown.png');
+    /* Solar's status bar uses these built-in vector glyphs when the theme
+       supplies no solarConfig.wifi / statusConfig.wifi frames. The paths are
+       copied from drawable-anydpi/ic_wifi_signal_1..3.xml; Solar tints the
+       bitmap with SRC_IN, so the SVG is filled with currentColor here. */
+    var SOLAR_WIFI_GLYPHS = [
+        ['M9,17l3,3 3,-3c-1.65,-1.66 -4.34,-1.66 -6,0z'],
+        [
+            'M5,13l2,2c2.76,-2.76 7.24,-2.76 10,0l2,-2C15.14,9.14 8.87,9.14 5,13z',
+            'M9,17l3,3 3,-3c-1.65,-1.66 -4.34,-1.66 -6,0z'
+        ],
+        [
+            'M1,9l2,2c4.97,-4.97 13.03,-4.97 18,0l2,-2C16.93,2.93 7.08,2.93 1,9z',
+            'M5,13l2,2c2.76,-2.76 7.24,-2.76 10,0l2,-2C15.14,9.14 8.87,9.14 5,13z',
+            'M9,17l3,3 3,-3c-1.65,-1.66 -4.34,-1.66 -6,0z'
+        ]
+    ];
+    var SOLAR_LCD_BAYER = [
+        [0, 8, 2, 10],
+        [12, 4, 14, 6],
+        [3, 11, 1, 9],
+        [15, 7, 13, 5]
+    ];
     var BUNDLED_THEME_COVER_URLS = {
         y1: {
             theme1: nativeStudioAssetUrl('assets/bundled-themes/y1/theme1.png'),
@@ -164,6 +186,67 @@
         { id: '5', title: 'Billie Jean', artist: 'Michael Jackson', album: 'Thriller', duration: 294 }
     ];
 
+    /* ThemedContextMenu.buildContextQuickBar() order on the shipped Solar build:
+       Home, Wi-Fi, Bluetooth, Power, Queue, Brightness, Volume, Sleep. The panel
+       title chip carries the back glyph separately, exactly like the launcher. */
+    var SOLAR_CONTEXT_QUICK = [
+        { id: 'home', label: 'Go to Home' },
+        { id: 'wifi', label: 'Wi-Fi' },
+        { id: 'bluetooth', label: 'Bluetooth' },
+        { id: 'power', label: 'Power' },
+        { id: 'queue', label: 'Queue' },
+        { id: 'brightness', label: 'Brightness' },
+        { id: 'volume', label: 'Volume' },
+        { id: 'sleep', label: 'Sleep' }
+    ];
+
+    var SOLAR_CONTEXT_ICON_PATHS = {
+        home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-7h6v7"/>',
+        wifi: '<path d="M2 8.5a15 15 0 0 1 20 0"/><path d="M5 12a10 10 0 0 1 14 0"/><path d="M8.5 15.5a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1" fill="currentColor"/>',
+        bluetooth: '<path d="m7 7 10 10-5 4V3l5 4L7 17"/>',
+        power: '<path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/>',
+        queue: '<path d="M3 6h12M3 12h9M3 18h9"/><path d="m16 14 5 4-5 4z"/>',
+        brightness: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+        volume: '<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>',
+        sleep: '<path d="M20 15.5A8.5 8.5 0 0 1 8.5 4a8.5 8.5 0 1 0 11.5 11.5z"/><path d="M15 4h4l-4 4h4"/>',
+        back: '<path d="M15 18l-6-6 6-6"/>',
+        play: '<path d="m7 4 13 8-13 8z" fill="currentColor" stroke="none"/>',
+        pause: '<path d="M8 5h3v14H8zM14 5h3v14h-3z" fill="currentColor" stroke="none"/>',
+        grip: '<path d="M8 6h.01M8 12h.01M8 18h.01M16 6h.01M16 12h.01M16 18h.01"/>',
+        add: '<path d="M12 5v14M5 12h14"/>'
+    };
+
+    function solarContextIconSvg(id, size) {
+        var s = size || 22;
+        return (
+            '<svg viewBox="0 0 24 24" width="' +
+            s +
+            '" height="' +
+            s +
+            '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+            (SOLAR_CONTEXT_ICON_PATHS[id] || SOLAR_CONTEXT_ICON_PATHS.queue) +
+            '</svg>'
+        );
+    }
+
+    /* The context panel itself is the launcher's fixed neutral #EE252528 fill.
+       Text and row selection are the theme's, so a light-on-light theme gets the
+       same readable fallback ThemeManager.ensureReadableOnBackground() uses. */
+    function solarContextReadableColor(value, background, fallback) {
+        var fg = cssColorChannels(value);
+        var bg = cssColorChannels(background) || { r: 32, g: 32, b: 34 };
+        if (!fg) return fallback;
+        function linear(c) {
+            c = c / 255;
+            return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+        }
+        var lf = 0.2126 * linear(fg.r) + 0.7152 * linear(fg.g) + 0.0722 * linear(fg.b);
+        var lb = 0.2126 * linear(bg.r) + 0.7152 * linear(bg.g) + 0.0722 * linear(bg.b);
+        var ratio = (Math.max(lf, lb) + 0.05) / (Math.min(lf, lb) + 0.05);
+        if (ratio >= 3) return value;
+        return lb > 0.45 ? '#1a1a1a' : '#e8e8e8';
+    }
+
     var PREVIEW_MENU = {
         de: { "Now Playing": "Wiedergabe", "Music": "Musik", "Videos": "Videos", "Audiobook": "Hörbuch", "FM Radio": "UKW-Radio", "E-Book": "E-Book", "Photos": "Fotos", "File manager": "Dateimanager", "Settings": "Einstellungen", "Bluetooth": "Bluetooth", "Calculator": "Rechner", "Calendar": "Kalender", "Home": "Start", "Folders": "Ordner" },
         es: { "Now Playing": "Reproduciendo", "Music": "Música", "Videos": "Vídeos", "Audiobook": "Audiolibro", "FM Radio": "Radio FM", "E-Book": "E-Book", "Photos": "Fotos", "File manager": "Archivos", "Settings": "Ajustes", "Bluetooth": "Bluetooth", "Calculator": "Calculadora", "Calendar": "Calendario", "Home": "Inicio", "Folders": "Carpetas" },
@@ -218,6 +301,26 @@
         settingsCat_personalization: 'Personalization',
         settingsCat_filesStorage: 'Files & Storage',
         settingsCat_system: 'System',
+        solarMenu_playback: 'Playback',
+        solarMenu_flow: 'Flow',
+        solarMenu_device: 'Device',
+        solarMenu_connections: 'Connections',
+        solarMenu_library: 'Library',
+        solarMenu_appearance: 'Appearance',
+        solarMenu_media: 'Media',
+        solarMenu_reach: 'Reach',
+        solarMenu_power: 'Power',
+        solarMenu_reset: 'Reset',
+        solarMenu_update: 'Update',
+        solarMenu_report_issue: 'Report Issue',
+        solarMenu_donations: 'Donations',
+        solarMenu_about: 'About',
+        solarMenu_equalizer: 'Equalizer',
+        solarMenu_usb: 'USB',
+        solarMenu_libraryBrowse: 'Music library',
+        solarMenu_appearanceStatus: 'Status bar & fonts',
+        solarMenu_appearanceLayout: 'Layout & motion',
+        solarMenu_nowPlayingAppearance: 'Now Playing',
         settingsEqualizer: 'Equalizer',
         settingsTheme: 'Theme',
         settingsBrightness: 'Brightness',
@@ -516,6 +619,9 @@
             if (fw.settingsStyle === 'categories') return id;
             return 'settings';
         }
+        if (id.indexOf('solarMenu_') === 0) {
+            return fw.menuProfile === 'solar' ? id : 'settings';
+        }
         if (id === 'musicSettings' && !fw.musicSettingsRows) return 'music';
         if (
             (id === 'fileManager' || id === 'fileManagerList' || id === 'fileManagerSettings') &&
@@ -790,7 +896,12 @@
     function solarWifiFrames(cfg, statusCfg) {
         var solar = solarConfigFor(cfg);
         var entry = solarConfigEntry(solar, 'wifi');
-        if (entry && Array.isArray(entry.value)) {
+        /* ThemeManager.readWifiFrames() only accepts a solar array when at
+           least one frame has a filename; an empty [null, null, null] falls
+           through to statusConfig and then to Solar's built-in glyphs. */
+        if (entry && Array.isArray(entry.value) && entry.value.some(function (frame) {
+            return typeof frame === 'string' && frame.trim();
+        })) {
             return { frames: entry.value, base: 'solarConfig.' + entry.key };
         }
         if (statusCfg && Array.isArray(statusCfg.wifi)) {
@@ -827,7 +938,8 @@
     /* Theme lines are honoured even when their JSON value is false, matching
        SettingLookup: the enable/disable prefix chooses the state. An explicit
        set* key uses its boolean value, as Solar does. */
-    function solarMatchItemText(cfg) {
+    function solarMatchItemText(cfg, override) {
+        if (override === true || override === false) return override;
         var solar = solarConfigFor(cfg);
         if (!solar) return false;
         var setEntry = solarConfigEntry(solar, 'setStatus_Bar_Match_Font');
@@ -837,14 +949,14 @@
         return !!solarConfigEntry(solar, 'enableStatus_Bar_Match_Font');
     }
 
-    function solarStatusTextColor(cfg, itemCfg, menuCfg) {
+    function solarStatusTextColor(cfg, itemCfg, menuCfg, matchOverride) {
         var solar = solarConfigFor(cfg);
         if (!solar) return '';
         var explicit = solarConfigEntry(solar, 'statusBarTextColor');
         if (explicit && typeof explicit.value === 'string' && explicit.value.trim()) {
             return explicit.value.trim();
         }
-        if (solarMatchItemText(cfg)) {
+        if (solarMatchItemText(cfg, matchOverride)) {
             /* ThemeManager.getItemTextColorNormal(): item text, then menu text,
                then white. It never borrows the green default used for rows. */
             return itemCfg.itemTextColor || menuCfg.menuItemTextColor || '#ffffff';
@@ -852,7 +964,7 @@
         return '';
     }
 
-    function buildColors(itemCfg, menuCfg, statusCfg, cfg, catalogFolder, deviceMode, firmware) {
+    function buildColors(itemCfg, menuCfg, statusCfg, cfg, catalogFolder, deviceMode, firmware, solarStatusMatch) {
         itemCfg = itemCfg || {};
         menuCfg = menuCfg || {};
         statusCfg = statusCfg || {};
@@ -868,7 +980,16 @@
             menu_text_primary: menuCfg.menuItemTextColor || text_primary,
             menu_text_selected: menuCfg.menuItemSelectedTextColor || text_selected,
             status_bar_bg: statusCfg.statusBarColor || '#0000004e',
-            status_text: statusTextColor(statusCfg, itemCfg, menuCfg, cfg, catalogFolder, deviceMode, firmware)
+            status_text: statusTextColor(
+                statusCfg,
+                itemCfg,
+                menuCfg,
+                cfg,
+                catalogFolder,
+                deviceMode,
+                firmware,
+                solarStatusMatch
+            )
         };
     }
 
@@ -910,11 +1031,11 @@
         return null;
     }
 
-    function statusTextColor(statusCfg, itemCfg, menuCfg, cfg, catalogFolder, deviceMode, firmware) {
+    function statusTextColor(statusCfg, itemCfg, menuCfg, cfg, catalogFolder, deviceMode, firmware, solarStatusMatch) {
         /* Solar replaces StatusBarFloatView's white-only rule with its own
            resolution chain (ThemeManager.getStatusBarTextColor). */
         if (firmware && firmware.solar === true) {
-            var solarColor = solarStatusTextColor(cfg, itemCfg, menuCfg);
+            var solarColor = solarStatusTextColor(cfg, itemCfg, menuCfg, solarStatusMatch);
             if (solarColor) return solarColor;
             var homeCfg = cfg && cfg.homePageConfig;
             if (homeCfg && typeof homeCfg.statusBarTextColor === 'string' && homeCfg.statusBarTextColor.trim()) {
@@ -2050,6 +2171,164 @@
         return slot;
     }
 
+    /* Solar falls back to its own status-bar drawables, not the Y1 theme
+       glyphs. The Android view is 25dp square and SRC_IN tinted, so this
+       mirror keeps the same 25px box, 6px gap and currentColor fill. */
+    function appendSolarWifiFallback(rightEl, signalIndex, tintColor, basePath, editable) {
+        var level = Math.max(0, Math.min(2, Number(signalIndex) || 0));
+        var paths = SOLAR_WIFI_GLYPHS[level] || SOLAR_WIFI_GLYPHS[0];
+        var slot = document.createElement('span');
+        slot.className = 'y1-tp-status-slot y1-tp-solar-wifi-fallback';
+        slot.setAttribute('data-theme-status-slot', 'wifi');
+        slot.setAttribute('data-theme-slot-path', (basePath || 'solarConfig.wifi') + '.' + level);
+        slot.setAttribute('data-theme-status-group', 'wifi');
+        slot.style.cssText =
+            'position:relative;display:flex;align-items:center;justify-content:center;width:25px;height:25px;flex:0 0 25px;color:' +
+            (tintColor || '#ffffff') +
+            ';';
+        if (editable) {
+            slot.setAttribute('role', 'button');
+            slot.setAttribute('aria-label', 'Solar built-in Wi-Fi glyph. Click to add theme artwork.');
+            slot.title = 'Solar built-in Wi-Fi glyph — no theme Wi-Fi frames are set. Click to add theme artwork.';
+        }
+        slot.innerHTML =
+            '<svg viewBox="0 0 24 24" width="25" height="25" aria-hidden="true" focusable="false">' +
+            '<g fill="currentColor">' +
+            paths
+                .map(function (path) {
+                    return '<path d="' + path + '"/>';
+                })
+                .join('') +
+            '</g></svg>';
+        rightEl.appendChild(slot);
+        return slot;
+    }
+
+    function solarHasY1Blocks(cfg) {
+        return !!(cfg && (cfg.homePageConfig || cfg.itemConfig || cfg.menuConfig || cfg.statusConfig || cfg.desktopWallpaper));
+    }
+
+    /* LcdArtPalette.fromTheme(): on = Now Playing text tint, mid = 45% blend
+       with the list row background, off = transparent. */
+    function solarLcdPalette(cfg, onColor) {
+        var on = cssColorChannels(onColor) || { r: 255, g: 255, b: 255 };
+        var bg = { r: 0, g: 0, b: 0 };
+        if (!solarHasY1Blocks(cfg)) {
+            var declared = cfg && cfg.menuConfig && cfg.menuConfig.menuBackgroundColor;
+            bg = cssColorChannels(declared) || { r: 255, g: 255, b: 255 };
+        }
+        function blend(fg, back, weight) {
+            return {
+                r: Math.max(0, Math.min(255, Math.floor(fg.r * weight + back.r * (1 - weight)))),
+                g: Math.max(0, Math.min(255, Math.floor(fg.g * weight + back.g * (1 - weight)))),
+                b: Math.max(0, Math.min(255, Math.floor(fg.b * weight + back.b * (1 - weight))))
+            };
+        }
+        return { on: on, mid: blend(on, bg, 0.45) };
+    }
+
+    function solarLcdDitherLevel(lum, x, y) {
+        var threshold = Math.floor((SOLAR_LCD_BAYER[y & 3][x & 3] * 255) / 16);
+        if (lum > threshold + 40) return 2;
+        if (lum > threshold) return 1;
+        return 0;
+    }
+
+    function solarLcdMidAlpha(lum, dominance) {
+        var alpha;
+        if (lum <= 56) alpha = 0;
+        else if (lum >= 192) alpha = 0x99;
+        else {
+            var t = lum - 56;
+            var span = 192 - 56;
+            alpha = Math.floor((t * t * 0x99) / (span * span));
+        }
+        if (alpha <= 0 || dominance <= 0) return alpha;
+        var keep = 255 - Math.floor((dominance * 3) / 4);
+        if (keep < 48) keep = 48;
+        return Math.floor((alpha * keep) / 255);
+    }
+
+    function solarLcdOnAlpha(lum, dominance) {
+        if (lum < 140) {
+            if (dominance > 160) return 0;
+            return lum < 100 ? 0 : 0xaa;
+        }
+        if (lum < 210) return 0xee;
+        return 0xff;
+    }
+
+    /* AlbumArtLcdFilter.apply(): 80px ordered dither, light-cover inversion,
+       luminance-driven alpha, then nearest-neighbour upscale. Drawing it here
+       means the Studio shows the same pixel art the Y1 computes on device. */
+    function paintSolarLcdCover(canvas, src, targetW, targetH, palette) {
+        if (!canvas || !src || targetW <= 0 || targetH <= 0) return;
+        var img = new Image();
+        img.onload = function () {
+            try {
+                var sw = img.naturalWidth || img.width;
+                var sh = img.naturalHeight || img.height;
+                if (!sw || !sh) return;
+                var smallW = 80;
+                var smallH = Math.max(1, Math.floor((sh * smallW) / sw));
+                var work = document.createElement('canvas');
+                work.width = smallW;
+                work.height = smallH;
+                var wctx = work.getContext('2d');
+                wctx.imageSmoothingEnabled = false;
+                wctx.drawImage(img, 0, 0, smallW, smallH);
+                var image = wctx.getImageData(0, 0, smallW, smallH);
+                var data = image.data;
+                var lums = new Array(smallW * smallH);
+                var sum = 0;
+                var bright = 0;
+                var dark = 0;
+                for (var i = 0; i < lums.length; i += 1) {
+                    var off = i * 4;
+                    var l = Math.floor((data[off] * 299 + data[off + 1] * 587 + data[off + 2] * 114) / 1000);
+                    lums[i] = l;
+                    sum += l;
+                    if (l >= 190) bright += 1;
+                    else if (l <= 96) dark += 1;
+                }
+                var avg = Math.floor(sum / lums.length);
+                var invert = avg >= 132 || (bright > lums.length / 3 && bright > dark * 2);
+                var dominance = 0;
+                if (!invert) {
+                    for (var di = 0; di < lums.length; di += 1) if (lums[di] <= 96) dominance += 1;
+                    dominance = Math.floor((dominance * 255) / lums.length);
+                }
+                for (var y = 0; y < smallH; y += 1) {
+                    for (var x = 0; x < smallW; x += 1) {
+                        var idx = y * smallW + x;
+                        var lum = invert ? 255 - lums[idx] : lums[idx];
+                        var level = solarLcdDitherLevel(lum, x, y);
+                        var alpha = 0;
+                        var color = palette.on;
+                        if (level === 2) alpha = solarLcdOnAlpha(lum, dominance);
+                        else if (level === 1) {
+                            alpha = solarLcdMidAlpha(lum, dominance);
+                            color = palette.mid;
+                        }
+                        var p = idx * 4;
+                        data[p] = color.r;
+                        data[p + 1] = color.g;
+                        data[p + 2] = color.b;
+                        data[p + 3] = alpha;
+                    }
+                }
+                wctx.putImageData(image, 0, 0);
+                canvas.width = targetW;
+                canvas.height = targetH;
+                var ctx = canvas.getContext('2d');
+                ctx.imageSmoothingEnabled = false;
+                ctx.clearRect(0, 0, targetW, targetH);
+                ctx.drawImage(work, 0, 0, targetW, targetH);
+            } catch (e) {}
+        };
+        img.src = src;
+    }
+
     /* Pick a real status artwork path for a hidden group so clicking its
        placeholder opens the same tray row as the visible state. Falls back to
        the group's first state when the theme does not carry the artwork yet; in
@@ -2610,6 +2889,10 @@
             speakerEnabled: true,
             fmFreq: 985,
             btEnabled: true,
+            /* Solar-only status slot: 0 weak, 1 medium, 2 strong. A Wi-Fi
+               connection exists by default so the built-in Solar glyph is
+               visible in previews, just as on a normal connected device. */
+            wifiState: 2,
             nowPlayingTrackIndex: 0,
             photoViewerIndex: 0,
             ebookTitle: 'The Little Prince',
@@ -2642,6 +2925,68 @@
             inputContext: '',
             inputTargetId: '',
             inputOriginalValue: '',
+            solarHearingSafety: false,
+            solarFlowEnabled: false,
+            solarButtonSound: true,
+            solarButtonVibration: true,
+            solarScreenTimeoutIndex: 1,
+            solarAutoFetch: true,
+            solarListWraparound: true,
+            solarStemFeatures: false,
+            solarPremix: false,
+            solarInternetRadio: false,
+            solarReachEnabled: false,
+            solarArtworkMode: '',
+            solarNpBackdrop: true,
+            solarShowNpInfo: false,
+            solarNpBlur: false,
+            solarNpMatch: false,
+            solarStatusMatch: false,
+            solarStatusText: true,
+            solarUsbAuto: false,
+            solarFullWidth: false,
+            solarMenuPadding: true,
+            solarInfiniteScroll: true,
+            solarMenuTransitions: true,
+            solarWifiIdle: true,
+            solarLibSplit: false,
+            solarLibNormAlbum: false,
+            solarLibGuest: 'Auto',
+            solarLibArtistFilter: 'All artists',
+            solarLibArtistSort: 'A–Z',
+            solarLibSongSort: 'A–Z',
+            solarLibAlbumSongSort: 'Track number',
+            solarLibAlbumRackSort: 'Title A–Z',
+            solarLibAlbumSub: false,
+            solarLibGuestSub: false,
+            solarLibSearchReach: false,
+            solarEqEnabled: true,
+            solarEqPreamp: 0,
+            solarEqBands: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            solarEqAb: false,
+            solarResetPicks: {},
+            /* Solar global context menu (ThemedContextMenu). The launcher opens
+               it from a BACK/POWER hold; its quick bar and queue editor are
+               real launcher surfaces, not a mock pop-up. */
+            solarContextOpen: false,
+            solarContextTier: 'root',
+            solarContextZone: 'list',
+            solarContextFocus: 0,
+            solarContextQuickFocus: 0,
+            solarQueueFocus: 0,
+            solarQueueIndex: 0,
+            solarQueuePlaying: true,
+            solarQueueMoveFrom: -1,
+            solarQueueMoveSnapshot: null,
+            solarQueue: MOCK_SONGS_PREVIEW.map(function (song, index) {
+                return {
+                    id: 'queue-' + (index + 1),
+                    title: song.title,
+                    subtitle: 'Music',
+                    artist: song.artist,
+                    album: song.album
+                };
+            }),
             toastMessage: '',
             toastVisible: false
         };
@@ -3126,6 +3471,19 @@
                     firmware: opts.firmware || null
                 };
 
+                var activeFirmwareInfo = firmwareFor(previewOpts);
+                if (activeFirmwareInfo && activeFirmwareInfo.solar === true) {
+                    /* Solar seeds these switches from the theme's solarConfig; a
+                       Studio remount keeps an explicit preview toggle. */
+                    if (
+                        !opts.simState ||
+                        !Object.prototype.hasOwnProperty.call(opts.simState, 'solarStatusMatch')
+                    ) {
+                        sim.solarStatusMatch = solarMatchItemText(cfg);
+                    }
+                    if (!sim.solarArtworkMode) sim.solarArtworkMode = solarArtworkModeFromConfig(cfg);
+                }
+
                 var colors = buildColors(
                     itemCfg,
                     menuCfg,
@@ -3133,7 +3491,8 @@
                     cfg,
                     catalogFolder,
                     previewOpts.deviceMode,
-                    firmwareFor(previewOpts)
+                    activeFirmwareInfo,
+                    activeFirmwareInfo && activeFirmwareInfo.solar === true ? sim.solarStatusMatch : undefined
                 );
                 var bgMerged = mergeItemBackgrounds(cfg, buildFileUrl, contentFolder);
                 var itemBackgroundStyle = bgMerged.itemBackgroundStyle;
@@ -3344,7 +3703,369 @@
                         : 40;
                 }
 
+                function solarMenuRow(id, label, opts) {
+                    opts = opts || {};
+                    var asset = opts.icon === false
+                        ? { file: '', path: '' }
+                        : solarSettingsAsset(cfg, label);
+                    return {
+                        id: id,
+                        label: label,
+                        iconFile: asset.file || undefined,
+                        iconUrl: asset.file ? buildFileUrl(contentFolder, asset.file) : '',
+                        assetPath: asset.path || undefined,
+                        valueText: opts.valueText || '',
+                        submenu: opts.submenu === true
+                    };
+                }
+
+                function solarTimeoutLabel() {
+                    return ['15 seconds', '30 seconds', '1 minute', '5 minutes', '10 minutes', '30 minutes'][
+                        sim.solarScreenTimeoutIndex | 0
+                    ] || '30 seconds';
+                }
+
+                function solarDbLabel(value) {
+                    var db = Number(value) || 0;
+                    return db > 0 ? '+' + db + ' dB' : db + ' dB';
+                }
+
+                function solarEqBandLabels() {
+                    return ['31 Hz', '62 Hz', '125 Hz', '250 Hz', '500 Hz', '1 kHz', '2 kHz', '4 kHz', '8 kHz', '16 kHz'];
+                }
+
+                function solarArtworkModeFromConfig(cfg) {
+                    var solar = solarConfigFor(cfg);
+                    if (!solar) return '2d';
+                    var lcd = solarConfigEntry(solar, 'enableLCD_album_art');
+                    var three = solarConfigEntry(solar, 'enableNowPlaying3d_album_art');
+                    /* Solar ignores both keys when a theme sets both; its loaded
+                       preference (2D/Flat by default) wins in that case. */
+                    if (lcd && three) return '2d';
+                    if (lcd) return solarValueIsOn(lcd.value) ? 'lcd' : '2d';
+                    if (three) return solarValueIsOn(three.value) ? '3d' : '2d';
+                    return '2d';
+                }
+
+                function solarSettingsMenuItems(viewId) {
+                    var key = String(viewId || '').slice('solarMenu_'.length);
+                    var back = solarMenuRow('solar_back', 'Back', { icon: false });
+                    if (key === 'playback') {
+                        return [
+                            back,
+                            solarMenuRow('solar_shuffle', 'Shuffle Mode', {
+                                valueText: sim.shuffleEnabled ? 'On' : 'Off'
+                            }),
+                            solarMenuRow('solar_repeat', 'Repeat Mode', {
+                                valueText:
+                                    sim.repeatMode === 'all'
+                                        ? 'All'
+                                        : sim.repeatMode === 'one'
+                                          ? 'One'
+                                          : 'Off'
+                            }),
+                            solarMenuRow('solar_equalizer', 'Equalizer', { submenu: true }),
+                            solarMenuRow('solar_hearing', 'Hearing Safety', {
+                                valueText: sim.solarHearingSafety ? 'On' : 'Off'
+                            })
+                        ];
+                    }
+                    if (key === 'equalizer') {
+                        var eqRows = [
+                            back,
+                            solarMenuRow('solar_eq_enable', 'Equalizer', {
+                                valueText: sim.solarEqEnabled ? 'On' : 'Off'
+                            }),
+                            solarMenuRow('solar_eq_preamp', 'Preamp', {
+                                valueText: solarDbLabel(sim.solarEqPreamp)
+                            })
+                        ];
+                        var bands = solarEqBandLabels();
+                        for (var b = 0; b < bands.length; b += 1) {
+                            eqRows.push(
+                                solarMenuRow('solar_eq_band_' + b, bands[b], {
+                                    valueText: solarDbLabel(sim.solarEqBands[b])
+                                })
+                            );
+                        }
+                        eqRows.push(
+                            solarMenuRow('solar_eq_flat', 'Reset flat', { submenu: false }),
+                            solarMenuRow('solar_eq_ab', 'A/B Compare', {
+                                valueText: sim.solarEqAb ? 'On' : 'Off'
+                            }),
+                            solarMenuRow('solar_eq_save', 'Save preset to card', { submenu: false }),
+                            solarMenuRow('solar_eq_import', 'Import preset…', { submenu: false })
+                        );
+                        return eqRows;
+                    }
+                    if (key === 'device') {
+                        return [
+                            back,
+                            solarMenuRow('solar_button_sound', 'Button Sound', {
+                                valueText: sim.solarButtonSound ? 'On' : 'Off'
+                            }),
+                            solarMenuRow('solar_button_vibration', 'Button Vibrate', {
+                                valueText: sim.solarButtonVibration ? 'On' : 'Off'
+                            }),
+                            solarMenuRow('solar_screen_timeout', 'Screen Timeout', {
+                                valueText: solarTimeoutLabel()
+                            }),
+                            solarMenuRow('solar_language', 'Language', { submenu: true }),
+                            solarMenuRow('solar_brightness', 'Brightness', { submenu: true }),
+                            solarMenuRow('solar_storage', 'Storage info', { submenu: true }),
+                            solarMenuRow('solar_datetime', 'Date & Time', { submenu: true })
+                        ];
+                    }
+                    if (key === 'connections') {
+                        return [
+                            back,
+                            solarMenuRow('solar_wifi_setup', 'Wi-Fi', { submenu: true }),
+                            solarMenuRow('solar_web_server', 'Wi‑Fi Transfer', { submenu: true }),
+                            solarMenuRow('solar_bluetooth_setup', 'Bluetooth', { submenu: true }),
+                            solarMenuRow('solar_bt_pin', 'Bluetooth pairing PIN', { submenu: true }),
+                            solarMenuRow('solar_usb', 'USB', { submenu: true })
+                        ];
+                    }
+                    if (key === 'usb') {
+                        return [
+                            back,
+                            solarMenuRow('solar_usb_auto', 'Auto-Connect', {
+                                valueText: sim.solarUsbAuto ? 'On' : 'Off'
+                            }),
+                            solarMenuRow('solar_usb_turn_on', 'Enable Now', { submenu: true })
+                        ];
+                    }
+                    if (key === 'library') {
+                        return [
+                            back,
+                            solarMenuRow('solar_libraryBrowse', 'Music library', { submenu: true }),
+                            solarMenuRow('solar_auto_fetch', 'Auto Fetch Album Art', {
+                                valueText: sim.solarAutoFetch ? 'On' : 'Off'
+                            }),
+                            solarMenuRow('solar_list_wraparound', 'Loop list scroll', {
+                                valueText: sim.solarListWraparound ? 'On' : 'Off'
+                            }),
+                            solarMenuRow('solar_navidrome', 'Navidrome server', { submenu: true }),
+                            solarMenuRow('solar_plex', 'Plex server', { submenu: true }),
+                            solarMenuRow('solar_jellyfin', 'Jellyfin server', { submenu: true }),
+                            solarMenuRow('solar_clear_cache', 'Clear Art Cache', { submenu: true })
+                        ];
+                    }
+                    if (key === 'libraryBrowse') {
+                        return [
+                            back,
+                            solarMenuRow('solar_lib_split', 'Split featured artists', {
+                                valueText: sim.solarLibSplit ? 'On' : 'Off'
+                            }),
+                            solarMenuRow('solar_lib_norm_album', 'Normalize album capitalization', {
+                                valueText: sim.solarLibNormAlbum ? 'On' : 'Off'
+                            }),
+                            solarMenuRow('solar_lib_guest', 'Guest artist browse', {
+                                valueText: sim.solarLibGuest || 'Auto'
+                            }),
+                            solarMenuRow('solar_lib_artist_filter', 'Artist list', {
+                                valueText: sim.solarLibArtistFilter || 'All artists'
+                            }),
+                            solarMenuRow('solar_lib_artist_sort', 'Sort artists by', {
+                                valueText: sim.solarLibArtistSort || 'A–Z'
+                            }),
+                            solarMenuRow('solar_lib_song_sort', 'Sort songs by', {
+                                valueText: sim.solarLibSongSort || 'A–Z'
+                            }),
+                            solarMenuRow('solar_lib_album_song_sort', 'Sort album tracks by', {
+                                valueText: sim.solarLibAlbumSongSort || 'Track number'
+                            }),
+                            solarMenuRow('solar_lib_album_rack_sort', 'Sort albums by', {
+                                valueText: sim.solarLibAlbumRackSort || 'Title A–Z'
+                            }),
+                            solarMenuRow('solar_lib_album_sub', 'Album owner subtitles', {
+                                valueText: sim.solarLibAlbumSub ? 'On' : 'Off'
+                            }),
+                            solarMenuRow('solar_lib_guest_sub', 'Guest song subtitles', {
+                                valueText: sim.solarLibGuestSub ? 'On' : 'Off'
+                            }),
+                            solarMenuRow('solar_lib_search_reach', 'Include Reach in library search', {
+                                valueText: sim.solarLibSearchReach ? 'On' : 'Off'
+                            })
+                        ];
+                    }
+                    if (key === 'appearance') {
+                        return [
+                            back,
+                            solarMenuRow('solar_appearanceStatus', 'Status bar & fonts', { submenu: true }),
+                            solarMenuRow('solar_appearanceLayout', 'Layout & motion', { submenu: true }),
+                            solarMenuRow('solar_home_screen', 'Home Screen', { submenu: true }),
+                            solarMenuRow('solar_nowPlayingAppearance', 'Now Playing', { submenu: true }),
+                            solarMenuRow('solar_background', 'Background source', { submenu: true }),
+                            solarMenuRow('solar_themes', 'Themes', { submenu: true })
+                        ];
+                    }
+                    if (key === 'appearanceStatus') {
+                        return [
+                            back,
+                            solarMenuRow('solar_status_match', 'Match Status Bar to Theme Font', {
+                                valueText: sim.solarStatusMatch ? 'On' : 'Off'
+                            }),
+                            solarMenuRow('solar_np_match', 'Match Now Playing to Theme', {
+                                valueText: sim.solarNowPlayingMatch ? 'On' : 'Off'
+                            }),
+                            solarMenuRow('solar_status_text', 'Status Bar Text', {
+                                valueText: sim.solarStatusText === false ? 'Off' : 'On'
+                            })
+                        ];
+                    }
+                    if (key === 'appearanceLayout') {
+                        return [
+                            back,
+                            solarMenuRow('solar_full_width', 'Full Width Menus', {
+                                valueText: sim.solarFullWidth ? 'On' : 'Off'
+                            }),
+                            solarMenuRow('solar_menu_padding', 'Menu Item Padding', {
+                                valueText: sim.solarMenuPadding === false ? 'Off' : 'On'
+                            }),
+                            solarMenuRow('solar_infinite_scroll', 'Infinite Scroll', {
+                                valueText: sim.solarInfiniteScroll === false ? 'Off' : 'On'
+                            }),
+                            solarMenuRow('solar_menu_transitions', 'Menu Transitions', {
+                                valueText: sim.solarMenuTransitions === false ? 'Off' : 'On'
+                            })
+                        ];
+                    }
+                    if (key === 'nowPlayingAppearance') {
+                        var artMode = sim.solarArtworkMode || '2d';
+                        return [
+                            back,
+                            solarMenuRow('solar_np_backdrop', 'Now Playing Backdrop', {
+                                valueText: sim.solarNpBackdrop === false ? 'Off' : 'On'
+                            }),
+                            solarMenuRow('solar_show_np_info', 'Show Now Playing Info', {
+                                valueText: sim.solarShowNpInfo ? 'On' : 'Off'
+                            }),
+                            solarMenuRow('solar_np_blur', 'Blurred album artwork', {
+                                valueText: sim.solarNpBlur ? 'On' : 'Off'
+                            }),
+                            solarMenuRow('solar_lcd_art', 'LCD album art', {
+                                valueText: artMode === 'lcd' ? 'On — pixel art' : 'Off'
+                            }),
+                            solarMenuRow('solar_art_perspective', 'Artwork perspective', {
+                                valueText: artMode === '3d' ? '3D' : '2D (flat)'
+                            })
+                        ];
+                    }
+                    if (key === 'media') {
+                        var mediaRows = [
+                            back,
+                            solarMenuRow('solar_fm', 'Settings: FM Radio', { submenu: true }),
+                            solarMenuRow('solar_radio', 'Settings: Radio', {
+                                submenu: true,
+                                valueText: sim.solarInternetRadio ? 'Experimental' : 'Off'
+                            }),
+                            solarMenuRow('solar_video', 'Settings: Video', { submenu: true }),
+                            solarMenuRow('solar_stem_features', 'Enable Stem features', {
+                                valueText: sim.solarStemFeatures ? 'On' : 'Off'
+                            }),
+                            solarMenuRow('solar_lalal', 'Stem Player API key (Lalal.ai)', { submenu: true }),
+                            solarMenuRow('solar_premix', 'Stem Melody premix (experimental)', {
+                                valueText: sim.solarPremix ? 'On' : 'Off'
+                            })
+                        ];
+                        return mediaRows;
+                    }
+                    if (key === 'reach') {
+                        return [
+                            back,
+                            solarMenuRow('solar_reach_enabled', 'Reach enabled', {
+                                valueText: sim.solarReachEnabled ? 'On' : 'Off'
+                            }),
+                            solarMenuRow('solar_soulseek', 'Soulseek', {
+                                submenu: true,
+                                valueText: sim.solarReachEnabled ? '' : 'Off'
+                            }),
+                            solarMenuRow('solar_deezer', 'Deezer', {
+                                submenu: true,
+                                valueText: sim.solarReachEnabled ? '' : 'Off'
+                            })
+                        ];
+                    }
+                    if (key === 'power') {
+                        return [
+                            back,
+                            solarMenuRow('solar_power_off', 'Shut Down', { submenu: true }),
+                            solarMenuRow('solar_power_restart', 'Restart', { submenu: true }),
+                            solarMenuRow('solar_auto_shutdown', 'Auto Shut Down', {
+                                valueText: sim.solarAutoShutdown || 'Off'
+                            }),
+                            solarMenuRow('solar_wifi_idle', 'Turn Off Wi‑Fi When Idle', {
+                                valueText: sim.solarWifiIdle === false ? 'Off' : 'On'
+                            })
+                        ];
+                    }
+                    if (key === 'reset') {
+                        var picks = sim.solarResetPicks || {};
+                        return [
+                            back,
+                            solarMenuRow('solar_reset_solar', 'Solar config', {
+                                valueText: picks.solar ? 'Selected' : ''
+                            }),
+                            solarMenuRow('solar_reset_themes', 'Stored Y1 themes', {
+                                valueText: picks.themes ? 'Selected' : ''
+                            }),
+                            solarMenuRow('solar_reset_microsd', 'MicroSD contents', {
+                                valueText: picks.microsd ? 'Selected' : ''
+                            }),
+                            solarMenuRow('solar_reset_caches', 'Caches', {
+                                valueText: picks.caches ? 'Selected' : ''
+                            }),
+                            solarMenuRow('solar_reset_everything', 'Everything', {
+                                valueText: picks.everything ? 'Selected' : ''
+                            }),
+                            solarMenuRow('solar_reset_continue', 'Continue', { submenu: false })
+                        ];
+                    }
+                    if (key === 'update') {
+                        return [
+                            back,
+                            solarMenuRow('solar_check_update', 'Current Version', {
+                                valueText: '2026-11-26 build'
+                            }),
+                            solarMenuRow('solar_latest_version', 'Latest Version', {
+                                valueText: '2026-11-26 build'
+                            }),
+                            solarMenuRow('solar_update_status', 'Releases', {
+                                valueText: 'Already up to date'
+                            })
+                        ];
+                    }
+                    if (key === 'report_issue') {
+                        return [
+                            back,
+                            solarMenuRow('solar_send_report', 'Send device logs', { submenu: false }),
+                            solarMenuRow('solar_report_device', 'Report from Device', { submenu: false })
+                        ];
+                    }
+                    if (key === 'donations') {
+                        return [
+                            back,
+                            solarMenuRow('solar_support', 'Our Donors', { submenu: true })
+                        ];
+                    }
+                    if (key === 'about') {
+                        return [
+                            back,
+                            { id: 'solar_about_version', label: 'Version', valueText: '2026-11-26 build' },
+                            { id: 'solar_about_base', label: 'Base firmware', valueText: 'Y1 3.1.2' },
+                            { id: 'solar_about_contact', label: 'Contact Developer' },
+                            { id: 'solar_about_debug', label: 'Debug' },
+                            { id: 'solar_about_tips', label: 'Stem Mix Tips', valueText: '' }
+                        ];
+                    }
+                    return [back];
+                }
+
                 function settingsItemsForView(viewId) {
+                    if (String(viewId || '').indexOf('solarMenu_') === 0) {
+                        return solarSettingsMenuItems(viewId);
+                    }
                     var cat = '';
                     if (viewId === 'musicSettings') cat = 'musicSettings';
                     else if (viewId === 'settingsBetterYPlayer') cat = 'betterYPlayer';
@@ -3368,7 +4089,8 @@
                         viewId === 'settingsBetterY' ||
                         viewId === 'settingsBetterYPlayer' ||
                         viewId === 'musicSettings' ||
-                        String(viewId || '').indexOf('settingsCat_') === 0
+                        String(viewId || '').indexOf('settingsCat_') === 0 ||
+                        String(viewId || '').indexOf('solarMenu_') === 0
                     );
                 }
 
@@ -3415,6 +4137,7 @@
                         '<button type="button" class="y1-tp-strip-btn" data-strip-act="next" aria-label="Next" title="Next">\u2193</button>' +
                         '<button type="button" class="y1-tp-strip-btn y1-tp-strip-btn--wide" data-strip-act="center" aria-label="Select" title="Select">Select</button>' +
                         '<button type="button" class="y1-tp-strip-btn" data-strip-act="menu" aria-label="Back" title="Back">\u21A9</button>' +
+                        '<button type="button" class="y1-tp-strip-btn y1-tp-strip-context" data-strip-context aria-label="Global options" title="Global options (hold Back on Solar)">\u2630</button>' +
                         (hideWheel
                             ? '<button type="button" class="y1-tp-strip-toggle" data-strip-toggle aria-label="Show or hide selection options" title="Show or hide selection options" aria-expanded="false">\u2699</button>'
                             : '<button type="button" class="y1-tp-strip-toggle" data-strip-toggle aria-label="Show scroll wheel" aria-expanded="false" title="Show scroll wheel">\u2304</button>');
@@ -3493,6 +4216,15 @@
                     controlStrip.addEventListener('click', function (event) {
                         var action = event.target && event.target.closest && event.target.closest('[data-strip-act]');
                         var toggle = event.target && event.target.closest && event.target.closest('[data-strip-toggle]');
+                        var context = event.target && event.target.closest && event.target.closest('[data-strip-context]');
+                        if (context) {
+                            event.preventDefault();
+                            if (sim.solarContextOpen && solarPreviewActive()) {
+                                if (!cancelSolarQueueMove()) closeSolarContextMenu();
+                            }
+                            else openSolarContextMenu('root');
+                            return;
+                        }
                         if (toggle) {
                             if (hideWheel) {
                                 var stillOpen = false;
@@ -3516,6 +4248,46 @@
                         event.preventDefault();
                         dev.dispatchEvent(new KeyboardEvent('keydown', { key: key, bubbles: true }));
                     });
+                    var stripBack = controlStrip.querySelector('[data-strip-act="menu"]');
+                    if (stripBack) {
+                        var stripBackHoldTimer = null;
+                        var stripBackHeld = false;
+                        var clearStripBackHold = function () {
+                            if (stripBackHoldTimer) {
+                                global.clearTimeout(stripBackHoldTimer);
+                                stripBackHoldTimer = null;
+                            }
+                        };
+                        stripBack.addEventListener('pointerdown', function (event) {
+                            if (!solarPreviewActive()) return;
+                            if (event.pointerType === 'mouse' && event.button !== 0) return;
+                            stripBackHeld = false;
+                            clearStripBackHold();
+                            stripBackHoldTimer = global.setTimeout(function () {
+                                stripBackHoldTimer = null;
+                                stripBackHeld = true;
+                                openSolarContextMenu('root');
+                            }, 460);
+                        });
+                        stripBack.addEventListener('pointerup', clearStripBackHold);
+                        stripBack.addEventListener('pointercancel', clearStripBackHold);
+                        stripBack.addEventListener('pointerleave', clearStripBackHold);
+                        stripBack.addEventListener(
+                            'click',
+                            function (event) {
+                                if (!stripBackHeld) return;
+                                stripBackHeld = false;
+                                event.preventDefault();
+                                event.stopPropagation();
+                            },
+                            true
+                        );
+                        stripBack.addEventListener('contextmenu', function (event) {
+                            if (!solarPreviewActive()) return;
+                            event.preventDefault();
+                            openSolarContextMenu('root');
+                        });
+                    }
                     if (suppressDeviceInput) {
                         controlStrip.style.pointerEvents = 'none';
                         if (wheelCollapse) wheelCollapse.style.pointerEvents = 'none';
@@ -4207,6 +4979,7 @@
                                over it. info_state_tv is one TextView: all four
                                lines, centred, at 16sp. */
                             activeRightPanel.imgBox.removeAttribute('data-theme-art-box');
+                            activeRightPanel.imgBox.classList.remove('is-empty');
                             activeRightPanel.aboutWrap.style.display = 'flex';
                             var aboutPieSize = currentFirmware && currentFirmware.modelId === 'y1' ? 130 : 155;
                             activeRightPanel.aboutPie.style.width = aboutPieSize + 'px';
@@ -4229,6 +5002,15 @@
                         } else {
                             activeRightPanel.imgBox.removeAttribute('data-theme-art-box');
                         }
+                        /* A Solar settings row can have no stock settingConfig
+                           bitmap and still support solarConfig.settings<Label>.
+                           Keep its right-pane box selectable so Studio can add
+                           that one theme asset, even when the row is visually
+                           blank on the device. */
+                        activeRightPanel.imgBox.classList.toggle(
+                            'is-empty',
+                            !sItem.iconUrl && !!sItem.assetPath
+                        );
                         if (sItem.iconUrl) {
                             activeRightPanel.img.style.display = 'block';
                             activeRightPanel.img.alt = sItem.label || '';
@@ -4240,7 +5022,12 @@
                             setReusableArtSrc(activeRightPanel.img, sItem.iconUrl, '');
                         } else {
                             activeRightPanel.img.style.display = 'none';
-                            activeRightPanel.img.removeAttribute('data-theme-asset-path');
+                            if (sItem.assetPath) {
+                                activeRightPanel.img.setAttribute('data-theme-asset-path', sItem.assetPath);
+                            } else {
+                                activeRightPanel.img.removeAttribute('data-theme-asset-path');
+                            }
+                            activeRightPanel.img.alt = sItem.label || '';
                             setReusableArtSrc(activeRightPanel.img, '', '');
                         }
                         if (sItem.valueText) {
@@ -4325,7 +5112,8 @@
                         cfg,
                         catalogFolder,
                         previewOpts.deviceMode,
-                        activeFirmware
+                        activeFirmware,
+                        activeFirmware && activeFirmware.solar === true ? sim.solarStatusMatch : undefined
                     );
                     if (sim.themeViewId !== scrollState.lastViewId) {
                         scrollState.lastViewId = sim.themeViewId;
@@ -4376,7 +5164,10 @@
                         sim.themeViewId === 'nowPlaying' ||
                         sim.themeViewId === 'photosViewer' ||
                         sim.themeViewId === 'ebookReader';
-                    var activeStatusText = isDarkPlayerView ? '#ffffff' : colors.status_text;
+                    var activeStatusText =
+                        isDarkPlayerView && !(activeFirmware && activeFirmware.solar === true)
+                            ? '#ffffff'
+                            : colors.status_text;
                     status.style.cssText =
                         'position:absolute;left:0;top:0;width:' +
                         W +
@@ -4387,11 +5178,13 @@
                         ';color:' +
                         activeStatusText +
                         ';display:flex;align-items:center;padding-left:14px;padding-right:14px;justify-content:space-between;z-index:20;font-size:20px;font-weight:700;box-sizing:border-box;';
-                    var leftTitle = document.createElement('span');
-                    leftTitle.textContent = getViewTitle();
-                    tagFontHotspot(leftTitle, cfg, 'This screen title');
-                    tagStatusTextHotspot(leftTitle, 'This screen title');
-                    status.appendChild(leftTitle);
+                    if (!(activeFirmware && activeFirmware.solar === true && sim.solarStatusText === false)) {
+                        var leftTitle = document.createElement('span');
+                        leftTitle.textContent = getViewTitle();
+                        tagFontHotspot(leftTitle, cfg, 'This screen title');
+                        tagStatusTextHotspot(leftTitle, 'This screen title');
+                        status.appendChild(leftTitle);
+                    }
 
                     var right = document.createElement('div');
                     right.style.cssText = 'display:flex;align-items:center;gap:6px;';
@@ -4417,6 +5210,9 @@
                        Stock Y1/Y2 have no status Wi-Fi glyph, so this slot only
                        exists in a Solar preview. */
                     if (activeFirmware && activeFirmware.solar === true) {
+                        var solarWifiTint = solarMatchItemText(cfg, sim.solarStatusMatch)
+                            ? activeStatusText
+                            : '#ffffff';
                         if (sim.wifiState !== null && sim.wifiState !== undefined && sim.wifiState !== '') {
                             var wifiAsset = solarWifiAsset(cfg, statusCfg, sim.wifiState);
                             if (wifiAsset) {
@@ -4429,7 +5225,20 @@
                                     mode,
                                     wifiAsset.file,
                                     wifiAsset.path,
-                                    solarMatchItemText(cfg) ? activeStatusText : '#ffffff'
+                                    solarWifiTint
+                                );
+                            } else {
+                                /* No theme frames: Solar draws its own
+                                   ic_wifi_signal_1..3 vector, tinted SRC_IN.
+                                   Keep the slot editable so a theme can add
+                                   solarConfig.wifi[0..2] later. */
+                                var wifiFrames = solarWifiFrames(cfg, statusCfg);
+                                appendSolarWifiFallback(
+                                    right,
+                                    sim.wifiState,
+                                    solarWifiTint,
+                                    wifiFrames ? wifiFrames.base : 'solarConfig.wifi',
+                                    showStatusPlaceholders
                                 );
                             }
                         } else if (showStatusPlaceholders) {
@@ -5120,6 +5929,7 @@
                         rp.appendChild(rt);
 
                         var imgBox = document.createElement('div');
+                        imgBox.className = 'y1-tp-settings-preview-icon';
                         imgBox.style.cssText =
                             'position:absolute;top:96px;left:0;right:0;width:100%;min-height:146px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;';
                         /* activity_setting.xml: the About row swaps rightImage
@@ -6140,6 +6950,11 @@
                            Settings coverage is wider, never its layout. */
                         var y2Player = !solarPlayer && currentFirmware.modelId === 'y2';
                         var y2FlatArt = y2Player && sim.albumArtStyle === 'flat';
+                        /* Solar has three mutually-exclusive artwork displays:
+                           LCD (dithered pixel art), flat 2D, and 3D perspective. */
+                        var solarArtMode = solarPlayer ? sim.solarArtworkMode || '2d' : '';
+                        var solarLcdArt = solarArtMode === 'lcd';
+                        var solar3dArt = solarArtMode === '3d';
                         /* player_info_bg / player_info_divider: night (the
                            themed player) gives #1AFFFFFF rows and transparent
                            dividers; Y2's default light theme gives transparent
@@ -6212,13 +7027,18 @@
                         if (betterYPlayer) {
                             artTop = infoTop + Math.max(0, (infoRowsHeight - coverH) / 2);
                         }
-                        var coverW = solarPlayer ? artW : coverH;
+                        /* PlayerAlbumArt3dView.playerPose() uses a square
+                           min(viewW, 225); the 2D/LCD ImageView is 235×225. */
+                        var coverW = solarPlayer ? (solar3dArt ? 225 : 235) : coverH;
+                        var artWrapH = solarPlayer && solar3dArt ? 267 : artH;
                         var artWrap = document.createElement('div');
-                        var tiltCover = y2Player
-                            ? !y2FlatArt
-                            : betterYPlayer
-                              ? sim.betterYTilt === true
-                              : false;
+                        var tiltCover =
+                            solar3dArt ||
+                            (y2Player
+                                ? !y2FlatArt
+                                : betterYPlayer
+                                  ? sim.betterYTilt === true
+                                  : false);
                         artWrap.style.cssText =
                             'position:absolute;left:' +
                             artLeft +
@@ -6227,13 +7047,13 @@
                             'px;width:' +
                             artW +
                             'px;height:' +
-                            artH +
+                            artWrapH +
                             'px;z-index:1;' +
                             (tiltCover
                                 ? 'transform:perspective(560px) rotateY(' +
                                   (betterYPlayer ? 20 : 18) +
-                                  'deg);transform-origin:left ' +
-                                  (betterYPlayer ? '33%' : 'center') +
+                                  'deg);transform-origin:' +
+                                  (solarPlayer ? '66% center' : betterYPlayer ? 'left 33%' : 'center') +
                                   ';'
                                 : '');
                         var art = document.createElement('div');
@@ -6251,20 +7071,54 @@
                            theme's gallery cover. */
                         var coverU = UNKNOWN_ALBUM_ART_URL;
                         if (coverU) {
-                            var ai = document.createElement('img');
-                            ai.src = coverU;
-                            ai.alt = 'No album artwork';
-                            bindPreviewImgFallback(ai, { eager: eagerImages });
-                            ai.style.cssText =
-                                'width:100%;height:100%;object-fit:' +
-                                (solarPlayer ? 'cover' : 'contain') +
-                                ';display:block;';
-                            art.appendChild(ai);
+                            if (solarLcdArt) {
+                                /* AlbumCoverPipeline → AlbumArtLcdFilter:
+                                   ordered-dither pixel art, tinted with the
+                                   Now Playing text colour. */
+                                var lcdCanvas = document.createElement('canvas');
+                                lcdCanvas.width = coverW;
+                                lcdCanvas.height = coverH;
+                                lcdCanvas.style.cssText =
+                                    'width:' + coverW + 'px;height:' + coverH + 'px;display:block;image-rendering:pixelated;image-rendering:crisp-edges;';
+                                lcdCanvas.setAttribute('aria-label', 'No album artwork — LCD pixel art');
+                                art.appendChild(lcdCanvas);
+                                paintSolarLcdCover(
+                                    lcdCanvas,
+                                    coverU,
+                                    coverW,
+                                    coverH,
+                                    solarLcdPalette(cfg, npTextCol)
+                                );
+                            } else {
+                                var ai = document.createElement('img');
+                                ai.src = coverU;
+                                ai.alt = 'No album artwork';
+                                bindPreviewImgFallback(ai, { eager: eagerImages });
+                                ai.style.cssText =
+                                    'width:100%;height:100%;object-fit:' +
+                                    (solarPlayer ? 'cover' : 'contain') +
+                                    ';display:block;';
+                                art.appendChild(ai);
+                            }
                         }
                         artWrap.appendChild(art);
                         /* ReflectImageView's faded mirror sits under every stock
                            and Better-Y cover. */
-                        if (coverU && !solarPlayer) {
+                        if (coverU && solarPlayer && solar3dArt) {
+                            /* FlowAlbumArt3d.playerReflectHeight(): 42px of
+                               gloss in the 281dp art slot, 50% base alpha
+                               with Rockbox's top-to-bottom fade. */
+                            var solarMirror = document.createElement('div');
+                            solarMirror.style.cssText =
+                                'position:absolute;left:0;top:' +
+                                coverH +
+                                'px;width:' +
+                                coverW +
+                                'px;height:42px;background-image:url("' +
+                                String(coverU).replace(/"/g, '%22') +
+                                '");background-size:100% 100%;transform:scaleY(-1);transform-origin:top center;opacity:0.55;pointer-events:none;-webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,1),rgba(0,0,0,0));mask-image:linear-gradient(to bottom,rgba(0,0,0,1),rgba(0,0,0,0));';
+                            artWrap.appendChild(solarMirror);
+                        } else if (coverU && !solarPlayer) {
                             /* ReflectImageView mirrors the lower half of the
                                square cover under it, fading to nothing. */
                             var mirrorH = Math.round(coverH / 2);
@@ -6466,6 +7320,14 @@
                         npBarRow.appendChild(tTot);
                         np.appendChild(npBarRow);
                         layer.appendChild(np);
+                    }
+
+                    /* Solar's global context menu is a programmatic overlay
+                       (ThemedContextMenu), not an XML layout. Reproduce its
+                       fixed neutral panel, title/quick-bar row, themed row
+                       selection and the queue tier used by the Queue chip. */
+                    if (sim.solarContextOpen && solarPreviewActive()) {
+                        layer.appendChild(buildSolarContextOverlay());
                     }
 
                     if (sim.dialogVisible) {
@@ -7626,6 +8488,11 @@
                         var sItemsNow = settingsItemsForView(vid);
                         var selEntry = sItemsNow[sim.themeSelectedIndex] || {};
                         var sid = String(selEntry.id || '');
+                        if (sid.indexOf('solar_') === 0) {
+                            handleSolarSettingsAction(vid, sid);
+                            paint();
+                            return;
+                        }
                         if (sid.indexOf('cat_') === 0) {
                             sim.themeHistory.push(vid);
                             sim.themeViewId = 'settingsCat_' + sid.slice(4);
@@ -7767,6 +8634,11 @@
                 function onKeyDown(ev) {
                     if (!interactive) return;
                     var k = ev.key;
+                    if (sim.solarContextOpen && solarPreviewActive()) {
+                        ev.preventDefault();
+                        handleSolarContextKey(k);
+                        return;
+                    }
                     if (sim.inputDialogVisible) {
                         ev.preventDefault();
                         if (k === 'Escape') {
@@ -7830,12 +8702,22 @@
                     if (!cwPointer || ev.pointerId !== cwPointer.pid) return;
                     var dx = ev.clientX - cwPointer.x0;
                     var dy = ev.clientY - cwPointer.y0;
-                    if (dx * dx + dy * dy > 49) cwPointer.moved = true;
+                    if (dx * dx + dy * dy > 49) {
+                        cwPointer.moved = true;
+                        if (cwPointer.holdTimer) {
+                            global.clearTimeout(cwPointer.holdTimer);
+                            cwPointer.holdTimer = null;
+                        }
+                    }
                 }
 
                 function onCwPointerDocEnd(ev) {
                     if (!cwPointer || ev.pointerId !== cwPointer.pid) return;
                     detachCwPointerTracking();
+                    if (cwPointer.holdTimer) {
+                        global.clearTimeout(cwPointer.holdTimer);
+                        cwPointer.holdTimer = null;
+                    }
                     var moved = cwPointer.moved;
                     var act = cwPointer.act;
                     cwPointer = null;
@@ -7852,8 +8734,17 @@
                         x0: ev.clientX,
                         y0: ev.clientY,
                         moved: false,
-                        act: btn.getAttribute('data-y1act')
+                        act: btn.getAttribute('data-y1act'),
+                        holdTimer: null
                     };
+                    if (cwPointer.act === 'menu' && solarPreviewActive()) {
+                        cwPointer.holdTimer = global.setTimeout(function () {
+                            if (!cwPointer || cwPointer.moved) return;
+                            cwPointer.moved = true;
+                            cwPointer.holdTimer = null;
+                            openSolarContextMenu('root');
+                        }, 460);
+                    }
                     document.addEventListener('pointermove', onCwPointerDocMove, true);
                     document.addEventListener('pointerup', onCwPointerDocEnd, true);
                     document.addEventListener('pointercancel', onCwPointerDocEnd, true);
@@ -8171,6 +9062,423 @@
                     return true;
                 }
 
+                function openSolarMenu(key, parentView) {
+                    sim.themeHistory.push(parentView || sim.themeViewId);
+                    sim.themeViewId = 'solarMenu_' + key;
+                    sim.themeSelectedIndex = 0;
+                    paint();
+                }
+
+                /* Solar's own Settings tree. Every row here comes from
+                   buildSettingsUI() and its drill-down screens, so clicking a
+                   Solar Settings row shows the menu the player really opens
+                   instead of a generic toast. */
+                function handleSolarSettingsAction(viewId, rowId) {
+                    var inMenu = String(viewId || '').indexOf('solarMenu_') === 0;
+                    if (!inMenu) {
+                        if (rowId === 'solar_flow') {
+                            sim.solarFlowEnabled = !sim.solarFlowEnabled;
+                            showToast('Flow: ' + (sim.solarFlowEnabled ? 'On' : 'Off'));
+                            return;
+                        }
+                        if (rowId.indexOf('solar_') === 0) {
+                            openSolarMenu(rowId.slice('solar_'.length), 'settings');
+                            return;
+                        }
+                        return;
+                    }
+                    if (rowId === 'solar_back') {
+                        goBack();
+                        return;
+                    }
+                    var toggleLabels = {
+                        solar_shuffle: 'Shuffle Mode',
+                        solar_hearing: 'Hearing Safety',
+                        solar_button_sound: 'Button Sound',
+                        solar_button_vibration: 'Button Vibrate',
+                        solar_auto_fetch: 'Auto Fetch Album Art',
+                        solar_list_wraparound: 'Loop list scroll',
+                        solar_stem_features: 'Enable Stem features',
+                        solar_premix: 'Stem Melody premix',
+                        solar_np_match: 'Match Now Playing to Theme',
+                        solar_full_width: 'Full Width Menus',
+                        solar_menu_padding: 'Menu Item Padding',
+                        solar_infinite_scroll: 'Infinite Scroll',
+                        solar_menu_transitions: 'Menu Transitions',
+                        solar_np_backdrop: 'Now Playing Backdrop',
+                        solar_show_np_info: 'Show Now Playing Info',
+                        solar_np_blur: 'Blurred album artwork',
+                        solar_wifi_idle: 'Turn Off Wi-Fi When Idle',
+                        solar_usb_auto: 'Auto-Connect',
+                        solar_lib_split: 'Split featured artists',
+                        solar_lib_norm_album: 'Normalize album capitalization',
+                        solar_lib_album_sub: 'Album owner subtitles',
+                        solar_lib_guest_sub: 'Guest song subtitles',
+                        solar_lib_search_reach: 'Include Reach in library search'
+                    };
+                    var toggles = {
+                        solar_shuffle: 'shuffleEnabled',
+                        solar_hearing: 'solarHearingSafety',
+                        solar_button_sound: 'solarButtonSound',
+                        solar_button_vibration: 'solarButtonVibration',
+                        solar_auto_fetch: 'solarAutoFetch',
+                        solar_list_wraparound: 'solarListWraparound',
+                        solar_stem_features: 'solarStemFeatures',
+                        solar_premix: 'solarPremix',
+                        solar_np_match: 'solarNpMatch',
+                        solar_full_width: 'solarFullWidth',
+                        solar_menu_padding: 'solarMenuPadding',
+                        solar_infinite_scroll: 'solarInfiniteScroll',
+                        solar_menu_transitions: 'solarMenuTransitions',
+                        solar_np_backdrop: 'solarNpBackdrop',
+                        solar_show_np_info: 'solarShowNpInfo',
+                        solar_np_blur: 'solarNpBlur',
+                        solar_wifi_idle: 'solarWifiIdle',
+                        solar_usb_auto: 'solarUsbAuto',
+                        solar_lib_split: 'solarLibSplit',
+                        solar_lib_norm_album: 'solarLibNormAlbum',
+                        solar_lib_album_sub: 'solarLibAlbumSub',
+                        solar_lib_guest_sub: 'solarLibGuestSub',
+                        solar_lib_search_reach: 'solarLibSearchReach'
+                    };
+                    if (toggles[rowId]) {
+                        sim[toggles[rowId]] = !sim[toggles[rowId]];
+                        showToast(
+                            (toggleLabels[rowId] || rowId.replace(/^solar_/, '').replace(/_/g, ' ')) +
+                                ': ' +
+                                (sim[toggles[rowId]] ? 'On' : 'Off')
+                        );
+                        return;
+                    }
+                    var cycleValues = {
+                        solar_lib_guest: ['Auto', 'Always show albums', 'Always show songs'],
+                        solar_lib_artist_filter: [
+                            'All artists',
+                            'Album owners only',
+                            'Hide guest-only',
+                            'Hide under 2 tracks'
+                        ],
+                        solar_lib_artist_sort: ['A–Z', 'Most tracks', 'Recently added'],
+                        solar_lib_song_sort: ['A–Z', 'Z–A', 'Recently added'],
+                        solar_lib_album_song_sort: ['Track number', 'A–Z', 'Recently added'],
+                        solar_lib_album_rack_sort: [
+                            'Title A–Z',
+                            'Artist A–Z, then title',
+                            'Recently added',
+                            'Most tracks'
+                        ]
+                    };
+                    if (cycleValues[rowId]) {
+                        var modes = cycleValues[rowId];
+                        var stateKey =
+                            rowId === 'solar_lib_guest'
+                                ? 'solarLibGuest'
+                                : rowId === 'solar_lib_artist_filter'
+                                  ? 'solarLibArtistFilter'
+                                  : rowId === 'solar_lib_artist_sort'
+                                    ? 'solarLibArtistSort'
+                                    : rowId === 'solar_lib_song_sort'
+                                      ? 'solarLibSongSort'
+                                      : rowId === 'solar_lib_album_song_sort'
+                                        ? 'solarLibAlbumSongSort'
+                                        : 'solarLibAlbumRackSort';
+                        var currentIndex = modes.indexOf(sim[stateKey]);
+                        sim[stateKey] = modes[(currentIndex + 1) % modes.length];
+                        showToast((toggleLabels[rowId] || 'Setting') + ': ' + sim[stateKey]);
+                        return;
+                    }
+                    if (rowId === 'solar_status_match') {
+                        sim.solarStatusMatch = !sim.solarStatusMatch;
+                        showToast(
+                            'Match status bar to theme font: ' +
+                                (sim.solarStatusMatch ? 'On' : 'Off')
+                        );
+                        paint();
+                        return;
+                    }
+                    if (rowId === 'solar_lcd_art') {
+                        sim.solarArtworkMode = sim.solarArtworkMode === 'lcd' ? '2d' : 'lcd';
+                        showToast('LCD album art: ' + (sim.solarArtworkMode === 'lcd' ? 'On' : 'Off'));
+                        paint();
+                        return;
+                    }
+                    if (rowId === 'solar_art_perspective') {
+                        sim.solarArtworkMode = sim.solarArtworkMode === '3d' ? '2d' : '3d';
+                        showToast('Artwork perspective: ' + (sim.solarArtworkMode === '3d' ? '3D' : '2D (flat)'));
+                        paint();
+                        return;
+                    }
+                    if (rowId === 'solar_status_text') {
+                        sim.solarStatusText = sim.solarStatusText === false;
+                        showToast('Status Bar Text: ' + (sim.solarStatusText === false ? 'Off' : 'On'));
+                        return;
+                    }
+                    if (rowId === 'solar_repeat') {
+                        sim.repeatMode =
+                            sim.repeatMode === 'off' ? 'all' : sim.repeatMode === 'all' ? 'one' : 'off';
+                        showToast('Repeat: ' + (sim.repeatMode === 'off' ? 'Off' : sim.repeatMode === 'all' ? 'All' : 'One'));
+                        return;
+                    }
+                    if (rowId === 'solar_screen_timeout') {
+                        sim.solarScreenTimeoutIndex = ((sim.solarScreenTimeoutIndex | 0) + 1) % 6;
+                        showToast('Screen Timeout: ' + solarTimeoutLabel());
+                        return;
+                    }
+                    if (rowId === 'solar_auto_shutdown') {
+                        var shutdowns = ['Off', '15 min', '30 min', '1 hour', '2 hours'];
+                        var si = shutdowns.indexOf(sim.solarAutoShutdown || 'Off');
+                        sim.solarAutoShutdown = shutdowns[(si + 1) % shutdowns.length];
+                        showToast('Auto Shut Down: ' + sim.solarAutoShutdown);
+                        return;
+                    }
+                    if (rowId === 'solar_eq_enable') {
+                        sim.solarEqEnabled = !sim.solarEqEnabled;
+                        showToast('Equalizer: ' + (sim.solarEqEnabled ? 'On' : 'Off'));
+                        return;
+                    }
+                    if (rowId === 'solar_eq_preamp' || rowId.indexOf('solar_eq_band_') === 0) {
+                        var band = rowId === 'solar_eq_preamp' ? -1 : Number(rowId.slice('solar_eq_band_'.length));
+                        if (band < 0) {
+                            sim.solarEqPreamp = sim.solarEqPreamp >= 12 ? -12 : sim.solarEqPreamp + 1;
+                        } else {
+                            var next = sim.solarEqBands[band] + 1;
+                            sim.solarEqBands[band] = next > 12 ? -12 : next;
+                        }
+                        return;
+                    }
+                    if (rowId === 'solar_eq_flat') {
+                        sim.solarEqPreamp = 0;
+                        sim.solarEqBands = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+                        sim.solarEqEnabled = true;
+                        showToast('Equalizer: Flat');
+                        return;
+                    }
+                    if (rowId === 'solar_eq_ab') {
+                        sim.solarEqAb = !sim.solarEqAb;
+                        showToast('A/B Compare: ' + (sim.solarEqAb ? 'On' : 'Off'));
+                        return;
+                    }
+                    if (rowId === 'solar_eq_save') {
+                        showToast('EQ preset saved');
+                        return;
+                    }
+                    if (rowId === 'solar_eq_import') {
+                        showToast('No EQ presets found');
+                        return;
+                    }
+                    if (rowId === 'solar_language') {
+                        sim.themeHistory.push(viewId);
+                        sim.themeViewId = 'settingsLanguage';
+                        sim.themeSelectedIndex = 0;
+                        return;
+                    }
+                    if (rowId === 'solar_brightness') {
+                        sim.themeHistory.push(viewId);
+                        sim.themeViewId = 'settingsBrightness';
+                        sim.themeSelectedIndex = 0;
+                        return;
+                    }
+                    if (rowId === 'solar_datetime') {
+                        sim.themeHistory.push(viewId);
+                        sim.themeViewId = 'settingsDateTime';
+                        sim.themeSelectedIndex = 0;
+                        return;
+                    }
+                    if (rowId === 'solar_background') {
+                        sim.themeHistory.push(viewId);
+                        sim.themeViewId = 'settingsWallpaper';
+                        sim.themeSelectedIndex = 0;
+                        return;
+                    }
+                    if (rowId === 'solar_themes') {
+                        sim.themeHistory.push(viewId);
+                        sim.themeViewId = 'settingsTheme';
+                        sim.themeSelectedIndex = 0;
+                        sim.themeSelectorInitialized = false;
+                        sim.themeFullPreview = false;
+                        return;
+                    }
+                    if (rowId === 'solar_libraryBrowse') {
+                        sim.themeHistory.push(viewId);
+                        sim.themeViewId = 'solarMenu_libraryBrowse';
+                        sim.themeSelectedIndex = 0;
+                        return;
+                    }
+                    if (rowId === 'solar_appearanceStatus') {
+                        sim.themeHistory.push(viewId);
+                        sim.themeViewId = 'solarMenu_appearanceStatus';
+                        sim.themeSelectedIndex = 0;
+                        return;
+                    }
+                    if (rowId === 'solar_appearanceLayout') {
+                        sim.themeHistory.push(viewId);
+                        sim.themeViewId = 'solarMenu_appearanceLayout';
+                        sim.themeSelectedIndex = 0;
+                        return;
+                    }
+                    if (rowId === 'solar_nowPlayingAppearance') {
+                        sim.themeHistory.push(viewId);
+                        sim.themeViewId = 'solarMenu_nowPlayingAppearance';
+                        sim.themeSelectedIndex = 0;
+                        return;
+                    }
+                    if (rowId === 'solar_bluetooth_setup') {
+                        sim.themeHistory.push(viewId);
+                        sim.themeViewId = 'bluetooth';
+                        sim.themeSelectedIndex = 0;
+                        return;
+                    }
+                    if (rowId === 'solar_fm') {
+                        sim.themeHistory.push(viewId);
+                        sim.themeViewId = 'fm';
+                        sim.themeSelectedIndex = 0;
+                        return;
+                    }
+                    if (rowId === 'solar_video') {
+                        sim.themeHistory.push(viewId);
+                        sim.themeViewId = 'videos';
+                        sim.themeSelectedIndex = 0;
+                        return;
+                    }
+                    if (rowId === 'solar_equalizer') {
+                        sim.themeHistory.push(viewId);
+                        sim.themeViewId = 'solarMenu_equalizer';
+                        sim.themeSelectedIndex = 0;
+                        return;
+                    }
+                    if (rowId === 'solar_usb') {
+                        sim.themeHistory.push(viewId);
+                        sim.themeViewId = 'solarMenu_usb';
+                        sim.themeSelectedIndex = 0;
+                        return;
+                    }
+                    if (rowId === 'solar_storage') {
+                        sim.dialogVisible = true;
+                        sim.dialogContext = 'solarStorage';
+                        sim.dialogTitle = 'Storage info';
+                        sim.dialogMessage = 'Internal storage\n33.4 GB used of 128 GB\n\nMicroSD card\nNot inserted';
+                        sim.dialogOptions = ['OK'];
+                        sim.dialogSelectedIndex = 0;
+                        return;
+                    }
+                    if (rowId === 'solar_wifi_setup') {
+                        showToast(sim.wifiState ? 'Wi‑Fi: connected' : 'Wi‑Fi: off');
+                        return;
+                    }
+                    if (rowId === 'solar_web_server') {
+                        showToast('Wi‑Fi Transfer: http://192.168.1.24:8080');
+                        return;
+                    }
+                    if (rowId === 'solar_bt_pin') {
+                        showToast('Bluetooth pairing PIN: 0000');
+                        return;
+                    }
+                    if (rowId === 'solar_usb_turn_on') {
+                        showToast('USB storage is on');
+                        return;
+                    }
+                    if (rowId === 'solar_navidrome' || rowId === 'solar_plex' || rowId === 'solar_jellyfin') {
+                        showToast(
+                            (rowId === 'solar_navidrome'
+                                ? 'Navidrome'
+                                : rowId === 'solar_plex'
+                                  ? 'Plex'
+                                  : 'Jellyfin') + ': not configured'
+                        );
+                        return;
+                    }
+                    if (rowId === 'solar_radio') {
+                        sim.solarInternetRadio = !sim.solarInternetRadio;
+                        showToast('Internet radio: ' + (sim.solarInternetRadio ? 'Experimental' : 'Off'));
+                        return;
+                    }
+                    if (rowId === 'solar_lalal') {
+                        showToast('Lalal.ai API key: not configured');
+                        return;
+                    }
+                    if (rowId === 'solar_clear_cache') {
+                        sim.dialogVisible = true;
+                        sim.dialogContext = 'solarClearCache';
+                        sim.dialogTitle = 'Clear Art Cache';
+                        sim.dialogMessage = 'Clear cached album art?';
+                        sim.dialogOptions = ['Yes', 'No'];
+                        sim.dialogSelectedIndex = 1;
+                        return;
+                    }
+                    if (rowId === 'solar_home_screen') {
+                        showToast('Home Screen editor opened');
+                        return;
+                    }
+                    if (rowId === 'solar_reach_enabled') {
+                        sim.solarReachEnabled = !sim.solarReachEnabled;
+                        showToast('Reach: ' + (sim.solarReachEnabled ? 'On' : 'Off'));
+                        return;
+                    }
+                    if (rowId === 'solar_soulseek' || rowId === 'solar_deezer') {
+                        showToast((rowId === 'solar_soulseek' ? 'Soulseek' : 'Deezer') + (sim.solarReachEnabled ? ' settings' : ': Reach is off'));
+                        return;
+                    }
+                    if (rowId === 'solar_power_off') {
+                        sim.dialogVisible = true;
+                        sim.dialogContext = 'solarPowerOff';
+                        sim.dialogTitle = 'Shut Down';
+                        sim.dialogMessage = 'Sure to shut down?';
+                        sim.dialogOptions = ['Yes', 'No'];
+                        sim.dialogSelectedIndex = 1;
+                        return;
+                    }
+                    if (rowId === 'solar_power_restart') {
+                        sim.dialogVisible = true;
+                        sim.dialogContext = 'solarPowerRestart';
+                        sim.dialogTitle = 'Restart';
+                        sim.dialogMessage = 'Sure to restart?';
+                        sim.dialogOptions = ['Yes', 'No'];
+                        sim.dialogSelectedIndex = 1;
+                        return;
+                    }
+                    if (rowId === 'solar_reset_solar' || rowId === 'solar_reset_themes' || rowId === 'solar_reset_microsd' || rowId === 'solar_reset_caches') {
+                        var pick = rowId.replace('solar_reset_', '');
+                        sim.solarResetPicks[pick] = !sim.solarResetPicks[pick];
+                        return;
+                    }
+                    if (rowId === 'solar_reset_everything') {
+                        var all = !sim.solarResetPicks.everything;
+                        sim.solarResetPicks = { solar: all, themes: all, microsd: all, caches: all, everything: all };
+                        return;
+                    }
+                    if (rowId === 'solar_reset_continue') {
+                        sim.dialogVisible = true;
+                        sim.dialogContext = 'solarReset';
+                        sim.dialogTitle = 'Reset';
+                        sim.dialogMessage = 'Reset the selected Solar data?\n\nThis cannot be undone.';
+                        sim.dialogOptions = ['Reset', 'Cancel'];
+                        sim.dialogSelectedIndex = 1;
+                        return;
+                    }
+                    if (rowId === 'solar_check_update' || rowId === 'solar_latest_version' || rowId === 'solar_update_status') {
+                        showToast('Solar is up to date (2026-11-26 build)');
+                        return;
+                    }
+                    if (rowId === 'solar_send_report' || rowId === 'solar_report_device') {
+                        sim.dialogVisible = true;
+                        sim.dialogContext = 'solarReport';
+                        sim.dialogTitle = 'Report Issue';
+                        sim.dialogMessage = 'Send device logs? Wi-Fi required.';
+                        sim.dialogOptions = ['Send', 'Cancel'];
+                        sim.dialogSelectedIndex = 1;
+                        return;
+                    }
+                    if (rowId === 'solar_support') {
+                        showToast('Our Donors: github.com/thesolarproject');
+                        return;
+                    }
+                    if (rowId.indexOf('solar_about_') === 0) {
+                        showToast(rowId === 'solar_about_version' ? 'Version 2026-11-26' : 'About Solar');
+                        return;
+                    }
+                    paint();
+                }
+
                 function onRowDoubleClick(ev) {
                     if (!interactive) return;
                     var index = rowIndexFromEvent(ev);
@@ -8191,6 +9499,755 @@
                     paint();
                 }
 
+                function solarPreviewActive() {
+                    var fw = firmwareFor(previewOpts);
+                    return !!(fw && fw.solar === true);
+                }
+
+                function solarQueueItems() {
+                    if (!Array.isArray(sim.solarQueue) || !sim.solarQueue.length) {
+                        sim.solarQueue = MOCK_SONGS_PREVIEW.map(function (song, index) {
+                            return {
+                                id: 'queue-' + (index + 1),
+                                title: song.title,
+                                subtitle: 'Music',
+                                artist: song.artist,
+                                album: song.album
+                            };
+                        });
+                    }
+                    return sim.solarQueue;
+                }
+
+                function solarQueuePlayingId() {
+                    var items = solarQueueItems();
+                    var item = items[Math.max(0, Math.min(sim.solarQueueIndex | 0, items.length - 1))];
+                    return item ? item.id : '';
+                }
+
+                function syncSolarQueuePlayingIndex() {
+                    var playingId = solarQueuePlayingId();
+                    var items = solarQueueItems();
+                    for (var i = 0; i < items.length; i += 1) {
+                        if (items[i].id === playingId) {
+                            sim.solarQueueIndex = i;
+                            return;
+                        }
+                    }
+                    sim.solarQueueIndex = 0;
+                }
+
+                function closeSolarContextMenu() {
+                    sim.solarContextOpen = false;
+                    sim.solarContextTier = 'root';
+                    sim.solarContextZone = 'list';
+                    sim.solarContextFocus = 0;
+                    sim.solarQueueMoveFrom = -1;
+                    sim.solarQueueMoveSnapshot = null;
+                    paint();
+                }
+
+                function openSolarContextMenu(tier) {
+                    if (!solarPreviewActive()) {
+                        showToast('The global options menu is a Solar feature. Switch Preview As to Solar to use it.');
+                        return;
+                    }
+                    sim.solarContextOpen = true;
+                    sim.solarContextTier = tier === 'queue' ? 'queue' : 'root';
+                    sim.solarContextZone = 'list';
+                    sim.solarContextFocus = sim.solarContextTier === 'queue' ? sim.solarQueueIndex | 0 : 0;
+                    if (sim.solarContextTier !== 'queue') sim.solarQueueMoveFrom = -1;
+                    try {
+                        dev.focus({ preventScroll: true });
+                    } catch (e) {}
+                    paint();
+                    if (sim.solarContextTier === 'queue') {
+                        showToast('Queue: click to select, hold to move, Back cancels a move.');
+                    }
+                }
+
+                function solarContextRepeatText() {
+                    if (sim.repeatMode === 'one') return 'One';
+                    if (sim.repeatMode === 'all') return 'All';
+                    return 'Off';
+                }
+
+                function solarContextMenuRows() {
+                    var rows = [];
+                    if (sim.themeViewId === 'nowPlaying') {
+                        rows.push({ id: 'library', label: 'Back to Library' });
+                        rows.push({
+                            id: 'shuffle',
+                            label: 'Shuffle Mode',
+                            state: sim.shuffleEnabled ? 'On' : 'Off'
+                        });
+                        rows.push({
+                            id: 'repeat',
+                            label: 'Repeat Mode',
+                            state: solarContextRepeatText()
+                        });
+                        rows.push({
+                            id: 'queue',
+                            label: 'Playback Queue',
+                            state: solarQueueItems().length + ' tracks'
+                        });
+                        rows.push({ id: 'favorite', label: 'Add to Favorites' });
+                    } else if (sim.themeViewId === 'home') {
+                        rows.push({ id: 'editHome', label: 'Edit Home Screen' });
+                        var focused = homeItems[sim.themeSelectedIndex | 0];
+                        if (focused) {
+                            var openLabels = {
+                                nowPlaying: 'Open player',
+                                music: 'Open music library',
+                                podcasts: 'Open podcasts',
+                                getMusic: 'Get Music',
+                                wifiTransfer: 'Wi-Fi Transfer',
+                                settings: 'Open Settings'
+                            };
+                            rows.push({
+                                id: 'openFocused',
+                                label: openLabels[focused.id] || 'Open ' + focused.label
+                            });
+                        }
+                        if (solarQueueItems().length) {
+                            rows.push({
+                                id: 'queue',
+                                label: 'View Queue',
+                                state: solarQueueItems().length + ' tracks'
+                            });
+                            rows.push({ id: 'clearQueue', label: 'Clear queue' });
+                        }
+                    } else {
+                        rows.push({ id: 'nowPlaying', label: 'Now Playing' });
+                        rows.push({ id: 'music', label: 'Music' });
+                        rows.push({ id: 'settings', label: 'Settings' });
+                        rows.push({
+                            id: 'queue',
+                            label: 'Playback Queue',
+                            state: solarQueueItems().length + ' tracks'
+                        });
+                        rows.push({ id: 'home', label: 'Go to Home' });
+                    }
+                    return rows;
+                }
+
+                function activateSolarContextRow(row) {
+                    if (!row) return;
+                    var id = row.id;
+                    if (id === 'queue') {
+                        sim.solarContextTier = 'queue';
+                        sim.solarContextZone = 'list';
+                        sim.solarContextFocus = Math.max(
+                            0,
+                            Math.min(sim.solarQueueIndex | 0, solarQueueItems().length - 1)
+                        );
+                        sim.solarQueueFocus = sim.solarContextFocus;
+                        paint();
+                        return;
+                    }
+                    if (id === 'editHome') {
+                        closeSolarContextMenu();
+                        showToast('Home Screen editor uses the same app, music, ebook, radio, settings, PC Upload, podcasts and Get Music labels.');
+                        return;
+                    }
+                    if (id === 'openFocused') {
+                        var focused = homeItems[sim.themeSelectedIndex | 0];
+                        var focusedId = focused ? focused.id : '';
+                        if (focusedId === 'nowPlaying') {
+                            sim.themeViewId = 'nowPlaying';
+                        } else if (focusedId === 'settings') {
+                            sim.themeViewId = 'settings';
+                        } else if (focusedId === 'wifiTransfer') {
+                            closeSolarContextMenu();
+                            showToast('Wi-Fi Transfer opens the PC Upload page on the device.');
+                            return;
+                        } else {
+                            sim.themeViewId = 'music';
+                        }
+                        sim.themeSelectedIndex = 0;
+                        closeSolarContextMenu();
+                        return;
+                    }
+                    if (id === 'clearQueue') {
+                        sim.solarQueue = [];
+                        sim.solarQueueIndex = 0;
+                        sim.solarQueuePlaying = false;
+                        sim.solarQueueFocus = 0;
+                        closeSolarContextMenu();
+                        showToast('Queue cleared');
+                        return;
+                    }
+                    if (id === 'library' || id === 'music') {
+                        sim.themeViewId = 'music';
+                        sim.themeSelectedIndex = 0;
+                        closeSolarContextMenu();
+                        return;
+                    }
+                    if (id === 'nowPlaying') {
+                        sim.themeViewId = 'nowPlaying';
+                        sim.themeSelectedIndex = 0;
+                        closeSolarContextMenu();
+                        return;
+                    }
+                    if (id === 'settings') {
+                        sim.themeViewId = 'settings';
+                        sim.themeSelectedIndex = 0;
+                        closeSolarContextMenu();
+                        return;
+                    }
+                    if (id === 'home') {
+                        sim.themeViewId = 'home';
+                        sim.themeSelectedIndex = 0;
+                        closeSolarContextMenu();
+                        return;
+                    }
+                    if (id === 'shuffle') {
+                        sim.shuffleEnabled = !sim.shuffleEnabled;
+                        showToast('Shuffle mode: ' + (sim.shuffleEnabled ? 'On' : 'Off'));
+                        paint();
+                        return;
+                    }
+                    if (id === 'repeat') {
+                        sim.repeatMode =
+                            sim.repeatMode === 'all' ? 'one' : sim.repeatMode === 'one' ? 'off' : 'all';
+                        showToast('Repeat mode: ' + solarContextRepeatText());
+                        paint();
+                        return;
+                    }
+                    if (id === 'favorite') {
+                        showToast('Added to favorites');
+                        return;
+                    }
+                }
+
+                function activateSolarQuickChip(id) {
+                    if (id === 'home') {
+                        sim.themeViewId = 'home';
+                        sim.themeSelectedIndex = 0;
+                        closeSolarContextMenu();
+                    } else if (id === 'queue') {
+                        sim.solarContextTier = 'queue';
+                        sim.solarContextZone = 'list';
+                        sim.solarContextFocus = Math.max(
+                            0,
+                            Math.min(sim.solarQueueIndex | 0, solarQueueItems().length - 1)
+                        );
+                        sim.solarQueueFocus = sim.solarContextFocus;
+                        paint();
+                    } else if (id === 'wifi') {
+                        showToast('Wi-Fi: on · hold Back opens the network tier');
+                    } else if (id === 'bluetooth') {
+                        showToast('Bluetooth: on · scan from the Bluetooth tier');
+                    } else if (id === 'power') {
+                        showToast('Power: Restart or Shut down');
+                    } else if (id === 'brightness') {
+                        showToast('Brightness: 70%');
+                    } else if (id === 'volume') {
+                        showToast('Volume: 60%');
+                    } else if (id === 'sleep') {
+                        closeSolarContextMenu();
+                        showToast('Screen sleep');
+                    }
+                }
+
+                function solarQueueRowActivate(index) {
+                    var items = solarQueueItems();
+                    if (index < 0 || index >= items.length) return;
+                    if (sim.solarQueueMoveFrom >= 0) {
+                        if (index === sim.solarQueueMoveFrom) {
+                            confirmSolarQueueMove();
+                        } else {
+                            applySolarQueueMove(sim.solarQueueMoveFrom, index);
+                        }
+                        return;
+                    }
+                    if ((sim.solarContextFocus | 0) !== index) {
+                        sim.solarContextFocus = index;
+                        sim.solarQueueFocus = index;
+                        sim.solarContextZone = 'list';
+                        paint();
+                        return;
+                    }
+                    sim.solarQueueIndex = index;
+                    sim.solarQueuePlaying = true;
+                    showToast('Playing ' + items[index].title);
+                    paint();
+                }
+
+                function startSolarQueueMove(index) {
+                    var items = solarQueueItems();
+                    if (index < 0 || index >= items.length || sim.solarQueueMoveFrom >= 0) return;
+                    sim.solarQueueMoveFrom = index;
+                    sim.solarQueueMoveSnapshot = items.map(function (item) {
+                        return item.id;
+                    });
+                    sim.solarQueueFocus = index;
+                    sim.solarContextFocus = index;
+                    sim.solarContextZone = 'list';
+                    showToast('Move mode: scroll to place, Select confirms, Back cancels.');
+                    paint();
+                }
+
+                function applySolarQueueMove(from, to) {
+                    var items = solarQueueItems();
+                    if (from < 0 || to < 0 || from >= items.length || to >= items.length) return;
+                    var moved = items.splice(from, 1)[0];
+                    items.splice(to, 0, moved);
+                    sim.solarQueueMoveFrom = to;
+                    sim.solarQueueFocus = to;
+                    sim.solarContextFocus = to;
+                    syncSolarQueuePlayingIndex();
+                    showToast('Moved ' + moved.title + ' to position ' + (to + 1) + '.');
+                    paint();
+                }
+
+                function confirmSolarQueueMove() {
+                    if (sim.solarQueueMoveFrom < 0) return;
+                    var placed = sim.solarQueueMoveFrom;
+                    sim.solarQueueMoveFrom = -1;
+                    sim.solarQueueMoveSnapshot = null;
+                    sim.solarQueueFocus = placed;
+                    sim.solarContextFocus = placed;
+                    syncSolarQueuePlayingIndex();
+                    showToast('Queue order updated.');
+                    paint();
+                }
+
+                function cancelSolarQueueMove() {
+                    if (sim.solarQueueMoveFrom < 0) {
+                        return false;
+                    }
+                    var snapshot = sim.solarQueueMoveSnapshot;
+                    if (Array.isArray(snapshot) && snapshot.length) {
+                        var byId = {};
+                        solarQueueItems().forEach(function (item) {
+                            byId[item.id] = item;
+                        });
+                        sim.solarQueue = snapshot
+                            .map(function (id) {
+                                return byId[id];
+                            })
+                            .filter(Boolean);
+                    }
+                    sim.solarQueueMoveFrom = -1;
+                    sim.solarQueueMoveSnapshot = null;
+                    syncSolarQueuePlayingIndex();
+                    showToast('Move cancelled. Queue restored.');
+                    paint();
+                    return true;
+                }
+
+                function startSolarQueueAdd() {
+                    sim.themeViewId = 'music';
+                    sim.themeSelectedIndex = 0;
+                    closeSolarContextMenu();
+                    showToast('Choose a track, then add it to the queue from the Music library.');
+                }
+
+                function handleSolarContextKey(key) {
+                    if (key === 'Escape' || key === 'Backspace') {
+                        if (cancelSolarQueueMove()) return;
+                        if (sim.solarContextTier === 'queue') {
+                            sim.solarContextTier = 'root';
+                            sim.solarContextFocus = 0;
+                            sim.solarContextZone = 'list';
+                            paint();
+                        } else {
+                            closeSolarContextMenu();
+                        }
+                        return;
+                    }
+                    if (key === 'ArrowLeft' || key === 'ArrowRight') {
+                        if (sim.solarContextZone !== 'quick') return;
+                        var qLen = SOLAR_CONTEXT_QUICK.length;
+                        var qDelta = key === 'ArrowRight' ? 1 : -1;
+                        sim.solarContextQuickFocus =
+                            ((sim.solarContextQuickFocus | 0) + qDelta + qLen) % qLen;
+                        paint();
+                        return;
+                    }
+                    if (key !== 'ArrowUp' && key !== 'ArrowDown' && key !== 'Enter') return;
+                    if (sim.solarContextZone === 'quick') {
+                        if (key === 'Enter') {
+                            var quick = SOLAR_CONTEXT_QUICK[sim.solarContextQuickFocus | 0];
+                            if (quick) activateSolarQuickChip(quick.id);
+                        } else {
+                            var qStep = key === 'ArrowDown' ? 1 : -1;
+                            var nextQuick =
+                                ((sim.solarContextQuickFocus | 0) + qStep + SOLAR_CONTEXT_QUICK.length) %
+                                SOLAR_CONTEXT_QUICK.length;
+                            sim.solarContextQuickFocus = nextQuick;
+                            paint();
+                        }
+                        return;
+                    }
+                    if (sim.solarContextTier === 'queue') {
+                        var items = solarQueueItems();
+                        var rowsLen = items.length + 1;
+                        if (key === 'Enter') {
+                            if ((sim.solarContextFocus | 0) >= items.length) {
+                                startSolarQueueAdd();
+                                return;
+                            }
+                            if (sim.solarQueueMoveFrom >= 0) {
+                                if ((sim.solarContextFocus | 0) === sim.solarQueueMoveFrom) {
+                                    confirmSolarQueueMove();
+                                } else {
+                                    applySolarQueueMove(
+                                        sim.solarQueueMoveFrom,
+                                        sim.solarContextFocus | 0
+                                    );
+                                }
+                                return;
+                            }
+                            solarQueueRowActivate(sim.solarContextFocus | 0);
+                            return;
+                        }
+                        var qFocus = sim.solarContextFocus | 0;
+                        if (key === 'ArrowDown') qFocus = Math.min(qFocus + 1, rowsLen - 1);
+                        else qFocus = Math.max(qFocus - 1, 0);
+                        sim.solarContextFocus = qFocus;
+                        sim.solarQueueFocus = qFocus;
+                        paint();
+                        return;
+                    }
+                    var menuRows = solarContextMenuRows();
+                    var f = sim.solarContextFocus | 0;
+                    if (key === 'ArrowDown') f = Math.min(f + 1, menuRows.length - 1);
+                    else if (key === 'ArrowUp') f = Math.max(f - 1, 0);
+                    else if (key === 'Enter') {
+                        activateSolarContextRow(menuRows[f]);
+                        return;
+                    }
+                    sim.solarContextFocus = f;
+                    paint();
+                }
+
+                function buildSolarContextOverlay() {
+                    var panelBg = 'rgba(37,37,40,0.93)';
+                    var menuRows = sim.themeViewId === 'home' || sim.themeViewId === 'settings';
+                    var textNormal = solarContextReadableColor(
+                        menuRows ? colors.menu_text_primary : colors.text_primary,
+                        panelBg,
+                        '#e8e8e8'
+                    );
+                    var textSelected = solarContextReadableColor(
+                        menuRows ? colors.menu_text_selected : colors.text_selected,
+                        panelBg,
+                        textNormal
+                    );
+                    var muted = solarContextReadableColor(
+                        colors.status_text || colors.text_primary,
+                        panelBg,
+                        textNormal
+                    );
+                    var selectionFill = playerCfg.progressColor || itemCfg.itemSelectedTextColor || '#d9d9d9';
+                    var selectionPath = menuRows
+                        ? menuCfg.menuItemSelectedBackground
+                            ? 'menuConfig.menuItemSelectedBackground'
+                            : 'itemConfig.itemSelectedBackground'
+                        : 'itemConfig.itemSelectedBackground';
+                    var menuSelectionStyle = resolveBackgroundStyle(
+                        menuCfg.menuItemSelectedBackground,
+                        buildFileUrl,
+                        contentFolder
+                    );
+                    var rowSelectionStyle =
+                        menuRows && menuSelectionStyle ? menuSelectionStyle : itemSelectedBackgroundStyle;
+                    var rowH = 45;
+                    var panelW = Math.min(W - 20, 460);
+                    var overlay = document.createElement('div');
+                    overlay.setAttribute('data-solar-context-overlay', 'true');
+                    overlay.style.cssText =
+                        'position:absolute;left:0;top:0;width:' +
+                        W +
+                        'px;height:' +
+                        H +
+                        'px;z-index:60;display:flex;align-items:center;justify-content:center;background:transparent;';
+                    var panel = document.createElement('div');
+                    panel.setAttribute('role', 'dialog');
+                    panel.setAttribute('aria-label', 'Solar global options');
+                    panel.style.cssText =
+                        'width:' +
+                        panelW +
+                        'px;max-width:' +
+                        panelW +
+                        'px;box-sizing:border-box;padding:8px 8px 6px;background:' +
+                        panelBg +
+                        ';border:1px solid rgba(255,255,255,0.4);border-radius:' +
+                        Math.max(10, Number(solarConfigFor(cfg) && solarConfigFor(cfg).button_radius) * 2 || 20) +
+                        'px;box-shadow:0 12px 30px rgba(0,0,0,0.38);font-family:' +
+                        fontStack +
+                        ';';
+                    panel.addEventListener('click', function (ev) {
+                        ev.stopPropagation();
+                    });
+
+                    var titleRow = document.createElement('div');
+                    titleRow.style.cssText =
+                        'display:flex;align-items:center;gap:2px;height:' +
+                        rowH +
+                        'px;margin-bottom:4px;min-width:0;';
+                    var backChip = document.createElement('button');
+                    backChip.type = 'button';
+                    backChip.setAttribute('aria-label', 'Back');
+                    backChip.innerHTML =
+                        '<span style="display:flex;align-items:center;gap:4px;">' +
+                        solarContextIconSvg('back', 18) +
+                        '<span>Back</span></span>';
+                    backChip.style.cssText =
+                        'flex:0 0 auto;height:' +
+                        rowH +
+                        'px;min-width:62px;padding:0 8px;border:0;border-radius:10px;background:transparent;color:' +
+                        textSelected +
+                        ';font:inherit;font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;';
+                    backChip.addEventListener('pointerdown', function (ev) {
+                        ev.stopPropagation();
+                    });
+                    backChip.addEventListener('click', function (ev) {
+                        ev.preventDefault();
+                        ev.stopPropagation();
+                        if (cancelSolarQueueMove()) return;
+                        if (sim.solarContextTier === 'queue') {
+                            sim.solarContextTier = 'root';
+                            sim.solarContextFocus = 0;
+                            sim.solarContextZone = 'list';
+                            paint();
+                        } else {
+                            closeSolarContextMenu();
+                        }
+                    });
+                    titleRow.appendChild(backChip);
+
+                    var quickHost = document.createElement('div');
+                    quickHost.style.cssText =
+                        'display:flex;align-items:center;gap:0;flex:1 1 auto;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;';
+                    SOLAR_CONTEXT_QUICK.forEach(function (item, index) {
+                        var active =
+                            sim.solarContextZone === 'quick' &&
+                            (sim.solarContextQuickFocus | 0) === index;
+                        var chip = document.createElement('button');
+                        chip.type = 'button';
+                        chip.title = item.label;
+                        chip.setAttribute('aria-label', item.label);
+                        chip.innerHTML = solarContextIconSvg(item.id, 22);
+                        chip.style.cssText =
+                            'flex:0 0 43px;height:' +
+                            rowH +
+                            'px;padding:0;border:0;border-radius:9px;background:' +
+                            (active ? selectionFill : 'transparent') +
+                            ';color:' +
+                            (active ? textSelected : textNormal) +
+                            ';display:flex;align-items:center;justify-content:center;cursor:pointer;';
+                        if (active && rowSelectionStyle) {
+                            applyCssProps(chip, rowSelectionStyle);
+                            chip.style.color = textSelected;
+                        }
+                        chip.addEventListener('click', function (ev) {
+                            ev.preventDefault();
+                            ev.stopPropagation();
+                            sim.solarContextZone = 'quick';
+                            sim.solarContextQuickFocus = index;
+                            activateSolarQuickChip(item.id);
+                        });
+                        quickHost.appendChild(chip);
+                    });
+                    titleRow.appendChild(quickHost);
+                    panel.appendChild(titleRow);
+
+                    var list = document.createElement('div');
+                    list.style.cssText =
+                        'max-height:151px;overflow-y:auto;overflow-x:hidden;padding:0;margin:0;scrollbar-width:thin;';
+                    var rows = sim.solarContextTier === 'queue' ? solarQueueItems() : solarContextMenuRows();
+                    var visibleCount = sim.solarContextTier === 'queue' ? rows.length + 1 : rows.length;
+                    list.style.height = Math.min(151, Math.max(0, visibleCount * (rowH + 2))) + 'px';
+
+                    function styleRow(rowEl, selected) {
+                        rowEl.style.cssText =
+                            'position:relative;display:flex;align-items:center;height:' +
+                            rowH +
+                            'px;margin:1px 0;padding:0 8px;box-sizing:border-box;border-radius:' +
+                            Math.max(6, Number(solarConfigFor(cfg) && solarConfigFor(cfg).button_radius) || 10) +
+                            'px;background:' +
+                            (selected ? selectionFill : 'transparent') +
+                            ';color:' +
+                            (selected ? textSelected : textNormal) +
+                            ';font-weight:700;font-size:18px;cursor:pointer;overflow:hidden;';
+                        if (selected) {
+                            rowEl.setAttribute('data-theme-asset-path', selectionPath);
+                            if (rowSelectionStyle) {
+                                applyCssProps(rowEl, rowSelectionStyle);
+                                rowEl.style.color = textSelected;
+                            }
+                        }
+                    }
+
+                    if (sim.solarContextTier === 'queue') {
+                        rows.forEach(function (item, index) {
+                            var selected = (sim.solarContextFocus | 0) === index;
+                            var moving = sim.solarQueueMoveFrom === index;
+                            var playing = index === (sim.solarQueueIndex | 0);
+                            var rowEl = document.createElement('div');
+                            rowEl.setAttribute('data-solar-queue-row', String(index));
+                            rowEl.setAttribute('role', 'option');
+                            rowEl.setAttribute('aria-selected', selected ? 'true' : 'false');
+                            styleRow(rowEl, selected);
+                            var art = document.createElement('img');
+                            art.alt = '';
+                            art.src = UNKNOWN_ALBUM_ART_URL;
+                            art.style.cssText =
+                                'width:16px;height:16px;object-fit:cover;flex:0 0 16px;margin-right:6px;border-radius:2px;';
+                            rowEl.appendChild(art);
+                            var label = document.createElement('span');
+                            label.textContent = item.title + (item.subtitle ? ' · ' + item.subtitle : '');
+                            label.style.cssText =
+                                'flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
+                            rowEl.appendChild(label);
+                            if (moving) {
+                                var grip = document.createElement('span');
+                                grip.innerHTML = solarContextIconSvg('grip', 19);
+                                grip.style.cssText = 'display:flex;margin-left:8px;flex:0 0 auto;';
+                                rowEl.appendChild(grip);
+                            } else if (playing) {
+                                var pp = document.createElement('span');
+                                pp.innerHTML = solarContextIconSvg(
+                                    sim.solarQueuePlaying ? 'pause' : 'play',
+                                    17
+                                );
+                                pp.style.cssText =
+                                    'display:flex;margin-left:8px;flex:0 0 19px;justify-content:center;';
+                                rowEl.appendChild(pp);
+                            }
+                            if (moving) {
+                                var line = document.createElement('i');
+                                line.style.cssText =
+                                    'position:absolute;left:0;right:0;bottom:0;height:2px;background:' +
+                                    textSelected +
+                                    ';';
+                                rowEl.appendChild(line);
+                            }
+                            var holdFired = false;
+                            var holdTimer = null;
+                            rowEl.addEventListener('pointerdown', function (ev) {
+                                if (ev.button != null && ev.button !== 0) return;
+                                ev.stopPropagation();
+                                holdFired = false;
+                                holdTimer = window.setTimeout(function () {
+                                    holdFired = true;
+                                    startSolarQueueMove(index);
+                                }, 460);
+                            });
+                            function clearHold() {
+                                if (holdTimer) {
+                                    window.clearTimeout(holdTimer);
+                                    holdTimer = null;
+                                }
+                            }
+                            rowEl.addEventListener('pointerup', clearHold);
+                            rowEl.addEventListener('pointercancel', clearHold);
+                            rowEl.addEventListener('pointerleave', clearHold);
+                            rowEl.addEventListener('click', function (ev) {
+                                ev.preventDefault();
+                                ev.stopPropagation();
+                                clearHold();
+                                if (holdFired) {
+                                    holdFired = false;
+                                    return;
+                                }
+                                solarQueueRowActivate(index);
+                            });
+                            rowEl.addEventListener('dblclick', function (ev) {
+                                ev.preventDefault();
+                                ev.stopPropagation();
+                                sim.solarQueueIndex = index;
+                                sim.solarQueuePlaying = true;
+                                showToast('Playing ' + item.title);
+                                paint();
+                            });
+                            list.appendChild(rowEl);
+                        });
+                        var footerSelected = (sim.solarContextFocus | 0) >= rows.length;
+                        var footer = document.createElement('div');
+                        footer.setAttribute('data-solar-queue-footer', 'true');
+                        styleRow(footer, footerSelected);
+                        var addIcon = document.createElement('span');
+                        addIcon.innerHTML = solarContextIconSvg('add', 19);
+                        addIcon.style.cssText = 'display:flex;margin-right:9px;flex:0 0 19px;';
+                        footer.appendChild(addIcon);
+                        var addLabel = document.createElement('span');
+                        addLabel.textContent = 'Add Song';
+                        addLabel.style.cssText = 'flex:1;min-width:0;';
+                        footer.appendChild(addLabel);
+                        footer.addEventListener('click', function (ev) {
+                            ev.preventDefault();
+                            ev.stopPropagation();
+                            sim.solarContextFocus = rows.length;
+                            startSolarQueueAdd();
+                        });
+                        list.appendChild(footer);
+                    } else {
+                        rows.forEach(function (item, index) {
+                            var selected = (sim.solarContextFocus | 0) === index;
+                            var rowEl = document.createElement('div');
+                            rowEl.setAttribute('data-solar-context-row', String(index));
+                            rowEl.setAttribute('role', 'button');
+                            styleRow(rowEl, selected);
+                            var label = document.createElement('span');
+                            label.textContent = item.label;
+                            label.style.cssText =
+                                'flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
+                            rowEl.appendChild(label);
+                            if (item.state) {
+                                var stateEl = document.createElement('span');
+                                stateEl.textContent = item.state;
+                                stateEl.style.cssText =
+                                    'flex:0 0 auto;margin-left:10px;font-size:15px;font-weight:700;color:' +
+                                    (selected ? textSelected : muted) +
+                                    ';opacity:' +
+                                    (selected ? '1' : '0.82') +
+                                    ';';
+                                rowEl.appendChild(stateEl);
+                            }
+                            var arrow = document.createElement('span');
+                            arrow.innerHTML = solarContextIconSvg('back', 17);
+                            arrow.style.cssText =
+                                'display:' +
+                                (selected ? 'flex' : 'none') +
+                                ';transform:rotate(180deg);margin-left:7px;flex:0 0 17px;color:' +
+                                textSelected +
+                                ';';
+                            rowEl.appendChild(arrow);
+                            rowEl.addEventListener('click', function (ev) {
+                                ev.preventDefault();
+                                ev.stopPropagation();
+                                sim.solarContextFocus = index;
+                                sim.solarContextZone = 'list';
+                                activateSolarContextRow(item);
+                            });
+                            list.appendChild(rowEl);
+                        });
+                    }
+                    panel.appendChild(list);
+                    if (sim.solarContextTier === 'queue') {
+                        var hint = document.createElement('div');
+                        hint.textContent = sim.solarQueueMoveFrom >= 0
+                            ? 'Move mode · Select to place · Back to cancel'
+                            : 'Hold a track to move · Back returns';
+                        hint.style.cssText =
+                            'padding:3px 8px 0;font-size:11px;line-height:14px;font-weight:600;color:' +
+                            muted +
+                            ';opacity:0.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
+                        panel.appendChild(hint);
+                    }
+                    overlay.appendChild(panel);
+                    overlay.addEventListener('click', function (ev) {
+                        if (ev.target !== overlay) return;
+                        if (cancelSolarQueueMove()) return;
+                        closeSolarContextMenu();
+                    });
+                    return overlay;
+                }
+
                 if (interactive) {
                     dev.tabIndex = 0;
                     dev.addEventListener('keydown', onKeyDown);
@@ -8204,6 +10261,14 @@
                         wheel.addEventListener('pointermove', onWheelPointerMove);
                         wheel.addEventListener('pointerup', onWheelPointerEnd);
                         wheel.addEventListener('pointercancel', onWheelPointerEnd);
+                        var wheelMenuButton = wheel.querySelector('[data-y1act="menu"]');
+                        if (wheelMenuButton) {
+                            wheelMenuButton.addEventListener('contextmenu', function (ev) {
+                                if (!solarPreviewActive()) return;
+                                ev.preventDefault();
+                                openSolarContextMenu('root');
+                            });
+                        }
                     }
                     canvas.addEventListener('pointermove', onRowHover);
                     canvas.addEventListener('dblclick', onRowDoubleClick);
@@ -8314,6 +10379,12 @@
                         stripToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
                         stripToggle.classList.toggle('is-active', !!isOpen);
                     },
+                    openSolarContext: function (tier) {
+                        openSolarContextMenu(tier === 'queue' ? 'queue' : 'root');
+                    },
+                    solarContextOpen: function () {
+                        return !!(sim.solarContextOpen && solarPreviewActive());
+                    },
                     setPreviewOptions: function (nextOpts) {
                         if (!nextOpts || typeof nextOpts !== 'object') return;
                         if (nextOpts.deviceMode !== undefined) {
@@ -8332,7 +10403,12 @@
                         if (nextOpts.firmware !== undefined) {
                             previewOpts.firmware = nextOpts.firmware;
                         }
+                        var wasSolar = !!(currentFirmware && currentFirmware.solar === true);
                         currentFirmware = firmwareFor(previewOpts);
+                        if (!wasSolar && currentFirmware && currentFirmware.solar === true) {
+                            sim.solarStatusMatch = solarMatchItemText(cfg);
+                            sim.solarArtworkMode = solarArtworkModeFromConfig(cfg);
+                        }
                         homeItems = buildHomeItems(cfg.homePageConfig || {}, settingCfg, previewOpts, cfg);
                         sim.themeSelectorInitialized = false;
                         sim.themeCurrentDeleted = false;
@@ -8384,6 +10460,7 @@
                             headphoneGain: sim.headphoneGain,
                             speakerEnabled: sim.speakerEnabled,
                             albumArtStyle: sim.albumArtStyle,
+                            solarStatusText: sim.solarStatusText,
                             betterYTilt: sim.betterYTilt === true,
                             songNameDisplay: sim.songNameDisplay,
                             listSort: sim.listSort,
@@ -8398,7 +10475,8 @@
                             fmRegion: sim.fmRegion,
                             fmFavoriteFreqs: (sim.fmFavoriteFreqs || []).slice(),
                             fmFreq: sim.fmFreq,
-                            btEnabled: sim.btEnabled
+                            btEnabled: sim.btEnabled,
+                            wifiState: sim.wifiState
                         };
                     },
                     restoreState: function (snap) {
@@ -8431,7 +10509,9 @@
                         if (snap.speakerEnabled !== undefined) sim.speakerEnabled = snap.speakerEnabled;
                         if (snap.fmFreq !== undefined) sim.fmFreq = snap.fmFreq;
                         if (snap.btEnabled !== undefined) sim.btEnabled = snap.btEnabled;
+                        if (snap.wifiState !== undefined) sim.wifiState = snap.wifiState;
                         if (snap.albumArtStyle !== undefined) sim.albumArtStyle = snap.albumArtStyle;
+                        if (snap.solarStatusText !== undefined) sim.solarStatusText = snap.solarStatusText;
                         if (snap.betterYTilt !== undefined) sim.betterYTilt = snap.betterYTilt === true;
                         if (snap.songNameDisplay !== undefined) sim.songNameDisplay = snap.songNameDisplay;
                         if (snap.listSort !== undefined) sim.listSort = snap.listSort;
