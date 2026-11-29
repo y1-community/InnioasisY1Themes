@@ -7913,6 +7913,19 @@
             "screenshotPreview": "./The Magnus Archives/screenshot_preview.jpg"
         },
         {
+            "name": "The sweetest dessert boutique",
+            "folder": "The sweetest dessert boutique",
+            "author": "TheSweetestSweetheart",
+            "description": "A sweet dessert boutique for the sweetest customers",
+            "reuseAssets": true,
+            "submittedAt": "2026-11-28T23:14:51-05:00",
+            "screenshot": "./The sweetest dessert boutique/cover.jpg",
+            "screenshotPreview": "./The sweetest dessert boutique/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "the sweetest dessert boutique",
+            "searchText": "the sweetest dessert boutique a sweet dessert boutique for the sweetest customers thesweetestsweetheart the sweetest dessert boutique"
+        },
+        {
             "name": "the amazing digital circus",
             "folder": "the_amazing_digital_circus",
             "author": "u/Neither-Classic2058",
