@@ -2033,6 +2033,18 @@
             "screenshotPreview": "./cyberpunk_edgerunners/screenshot_preview.jpg"
         },
         {
+            "name": "DAINE",
+            "folder": "DAINE",
+            "author": "daine_1",
+            "reuseAssets": true,
+            "submittedAt": "2026-11-30T21:17:18+08:00",
+            "screenshot": "./DAINE/cover.jpg",
+            "screenshotPreview": "./DAINE/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "daine",
+            "searchText": "daine  daine_1 daine"
+        },
+        {
             "name": "Dante Sparda (DMC)",
             "folder": "Dante_Sparda__DMC",
             "author": "Vinnie",
