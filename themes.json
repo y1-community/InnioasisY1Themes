@@ -2042,7 +2042,8 @@
             "screenshotPreview": "./DAINE/screenshot_preview.jpg",
             "sourceType": "internal",
             "sortName": "daine",
-            "searchText": "daine  daine_1 daine"
+            "searchText": "daine  daine_1 daine",
+            "description": ""
         },
         {
             "name": "Dante Sparda (DMC)",
@@ -4587,6 +4588,21 @@
             "sortName": "melody munchkin",
             "searchText": "melody munchkin official built-in melody munchkin theme updated from innioasis y2 3.2.8 with full y2 settings icons, 9-patch selection bar, and automatic y1 compatibility. innioasis melody munchkin",
             "screenshotPreview": "./Melody Munchkin/screenshot_preview.jpg"
+        },
+        {
+            "name": "Melody Munchkin",
+            "folder": "Melody Munchkin_mangomiilkshake11",
+            "author": "mangomiilkshake11",
+            "authorUrl": "https://www.innioasis.com",
+            "description": "Official built-in Melody Munchkin theme updated from Innioasis Y2 3.2.8 with full Y2 Settings icons, 9-patch selection bar, and automatic Y1 compatibility.",
+            "screenshot": "./Melody Munchkin_mangomiilkshake11/cover.jpg",
+            "screenshotPreview": "./Melody Munchkin_mangomiilkshake11/screenshot_preview.jpg",
+            "variantFolders": [
+                "gloomy_day"
+            ],
+            "sourceType": "internal",
+            "sortName": "melody munchkin",
+            "searchText": "melody munchkin official built-in melody munchkin theme updated from innioasis y2 3.2.8 with full y2 settings icons, 9-patch selection bar, and automatic y1 compatibility. mangomiilkshake11 melody munchkin_mangomiilkshake11"
         },
         {
             "name": "Melody Munchkin",
