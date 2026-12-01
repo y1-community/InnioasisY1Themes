@@ -1259,7 +1259,8 @@
             "screenshotPreview": "./bo2/screenshot_preview.jpg",
             "sourceType": "internal",
             "sortName": "bo2",
-            "searchText": "bo2  mana! bo2"
+            "searchText": "bo2  mana! bo2",
+            "description": ""
         },
         {
             "name": "Bongocat",
@@ -9267,6 +9268,18 @@
             "description": "This theme is inspired by the Beatles and the Yellow Submarine movie.",
             "screenshot": "./YellowSub/cover.jpg",
             "screenshotPreview": "./YellowSub/screenshot_preview.jpg"
+        },
+        {
+            "name": "YGDxYMG:D",
+            "folder": "YGDxYMG D",
+            "author": "yasminatrbl",
+            "reuseAssets": false,
+            "submittedAt": "2026-12-01T18:30:36-05:00",
+            "screenshot": "./YGDxYMG D/cover.jpg",
+            "screenshotPreview": "./YGDxYMG D/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "ygdxymg:d",
+            "searchText": "ygdxymg:d  yasminatrbl ygdxymg d"
         },
         {
             "name": "Yoongi",
