@@ -1250,6 +1250,18 @@
             "screenshotPreview": "./BO2/screenshot_preview.jpg"
         },
         {
+            "name": "bo2",
+            "folder": "bo2",
+            "author": "Mana!",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-01T21:23:41+01:00",
+            "screenshot": "./bo2/cover.jpg",
+            "screenshotPreview": "./bo2/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "bo2",
+            "searchText": "bo2  mana! bo2"
+        },
+        {
             "name": "Bongocat",
             "folder": "Bongocat",
             "author": "Bongoraccoon32",
