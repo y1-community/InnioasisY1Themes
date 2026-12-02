@@ -9256,7 +9256,8 @@
             "screenshotPreview": "./Yellowjackets/screenshot_preview.jpg",
             "sourceType": "internal",
             "sortName": "yellowjackets",
-            "searchText": "yellowjackets we hear the wilderness and the wilderness hears us me yellowjackets"
+            "searchText": "yellowjackets we hear the wilderness and the wilderness hears us me yellowjackets",
+            "reuseAssets": true
         },
         {
             "name": "myYellowstone National Park",
