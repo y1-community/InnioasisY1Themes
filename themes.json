@@ -2188,13 +2188,15 @@
             "name": "Death Note",
             "folder": "Death_Note",
             "author": "Shaltenpopz",
-            "authorUrl": "https://www.instagram.com/shaltenpopz",
+            "authorUrl": "https://www.instagram.com/shaltenpopz?dlrf=MWRwYzNwemZuYzRzYg==",
             "description": "Death Note theme with black and white aesthetic look. And its made by @shaltenpopz",
             "screenshot": "./Death_Note/cover.jpg",
             "sourceType": "internal",
             "sortName": "death note",
             "searchText": "death note death note theme with black and white aesthetic look. and its made by @shaltenpopz shaltenpopz death_note",
-            "screenshotPreview": "./Death_Note/screenshot_preview.jpg"
+            "screenshotPreview": "./Death_Note/screenshot_preview.jpg",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-03T00:59:34+05:30"
         },
         {
             "name": "Death The Kid d1",
