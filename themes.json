@@ -2388,6 +2388,19 @@
             "screenshotPreview": "./Draco_Malfoy/screenshot_preview.jpg"
         },
         {
+            "name": "Dragon Ball GT",
+            "folder": "Dragon Ball GT Theme",
+            "author": "KailsSnails",
+            "description": "Dragon Ball GT theme I made for my husband. Based off RobertPuggle's Dragon ball theme, creds to him for the layout and base.",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-01T21:34:07-06:00",
+            "screenshot": "./Dragon Ball GT Theme/cover.jpg",
+            "screenshotPreview": "./Dragon Ball GT Theme/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "dragon ball gt",
+            "searchText": "dragon ball gt dragon ball gt theme i made for my husband. based off robertpuggle's dragon ball theme, creds to him for the layout and base. kailssnails dragon ball gt theme"
+        },
+        {
             "name": "Dragon Ball Z Budokai 2",
             "folder": "Dragon_Ball_Z_Budokai_2",
             "author": "Robertpuggle",
@@ -9279,7 +9292,8 @@
             "screenshotPreview": "./YGDxYMG D/screenshot_preview.jpg",
             "sourceType": "internal",
             "sortName": "ygdxymg:d",
-            "searchText": "ygdxymg:d  yasminatrbl ygdxymg d"
+            "searchText": "ygdxymg:d  yasminatrbl ygdxymg d",
+            "description": ""
         },
         {
             "name": "Yoongi",
