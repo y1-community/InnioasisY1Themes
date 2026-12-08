@@ -1369,6 +1369,12 @@
     <priority>0.85</priority>
   </url>
   <url>
+    <loc>https://themes.innioasis.app/Hail%20Mary/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
     <loc>https://themes.innioasis.app/HalcyonTheme/</loc>
     <lastmod>2026-11-25</lastmod>
     <changefreq>weekly</changefreq>
@@ -4802,7 +4808,7 @@
   </url>
   <url>
     <loc>https://themes.innioasis.app/studio-test/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-08</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
