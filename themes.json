@@ -539,6 +539,18 @@
             "screenshotPreview": "./Android_robertpuggle/screenshot_preview.jpg"
         },
         {
+            "name": "angel",
+            "folder": "angel",
+            "author": "m9rtvx",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-07T11:36:45+01:00",
+            "screenshot": "./angel/cover.jpg",
+            "screenshotPreview": "./angel/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "angel",
+            "searchText": "angel  m9rtvx angel"
+        },
+        {
             "name": "angel pink",
             "folder": "angel_pink",
             "author": "feedmysoul",
@@ -1418,6 +1430,19 @@
             "sortName": "mycake2",
             "searchText": "mycake2 mycake2 theme for the innioasis y1 mp3 player with cake icons and floral textile book backgrounds, and handwriting inspired font. check the patreon for other tea, toast and cake themes. this theme may not be hosted elsewhere: only on mp3li original channels such as their patreon and github. check license file in theme folder for more information. mp3li cake2_mp3li",
             "screenshotPreview": "./Cake2_mp3li/screenshot_preview.jpg"
+        },
+        {
+            "name": "Calling All Villains",
+            "folder": "Calling All Villains",
+            "author": "@GlitchyDragonn",
+            "description": "Calling All Villains Theme!",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-08T22:25:56-06:00",
+            "screenshot": "./Calling All Villains/cover.jpg",
+            "screenshotPreview": "./Calling All Villains/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "calling all villains",
+            "searchText": "calling all villains calling all villains theme! @glitchydragonn calling all villains"
         },
         {
             "name": "Caramel Cafe",
@@ -4162,6 +4187,18 @@
             "screenshotPreview": "./Lain/screenshot_preview.jpg"
         },
         {
+            "name": "Lain Aero2",
+            "folder": "Lain Aero2",
+            "author": "nevslo",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-07T21:31:05-08:00",
+            "screenshot": "./Lain Aero2/cover.jpg",
+            "screenshotPreview": "./Lain Aero2/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "lain aero2",
+            "searchText": "lain aero2  nevslo lain aero2"
+        },
+        {
             "name": "Lain-ish",
             "folder": "Lain-ish",
             "sourceType": "internal",
@@ -4614,7 +4651,8 @@
             "sourceType": "internal",
             "sortName": "mcr",
             "searchText": "mcr hi sasha mcr",
-            "screenshotPreview": "./mcr/screenshot_preview.jpg"
+            "screenshotPreview": "./mcr/screenshot_preview.jpg",
+            "reuseAssets": true
         },
         {
             "name": "MegamanPET_Rockman",
@@ -5039,12 +5077,13 @@
             "folder": "MLM_Lunar_Outer_Space",
             "author": "MannyReads14",
             "authorUrl": "https://www.tiktok.com/@candybrobuds7?is_from_webapp=1&sender_device=pc",
-            "description": "(UPDATE 10/2/26) Cute space theme for mlms like me :3 All the home icons are phases of the moon :D",
+            "description": "(UPDATE 12/06/26) Cute space theme for mlms like me :3 All the home icons are phases of the moon :D made for the y2",
             "screenshot": "./MLM_Lunar_Outer_Space/cover.jpg",
             "sourceType": "internal",
             "sortName": "mlm lunar outer space",
-            "searchText": "mlm lunar outer space (update 10/2/26) cute space theme for mlms like me :3 all the home icons are phases of the moon :d mannyreads14 mlm_lunar_outer_space",
-            "screenshotPreview": "./MLM_Lunar_Outer_Space/screenshot_preview.jpg"
+            "searchText": "mlm lunar outer space (update 12/06/26) cute space theme for mlms like me :3 all the home icons are phases of the moon :d made for the y2 mannyreads14 mlm_lunar_outer_space",
+            "screenshotPreview": "./MLM_Lunar_Outer_Space/screenshot_preview.jpg",
+            "reuseAssets": false
         },
         {
             "name": "MLP",
@@ -5455,12 +5494,13 @@
             "name": "No I Am Not Human",
             "folder": "No_I_Am_Not_Human",
             "author": "Benjamin Hoeft",
-            "description": "I couldn't find a theme for this so I made one.",
+            "description": "Updated it to fit Y2",
             "screenshot": "./No_I_Am_Not_Human/cover.jpg",
             "sourceType": "internal",
             "sortName": "no i am not human",
-            "searchText": "no i am not human i couldn't find a theme for this so i made one. benjamin hoeft no_i_am_not_human",
-            "screenshotPreview": "./No_I_Am_Not_Human/screenshot_preview.jpg"
+            "searchText": "no i am not human updated it to fit y2 benjamin hoeft no_i_am_not_human",
+            "screenshotPreview": "./No_I_Am_Not_Human/screenshot_preview.jpg",
+            "reuseAssets": true
         },
         {
             "name": "Nokia",
@@ -9023,6 +9063,19 @@
             "sortName": "wings of fire",
             "searchText": "wings of fire a theme inspired by wings of fire. rainy wings_of_fire",
             "screenshotPreview": "./Wings_of_Fire/screenshot_preview.jpg"
+        },
+        {
+            "name": "Winter Soldier Theme Marvel",
+            "folder": "Winter Soldier Theme Marvel",
+            "author": "Junes",
+            "description": "WINTER SOLDIER theme",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-08T00:42:12-03:00",
+            "screenshot": "./Winter Soldier Theme Marvel/cover.jpg",
+            "screenshotPreview": "./Winter Soldier Theme Marvel/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "winter soldier theme marvel",
+            "searchText": "winter soldier theme marvel winter soldier theme junes winter soldier theme marvel"
         },
         {
             "name": "wishi-fying 1",
