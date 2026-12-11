@@ -2582,7 +2582,7 @@
   "{count} supporters helped us this week  -  join them": "{count} समर्थकन ने ई हफ्ता हमरे मदद किहिन - ओनके साथ जुड़ौ",
   "{count} weeks ago": "{count} हफ्ता पहिले",
   "{count} years ago": "{count} साल पहिले",
-  "{supporter} bought us {coffees}{time}": "[[पीएच0]] हमका खरीद लिहिन [[पीएच1]][[पीएच2]]",
+  "{supporter} bought us {coffees}{time}": "[[पीएच0]] हमका खरीद लिहिन [[पीएच1]][[पीएच2]] {supporter} {coffees} {time}",
   "{supporter} contributed {amount} for free by sharing 100MB on Honeygain{time}": "{supporter} ने Honeygain{time} पर 100MB साझा कइके {amount} का मुफ्त मा योगदान दिहिन",
   "{supporter} donated {amount}": "{supporter} दान किहिन {amount}",
   "{supporter} donated {amount} by {method}{time}": "{supporter} दान {amount} द्वारा {method}{time}",

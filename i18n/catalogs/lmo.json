@@ -1719,7 +1719,7 @@
   "{count} weeks ago": "{count} seteman fa",
   "{count} years ago": "{count} anni fa",
   "{supporter} bought us {coffees}{time}": "{supporter} g’ha cumprà {coffees}{time}",
-  "{supporter} contributed {amount} for free by sharing 100MB on Honeygain{time}": "{supporter} g’ha contribuì gratuitament condividend 100MB sü Honeygain{time}",
+  "{supporter} contributed {amount} for free by sharing 100MB on Honeygain{time}": "{supporter} g’ha contribuì gratuitament condividend 100MB sü Honeygain{time} {amount}",
   "{supporter} donated {amount}": "{supporter} donà {amount}",
   "{supporter} donated {amount} by {method}{time}": "{supporter} donà {amount} de {method}{time}",
   "{supporter} has donated {amount}{time}": "{supporter} g’ha donà {amount}{time}",
