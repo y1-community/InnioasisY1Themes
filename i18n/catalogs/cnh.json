@@ -3117,7 +3117,7 @@
   "{supporter} bought us {coffees}{time}": "{supporter} nih a kan cawk {coffees}{time}",
   "{supporter} contributed {amount} for free by sharing 100MB on Honeygain{time}": "{supporter} nih {amount} cu Honeygain{time} ah 100MB hrawm in man loin a bawmh",
   "{supporter} donated {amount}": "{supporter} a hlutmi {amount}",
-  "{supporter} donated {amount} by {method}{time}": "{supporter} nih {method}{time} a hlut",
+  "{supporter} donated {amount} by {method}{time}": "{supporter} nih {method}{time} a hlut {amount}",
   "{supporter} has donated {amount}{time}": "{supporter} nih {amount}{time} a hlut cang",
   "‎ . ݁⋆ ۶ৎ ݁˖ . ݁ Works on the Innioasis Y1 and Y2 with the Original Software, Better-Y, Koensayr and Solar.": "‎ . ݁⋆ ۶ৎ ݁˖ . ݁ Innioasis Y1 le Y2 ah Original Software, Better-Y, Koensayr le Solar he rian a ttuan.",
   "“The things I do for love!”": "“Dawtnak caah ka tuahmi thil hna!”",

@@ -5,6 +5,11 @@ Read `I18N.md` first. Claim a line with your name before starting.
 
 ## Done
 
+- [housekeeping] Batch 1 (2026-12-11): `i18n-housekeeping/INVENTORY.md`,
+  `GLOSSARY.md`, `BACKLOG.md`, `scripts/i18n/check_catalogs.py`, and
+  `.github/workflows/check-i18n-catalogs.yml`. Placeholder, URL, and code-token
+  mismatches repaired. Theme Studio shell filled for bn, ms, fil, and the
+  missing pt-BR keys. Theme folders were not edited.
 - [Buffy] Runtime mirrored from the Updater repo and loaded on the gallery pages
   (and on theme pages, so the dock and picker work everywhere).
 - [Buffy] Language control added to the bottom dock (`data-locale-open`).
