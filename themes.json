@@ -344,7 +344,8 @@
             "sourceType": "internal",
             "sortName": "aero advanced",
             "searchText": "aero advanced this theme is too represent the aqua stages that apple and microsoft took back in 2007 with a sense of eco-friendly gottacosmo aero_advanced",
-            "screenshotPreview": "./Aero_Advanced/screenshot_preview.jpg"
+            "screenshotPreview": "./Aero_Advanced/screenshot_preview.jpg",
+            "reuseAssets": true
         },
         {
             "name": "Aero Hospital",
