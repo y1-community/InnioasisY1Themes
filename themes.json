@@ -3671,6 +3671,18 @@
             "screenshotPreview": "./Hunter_x_Hunter_V1/screenshot_preview.jpg"
         },
         {
+            "name": "HxH",
+            "folder": "HxH",
+            "author": "juliettesky63",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-15T22:51:16+01:00",
+            "screenshot": "./HxH/cover.jpg",
+            "screenshotPreview": "./HxH/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "hxh",
+            "searchText": "hxh  juliettesky63 hxh"
+        },
+        {
             "name": "if you say (enhypen)",
             "folder": "if_you_say__enhypen",
             "author": "nanasbannanas",
@@ -6204,7 +6216,9 @@
             "sourceType": "internal",
             "sortName": "pk's",
             "searchText": "pk's inspired by all the shit i like yeah me pk_s",
-            "screenshotPreview": "./PK_s/screenshot_preview.jpg"
+            "screenshotPreview": "./PK_s/screenshot_preview.jpg",
+            "authorUrl": "https://guns.lol/x.pumpkin_king.x",
+            "reuseAssets": true
         },
         {
             "name": "Plave",
