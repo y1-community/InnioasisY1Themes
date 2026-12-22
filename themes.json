@@ -7043,7 +7043,10 @@
             ],
             "sourceType": "internal",
             "sortName": "purple sight",
-            "searchText": "purple sight just something i made first time doing this, hope it's good! celestial purple sight"
+            "searchText": "purple sight just something i made first time doing this, hope it's good! celestial purple sight",
+            "variantScreenshots": {
+                "purple": "./Purple Sight/Variants/purple/screenshot_preview.jpg"
+            }
         },
         {
             "name": "Purple Theme <3",
