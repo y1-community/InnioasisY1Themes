@@ -2704,8 +2704,9 @@
             const metric = (model, name) => Number(statsFor(model)[name]) || 0;
             const nameOf = (model) => String((model && model.name) || '');
             const authorOf = (model) => String((model && model.author) || '');
-            const newestScore = (model) =>
-                metric(model, 'downloads') + metric(model, 'ratingCount') + metric(model, 'pageViews');
+            /* Dates carry the uploader's UTC offset, so compare instants, not text.
+               Themes from before dates were stored score 0 and follow the dated ones. */
+            const submittedTime = (model) => Date.parse(String((model && model.submittedAt) || '')) || 0;
             const bestScore = (model) =>
                 metric(model, 'downloads') + metric(model, 'pageViews');
 
@@ -2714,7 +2715,7 @@
                 const nameB = nameOf(b);
                 if (sortV === 'newest') {
                     return (
-                        newestScore(a) - newestScore(b) ||
+                        submittedTime(b) - submittedTime(a) ||
                         metric(a, 'downloads') - metric(b, 'downloads') ||
                         metric(a, 'pageViews') - metric(b, 'pageViews') ||
                         compareThemeTitles(nameA, nameB)
@@ -6463,7 +6464,9 @@
                           if (window.ThemeAnalytics && typeof window.ThemeAnalytics.refreshAll === 'function') {
                               window.ThemeAnalytics.refreshAll();
                           }
-                          applyFilters();
+                          /* Undated themes at the end of Newest are ordered by downloads,
+                             so rank that sort again now that the counts are here. */
+                          applyFilters({ resort: String((sortFilter && sortFilter.value) || DEFAULT_GALLERY_SORT) === 'newest' });
                       }).catch(() => {})
                     : Promise.resolve();
 

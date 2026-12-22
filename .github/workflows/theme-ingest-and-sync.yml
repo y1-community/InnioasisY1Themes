@@ -32,7 +32,12 @@ on:
 
 concurrency:
   # Single queue with sync-theme-metadata.yml + generate-sitemap.yml — only one job pushes to main at a time.
-  group: theme-publish-main
+  # Runs that will skip their job get a private group so they cannot cancel a waiting ingest.
+  group: >-
+    ${{ ((github.event_name == 'workflow_run' && github.event.workflow_run.conclusion != 'success')
+        || (github.event_name == 'pull_request' && github.event.pull_request.merged != true))
+        && format('theme-ingest-noop-{0}', github.run_id)
+        || 'theme-publish-main' }}
   cancel-in-progress: false
 
 permissions:

@@ -521,7 +521,11 @@ def _identity_policy_assess(
             incoming_auth = un.strip()
 
     if _theme_folder_has_config_on_base(base_sha, inner_folder):
-        matches_existing = [r for r in catalog_rows if r["logical"] == logical]
+        # Folders can differ only by case (BO2 / bo2): the exact one is what ingest replaces.
+        matches_existing = sorted(
+            (r for r in catalog_rows if r["logical"] == logical),
+            key=lambda r: r["folder"] != inner_folder,
+        )
         if matches_existing:
             exist_author_norm = str(matches_existing[0].get("author_norm") or "")
             if _authors_equivalent(exist_author_norm, incoming_auth):
@@ -531,12 +535,18 @@ def _identity_policy_assess(
             # A different creator already owns this folder. Do not block the upload.
             # Ingest keeps their theme and publishes this one in a suffixed folder,
             # credited to the uploader (or "Unknown" when the sidecar has no name).
+            # If they already have that suffixed folder, this replaces it: an update.
+            if any(
+                r["logical"].startswith(logical) and _authors_equivalent(r["author_norm"], incoming_auth)
+                for r in catalog_rows
+            ):
+                manual.append(_update_review_note(context, inner_folder))
+                return errors, manual
             print(
                 f"THEME_PR_AUTHOR_SEPARATED: {context}: folder {inner_folder!r} belongs to a "
                 "different author. Auto-merge will continue; ingest keeps the existing theme and "
                 "publishes this upload under its own folder, credited to the uploader or Unknown."
             )
-            manual.append(_update_review_note(context, inner_folder))
             return errors, manual
         # Folder is already on the default branch: replacing it is an update.
         manual.append(_update_review_note(context, inner_folder))
@@ -1431,6 +1441,15 @@ def main() -> int:
         print("THEME_PR_AUTO_MERGE_ALLOWED=1")
         return 0
 
+    # A second submit while the first zip still waits on the base branch shows up as a
+    # modified zip. Merging could clobber someone else's pending upload, so ask a human.
+    if all("/" not in p and p.lower().endswith((".zip", ".zip.meta.json")) for _, p in parsed) and any(
+        s == "M" for s, _ in parsed
+    ):
+        print("THEME_PR_AUTO_MERGE_ALLOWED=0")
+        print(f"THEME_PR_MANUAL_REVIEW: {_update_review_note('Resubmitted zip', parsed[0][1])}")
+        return 0
+
     if parsed and all(s == "M" for s, _ in parsed):
         meta_errs = _validate_metadata_only_pr(
             base_sha, pr_ref, parsed, catalog_title_rows=catalog_title_rows
@@ -1695,6 +1714,17 @@ def main() -> int:
                                 f"to existing gallery theme {clone_of!r}. Brand-new submissions must include "
                                 "original image changes."
                             )
+                        # Same name, different author: fine for original work, but a copy with
+                        # the credit swapped must not publish itself.
+                        for folder, live in base_theme_image_sets.items():
+                            if (
+                                logical_theme_slug(folder) == logical
+                                and 2 * len(zip_img_hashes & live) > len(zip_img_hashes)
+                            ):
+                                manual_review_notes.append(
+                                    f"ZIP {path}: most images match {folder!r}, which is credited to "
+                                    "another author. Check that this is not a re-credited copy."
+                                )
             errors.extend(
                 _zip_title_impersonation_scan(
                     blob,

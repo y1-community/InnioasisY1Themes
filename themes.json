@@ -83,6 +83,19 @@
             "screenshotPreview": "./2000s_Teal_McBling_Baddie/screenshot_preview.jpg"
         },
         {
+            "name": "2000’ purple",
+            "folder": "2000’ purple",
+            "author": "vicfuentest",
+            "description": "purple 2000’s theme",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-06T09:20:31-06:00",
+            "screenshot": "./2000’ purple/cover.jpg",
+            "screenshotPreview": "./2000’ purple/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "2000’ purple",
+            "searchText": "2000’ purple purple 2000’s theme vicfuentest 2000’ purple"
+        },
+        {
             "name": "Heyitsme",
             "folder": "200s_cool_older_sister",
             "author": "Twixx",
@@ -286,6 +299,19 @@
             "variantScreenshots": {
                 "Night": "./ACNH/Variants/Night/screenshot_preview.jpg"
             }
+        },
+        {
+            "name": "addison rae",
+            "folder": "addison rae",
+            "author": "gigitqm",
+            "description": "addison theme",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-21T02:44:18-05:00",
+            "screenshot": "./addison rae/cover.jpg",
+            "screenshotPreview": "./addison rae/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "addison rae",
+            "searchText": "addison rae addison theme gigitqm addison rae"
         },
         {
             "name": "ADVENTURE TIME",
@@ -553,6 +579,18 @@
             "description": ""
         },
         {
+            "name": "angel",
+            "folder": "angel_lluhhvr",
+            "author": "lluhhvr",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-18T19:49:55-08:00",
+            "screenshot": "./angel_lluhhvr/cover.jpg",
+            "screenshotPreview": "./angel_lluhhvr/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "angel",
+            "searchText": "angel  lluhhvr angel_lluhhvr"
+        },
+        {
             "name": "angel pink",
             "folder": "angel_pink",
             "author": "feedmysoul",
@@ -574,6 +612,28 @@
             "sortName": "angelic",
             "searchText": "angelic  hailes angelic https://drive.google.com/drive/folders/14debuoqmpi9jsr0ymvyy-rrqmkx8m6dc?usp=sharing",
             "screenshotPreview": "./Angelic/screenshot_preview.jpg"
+        },
+        {
+            "name": "Angry Birds Theme (Y2)",
+            "folder": "Angry Birds Theme (Y2)",
+            "author": "Angrybirdsfan264",
+            "description": "A theme based on the 2009 classic game. There is a status bar issue on the y2 when you use this theme.",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-08T15:40:19-05:00",
+            "screenshot": "./Angry Birds Theme (Y2)/cover.jpg",
+            "screenshotPreview": "./Angry Birds Theme (Y2)/screenshot_preview.jpg",
+            "modelFolders": {
+                "y1": "Models/Y1",
+                "y2": ""
+            },
+            "modelLabels": {
+                "y1": "Y1 (Dark)",
+                "y2": "Y2 (Light Default)"
+            },
+            "defaultModel": "y2",
+            "sourceType": "internal",
+            "sortName": "angry birds theme (y2)",
+            "searchText": "angry birds theme (y2) a theme based on the 2009 classic game. there is a status bar issue on the y2 when you use this theme. angrybirdsfan264 angry birds theme (y2)"
         },
         {
             "name": "Animal Crossing Population Growing",
@@ -886,6 +946,19 @@
             "screenshotPreview": "./BarbiePrincess/screenshot_preview.jpg"
         },
         {
+            "name": "Basic Blue",
+            "folder": "Basic Blue Theme",
+            "author": "Owynn Sappa-Jennings",
+            "description": "Just basic symbolic icons on top of a blue backround",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-21T18:41:18-05:00",
+            "screenshot": "./Basic Blue Theme/cover.jpg",
+            "screenshotPreview": "./Basic Blue Theme/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "basic blue",
+            "searchText": "basic blue just basic symbolic icons on top of a blue backround owynn sappa-jennings basic blue theme"
+        },
+        {
             "name": "Bassie Blomington",
             "folder": "Bassie_Blomington",
             "author": "Sign_BL",
@@ -1013,6 +1086,19 @@
             "screenshotPreview": "./billie_eilish_hmhas/screenshot_preview.jpg"
         },
         {
+            "name": "Black and White",
+            "folder": "Black and White",
+            "author": "Azalea",
+            "description": "b&w theme for Y1 and Y2",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-07T00:36:24-08:00",
+            "screenshot": "./Black and White/cover.jpg",
+            "screenshotPreview": "./Black and White/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "black and white",
+            "searchText": "black and white b&w theme for y1 and y2 azalea black and white"
+        },
+        {
             "name": "black and white clean aesthetic",
             "folder": "black_and_white_clean_aesthetic",
             "author": "Twixx",
@@ -1113,6 +1199,19 @@
             "sortName": "bleach v1",
             "searchText": "bleach v1 this is my first theme i made it because i didn't see any bleach theme's sersei bleach_v1",
             "screenshotPreview": "./Bleach_v1/screenshot_preview.jpg"
+        },
+        {
+            "name": "Blue Hour",
+            "folder": "Blue Hour",
+            "author": "vxt_ixx0",
+            "description": "if I already uploaded this and forgot then my bad :(",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-15T18:36:34-06:00",
+            "screenshot": "./Blue Hour/cover.jpg",
+            "screenshotPreview": "./Blue Hour/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "blue hour",
+            "searchText": "blue hour if i already uploaded this and forgot then my bad :( vxt_ixx0 blue hour"
         },
         {
             "name": "blue lock [ simple ]",
@@ -1371,6 +1470,19 @@
             "sortName": "brown and teal",
             "searchText": "brown and teal a cute brown and teal theme. perfect for the teal mp3 player. bee brown_and_teal",
             "screenshotPreview": "./brown_and_teal/screenshot_preview.jpg"
+        },
+        {
+            "name": "BTS <3",
+            "folder": "BTS 3",
+            "author": "rat_ankles",
+            "description": "cute bts theme for army ily <33",
+            "reuseAssets": false,
+            "submittedAt": "2026-12-13T03:42:17-05:00",
+            "screenshot": "./BTS 3/cover.jpg",
+            "screenshotPreview": "./BTS 3/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "bts <3",
+            "searchText": "bts <3 cute bts theme for army ily <33 rat_ankles bts 3"
         },
         {
             "name": "Bunlith the witch upstairs",
@@ -1883,6 +1995,19 @@
             "screenshotPreview": "./Creepypasta/screenshot_preview.jpg"
         },
         {
+            "name": "creepypasta (updated)",
+            "folder": "creepypasta (updated)",
+            "author": "Creepyfan (spirit)",
+            "description": "an updated creepypasta theme",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-19T21:38:45-05:00",
+            "screenshot": "./creepypasta (updated)/cover.jpg",
+            "screenshotPreview": "./creepypasta (updated)/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "creepypasta (updated)",
+            "searchText": "creepypasta (updated) an updated creepypasta theme creepyfan (spirit) creepypasta (updated)"
+        },
+        {
             "name": "Crystal_Ball_Pink",
             "folder": "Crystal_Ball_Pink",
             "author": "Puffin7",
@@ -2095,6 +2220,19 @@
             "sortName": "dante sparda (dmc)",
             "searchText": "dante sparda (dmc) inspired by dante sparda from dmc will prob make a vergil one but im still getting used to this whole thing. vinnie dante_sparda__dmc",
             "screenshotPreview": "./Dante_Sparda__DMC/screenshot_preview.jpg"
+        },
+        {
+            "name": "daria 90's 2000's aes",
+            "folder": "daria 90's 2000's aes",
+            "author": "laurrbaurr",
+            "description": "made for the y1 3.0.7 .",
+            "reuseAssets": false,
+            "submittedAt": "2026-12-15T20:51:56-05:00",
+            "screenshot": "./daria 90's 2000's aes/cover.jpg",
+            "screenshotPreview": "./daria 90's 2000's aes/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "daria 90's 2000's aes",
+            "searchText": "daria 90's 2000's aes made for the y1 3.0.7 . laurrbaurr daria 90's 2000's aes"
         },
         {
             "name": "dark acadamia",
@@ -2579,6 +2717,18 @@
             "screenshotPreview": "./Evergreen/screenshot_preview.jpg"
         },
         {
+            "name": "Evergreen (v2)",
+            "folder": "Evergreen (v2)",
+            "author": "kuroochr",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-15T13:35:38+00:00",
+            "screenshot": "./Evergreen (v2)/cover.jpg",
+            "screenshotPreview": "./Evergreen (v2)/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "evergreen (v2)",
+            "searchText": "evergreen (v2)  kuroochr evergreen (v2)"
+        },
+        {
             "name": "Evie",
             "folder": "Evie",
             "author": "Evie Alley",
@@ -2749,6 +2899,18 @@
             "screenshotPreview": "./FinKL/screenshot_preview.jpg"
         },
         {
+            "name": "Fk",
+            "folder": "Fk",
+            "author": "Karlys Diaz",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-21T18:48:55-06:00",
+            "screenshot": "./Fk/cover.jpg",
+            "screenshotPreview": "./Fk/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "fk",
+            "searchText": "fk  karlys diaz fk"
+        },
+        {
             "name": "FLOWERS!! 2",
             "folder": "FLOWERS",
             "author": "brownie",
@@ -2807,6 +2969,18 @@
             "screenshotPreview": "./fpe_theme__v1/screenshot_preview.jpg"
         },
         {
+            "name": "Frank Iero Mcr",
+            "folder": "Frank Iero Mcr",
+            "author": "Headfirst.4.halos",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-21T00:39:18-06:00",
+            "screenshot": "./Frank Iero Mcr/cover.jpg",
+            "screenshotPreview": "./Frank Iero Mcr/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "frank iero mcr",
+            "searchText": "frank iero mcr  headfirst.4.halos frank iero mcr"
+        },
+        {
             "name": "Freedom Planet",
             "folder": "Freedom_Planet",
             "author": "WhiteFelineWonder",
@@ -2817,6 +2991,18 @@
             "sortName": "freedom planet",
             "searchText": "freedom planet a theme based on freedom planet by galaxytrail. lowercase font made by andrewidot! whitefelinewonder freedom_planet",
             "screenshotPreview": "./Freedom_Planet/screenshot_preview.jpg"
+        },
+        {
+            "name": "Frog & Koi",
+            "folder": "Frog & Koi",
+            "author": "lara",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-16T17:46:48-08:00",
+            "screenshot": "./Frog & Koi/cover.jpg",
+            "screenshotPreview": "./Frog & Koi/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "frog & koi",
+            "searchText": "frog & koi  lara frog & koi"
         },
         {
             "name": "fruitiger aqua",
@@ -2943,6 +3129,20 @@
             "sortName": "ghost",
             "searchText": "ghost theme based off the band ghost fern ghost",
             "screenshotPreview": "./Ghost/screenshot_preview.jpg"
+        },
+        {
+            "name": "Ghost of Tsushima",
+            "folder": "Ghost of Tsushima",
+            "author": "Sixt66n",
+            "externalDownloadUrl": "https://themes.innioasis.app/studio-test/?folder=Melody%20Munchkin&mode=submit",
+            "reuseAssets": false,
+            "submittedAt": "2026-12-05T11:39:50-05:00",
+            "screenshot": "./Ghost of Tsushima/cover.jpg",
+            "screenshotPreview": "./Ghost of Tsushima/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "ghost of tsushima",
+            "searchText": "ghost of tsushima  sixt66n ghost of tsushima https://themes.innioasis.app/studio-test/?folder=melody%20munchkin&mode=submit",
+            "description": ""
         },
         {
             "name": "ghost hunting",
@@ -3082,6 +3282,32 @@
             "screenshotPreview": "./Glacier_National_Park/screenshot_preview.jpg"
         },
         {
+            "name": "Glamorous n sweet",
+            "folder": "Glamorous n sweet",
+            "author": "Myanhhhh",
+            "description": "A sweet dessert boutique for the sweetest customers",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-04T13:33:13+07:00",
+            "screenshot": "./Glamorous n sweet/cover.jpg",
+            "screenshotPreview": "./Glamorous n sweet/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "glamorous n sweet",
+            "searchText": "glamorous n sweet a sweet dessert boutique for the sweetest customers myanhhhh glamorous n sweet"
+        },
+        {
+            "name": "gloomy asthetic",
+            "folder": "gloomy asthetic",
+            "author": "brownie",
+            "description": "gloomy looking asthetic theme",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-03T11:18:16-06:00",
+            "screenshot": "./gloomy asthetic/cover.jpg",
+            "screenshotPreview": "./gloomy asthetic/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "gloomy asthetic",
+            "searchText": "gloomy asthetic gloomy looking asthetic theme brownie gloomy asthetic"
+        },
+        {
             "name": "Gojo Satoru",
             "folder": "Gojo_Satoru",
             "author": "Broooke",
@@ -3102,6 +3328,20 @@
             "sortName": "goldie",
             "searchText": "goldie i dont know but i like the aesthetic stary_scene_xd goldie",
             "screenshotPreview": "./Goldie/screenshot_preview.jpg"
+        },
+        {
+            "name": "Gothic",
+            "folder": "Gothic",
+            "author": "Cbo11",
+            "authorUrl": "https://github.com/Cbo11",
+            "description": "Gothic theme.\nUse code JiggleAutism in the fortnite item shop!!!!",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-13T19:42:00-05:00",
+            "screenshot": "./Gothic/cover.jpg",
+            "screenshotPreview": "./Gothic/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "gothic",
+            "searchText": "gothic gothic theme.\nuse code jiggleautism in the fortnite item shop!!!! cbo11 gothic"
         },
         {
             "name": "Gothic2",
@@ -3183,6 +3423,20 @@
             "sortName": "green apples",
             "searchText": "green apples theme based off green apples. angel_50000 green apples https://drive.google.com/drive/folders/14debuoqmpi9jsr0ymvyy-rrqmkx8m6dc?usp=sharing",
             "screenshotPreview": "./Green Apples/screenshot_preview.jpg"
+        },
+        {
+            "name": "Green Yuri!",
+            "folder": "Green Yuri!",
+            "author": "no1gaycowboy (pin)",
+            "authorUrl": "https://pinterest.com/no1gaycowboy/_profile",
+            "description": "basic green yuri theme for y2 and y1 innioasis",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-21T12:46:57-06:00",
+            "screenshot": "./Green Yuri!/cover.jpg",
+            "screenshotPreview": "./Green Yuri!/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "green yuri!",
+            "searchText": "green yuri! basic green yuri theme for y2 and y1 innioasis no1gaycowboy (pin) green yuri!"
         },
         {
             "name": "Green day (blue)",
@@ -3274,6 +3528,19 @@
             "description": "Take a trip to Liberty City with this GTA3 Theme",
             "screenshot": "./GTA3/cover.jpg",
             "screenshotPreview": "./GTA3/screenshot_preview.jpg"
+        },
+        {
+            "name": "Guardians of the galaxy :D",
+            "folder": "Guardians of the galaxy D",
+            "author": "awuachilimilli",
+            "description": "guardians of tha galaxy aesthetic 80s",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-16T17:39:15-08:00",
+            "screenshot": "./Guardians of the galaxy D/cover.jpg",
+            "screenshotPreview": "./Guardians of the galaxy D/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "guardians of the galaxy :d",
+            "searchText": "guardians of the galaxy :d guardians of tha galaxy aesthetic 80s awuachilimilli guardians of the galaxy d"
         },
         {
             "name": "GZA",
@@ -3589,6 +3856,31 @@
             "sortName": "homestuck",
             "searchText": "homestuck hi this is a homestuck font focused on beta kids!! using assets from fallout and minecraft themes also. font is sburbits. enjoy!! alec :) homestuck",
             "screenshotPreview": "./Homestuck/screenshot_preview.jpg"
+        },
+        {
+            "name": "homura akemi",
+            "folder": "homura akemi theme",
+            "author": "tazzie",
+            "description": "i replaced sm more files",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-12T10:36:48+11:00",
+            "screenshot": "./homura akemi theme/cover.jpg",
+            "screenshotPreview": "./homura akemi theme/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "homura akemi",
+            "searchText": "homura akemi i replaced sm more files tazzie homura akemi theme"
+        },
+        {
+            "name": "homura",
+            "folder": "homura theme",
+            "author": "tazzie",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-11T20:54:53+11:00",
+            "screenshot": "./homura theme/cover.jpg",
+            "screenshotPreview": "./homura theme/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "homura",
+            "searchText": "homura  tazzie homura theme"
         },
         {
             "name": "Hot Pink",
@@ -3986,6 +4278,18 @@
             "description": ""
         },
         {
+            "name": "Jujutsu Kaisen",
+            "folder": "Jujutsu Kaisen",
+            "author": "Sumaiya",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-13T19:34:26+06:00",
+            "screenshot": "./Jujutsu Kaisen/cover.jpg",
+            "screenshotPreview": "./Jujutsu Kaisen/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "jujutsu kaisen",
+            "searchText": "jujutsu kaisen  sumaiya jujutsu kaisen"
+        },
+        {
             "name": "JulesVerne",
             "folder": "JulesVerne",
             "sourceType": "internal",
@@ -4076,6 +4380,18 @@
             "sortName": "kiikii <3",
             "searchText": "kiikii <3 this theme is inspired by frutiger aero and the kpop group kiikii <3 alyssa kiikii__3",
             "screenshotPreview": "./kiikii__3/screenshot_preview.jpg"
+        },
+        {
+            "name": "KiittyCat",
+            "folder": "KiittyCat",
+            "author": "innoasis y1",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-16T20:45:21+03:00",
+            "screenshot": "./KiittyCat/cover.jpg",
+            "screenshotPreview": "./KiittyCat/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "kiittycat",
+            "searchText": "kiittycat  innoasis y1 kiittycat"
         },
         {
             "name": "KILLLAKILL",
@@ -4250,6 +4566,19 @@
             "description": "Law&OrderSVU theme for Innioasis Y1.",
             "screenshot": "./Law&OrderSVU/cover.jpg",
             "screenshotPreview": "./Law&OrderSVU/screenshot_preview.jpg"
+        },
+        {
+            "name": "lawleit",
+            "folder": "lawleit",
+            "author": ":D smile infection",
+            "description": "bang",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-17T20:51:24-05:00",
+            "screenshot": "./lawleit/cover.jpg",
+            "screenshotPreview": "./lawleit/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "lawleit",
+            "searchText": "lawleit bang :d smile infection lawleit"
         },
         {
             "name": "Layfey matter of time",
@@ -4570,6 +4899,19 @@
             "screenshotPreview": "./mallgoth_layout_starr/screenshot_preview.jpg"
         },
         {
+            "name": "Mana-Sama",
+            "folder": "Mana-Sama",
+            "author": "Parrkerr_00",
+            "description": "Mana Sama from Malice Mizer theme",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-11T17:46:29-08:00",
+            "screenshot": "./Mana-Sama/cover.jpg",
+            "screenshotPreview": "./Mana-Sama/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "mana-sama",
+            "searchText": "mana-sama mana sama from malice mizer theme parrkerr_00 mana-sama"
+        },
+        {
             "name": "Manu's PS3",
             "folder": "Manu_s_PS3_Theme",
             "author": "Manu :)",
@@ -4590,6 +4932,19 @@
             "sortName": "marble hornets",
             "searchText": "marble hornets my very mid marble hornets theme cheesytoasty marble_hornets",
             "screenshotPreview": "./Marble_Hornets/screenshot_preview.jpg"
+        },
+        {
+            "name": "MARCIAN",
+            "folder": "MARCIAN",
+            "author": "bobbedMonk",
+            "description": "marcian by @rosariumoccultum theme",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-05T05:25:13-06:00",
+            "screenshot": "./MARCIAN/cover.jpg",
+            "screenshotPreview": "./MARCIAN/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "marcian",
+            "searchText": "marcian marcian by @rosariumoccultum theme bobbedmonk marcian"
         },
         {
             "name": "Marilyn!",
@@ -4682,6 +5037,19 @@
             "screenshotPreview": "./MegamanPET_Rockman/screenshot_preview.jpg"
         },
         {
+            "name": "Megumi!!!!",
+            "folder": "Megumi!!!!",
+            "author": "Potato",
+            "description": "Megumi fushiguro theme!!  I may upload more or not",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-09T17:41:42-06:00",
+            "screenshot": "./Megumi!!!!/cover.jpg",
+            "screenshotPreview": "./Megumi!!!!/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "megumi!!!!",
+            "searchText": "megumi!!!! megumi fushiguro theme!!  i may upload more or not potato megumi!!!!"
+        },
+        {
             "name": "Meiko",
             "folder": "Meiko",
             "author": "Swagtastical the Attractive",
@@ -4703,6 +5071,25 @@
             "sortName": "melody munchkin",
             "searchText": "melody munchkin official built-in melody munchkin theme updated from innioasis y2 3.2.8 with full y2 settings icons, 9-patch selection bar, and automatic y1 compatibility. innioasis melody munchkin",
             "screenshotPreview": "./Melody Munchkin/screenshot_preview.jpg"
+        },
+        {
+            "name": "Gold Clover",
+            "folder": "Melody Munchkin_lucas-leviathan",
+            "author": "Lucas Leviathan",
+            "authorUrl": "https://www.innioasis.com",
+            "description": "Official built-in Melody Munchkin theme updated from Innioasis Y2 3.2.8 with full Y2 Settings icons, 9-patch selection bar, and automatic Y1 compatibility.",
+            "submittedAt": "2026-12-04T02:29:36-05:00",
+            "screenshot": "./Melody Munchkin_lucas-leviathan/cover.jpg",
+            "screenshotPreview": "./Melody Munchkin_lucas-leviathan/screenshot_preview.jpg",
+            "variantFolders": [
+                "Gold Clover"
+            ],
+            "sourceType": "internal",
+            "sortName": "gold clover",
+            "searchText": "gold clover official built-in melody munchkin theme updated from innioasis y2 3.2.8 with full y2 settings icons, 9-patch selection bar, and automatic y1 compatibility. lucas leviathan melody munchkin_lucas-leviathan",
+            "variantScreenshots": {
+                "Gold Clover": "./Melody Munchkin_lucas-leviathan/Variants/Gold Clover/screenshot_preview.jpg"
+            }
         },
         {
             "name": "Melody Munchkin",
@@ -5114,6 +5501,19 @@
             "screenshotPreview": "./MLP/screenshot_preview.jpg"
         },
         {
+            "name": "monchhichi",
+            "folder": "monchhichi",
+            "author": "May",
+            "description": "cute monchhichi",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-02T19:17:39-05:00",
+            "screenshot": "./monchhichi/cover.jpg",
+            "screenshotPreview": "./monchhichi/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "monchhichi",
+            "searchText": "monchhichi cute monchhichi may monchhichi"
+        },
+        {
             "name": "Monet",
             "folder": "Monet",
             "author": "Green Lover",
@@ -5173,6 +5573,20 @@
             "screenshotPreview": "./Moonlight/screenshot_preview.jpg"
         },
         {
+            "name": "Mortal Kombat",
+            "folder": "Mortal Kombat",
+            "author": "Kendall916",
+            "authorUrl": "https://kendall916.wixsite.com/rosvoice",
+            "description": "Created this theme for my husband. Mortal Kombat inspired theme with sprites of favorite fighters.",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-19T21:38:05-07:00",
+            "screenshot": "./Mortal Kombat/cover.jpg",
+            "screenshotPreview": "./Mortal Kombat/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "mortal kombat",
+            "searchText": "mortal kombat created this theme for my husband. mortal kombat inspired theme with sprites of favorite fighters. kendall916 mortal kombat"
+        },
+        {
             "name": "Moss & Moon",
             "folder": "Moss___Moon",
             "author": "imdementor",
@@ -5183,6 +5597,18 @@
             "sortName": "moss & moon",
             "searchText": "moss & moon moss & moon imdementor moss___moon",
             "screenshotPreview": "./Moss___Moon/screenshot_preview.jpg"
+        },
+        {
+            "name": "Moths",
+            "folder": "Moths",
+            "author": ":D",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-18T18:50:16-06:00",
+            "screenshot": "./Moths/cover.jpg",
+            "screenshotPreview": "./Moths/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "moths",
+            "searchText": "moths  :d moths"
         },
         {
             "name": "mouldy fridge",
@@ -5416,6 +5842,20 @@
             "screenshotPreview": "./NI__stuff/screenshot_preview.jpg"
         },
         {
+            "name": "NIANAH",
+            "folder": "NIANAH",
+            "author": "dormouseimahara",
+            "authorUrl": "https://www.instagram.com/un.lironcito?evlk=ajFoYmN2aWdnOG5z",
+            "description": "No I Am Not A Human theme for the Y2. Multilingual.",
+            "reuseAssets": false,
+            "submittedAt": "2026-12-03T10:27:47-06:00",
+            "screenshot": "./NIANAH/cover.jpg",
+            "screenshotPreview": "./NIANAH/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "nianah",
+            "searchText": "nianah no i am not a human theme for the y2. multilingual. dormouseimahara nianah"
+        },
+        {
             "name": "night",
             "folder": "night",
             "author": "u/Cherkash",
@@ -5551,6 +5991,18 @@
             "sortName": "nso kangel",
             "searchText": "nso kangel  kitt nso_kangel",
             "screenshotPreview": "./NSO_Kangel/screenshot_preview.jpg"
+        },
+        {
+            "name": "NSQK",
+            "folder": "NSQK",
+            "author": "PAN",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-12T16:36:39-06:00",
+            "screenshot": "./NSQK/cover.jpg",
+            "screenshotPreview": "./NSQK/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "nsqk",
+            "searchText": "nsqk  pan nsqk"
         },
         {
             "name": "oceanic",
@@ -5722,6 +6174,31 @@
             "sortName": "orange side",
             "searchText": "orange side pizza tower the orange side update inspired theme robertpuggle orange_side",
             "screenshotPreview": "./Orange_Side/screenshot_preview.jpg"
+        },
+        {
+            "name": "orchid!!",
+            "folder": "orchid!!",
+            "author": "lana",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-16T12:46:30-05:00",
+            "screenshot": "./orchid!!/cover.jpg",
+            "screenshotPreview": "./orchid!!/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "orchid!!",
+            "searchText": "orchid!!  lana orchid!!"
+        },
+        {
+            "name": "OURAN HS HOST CLUB",
+            "folder": "OURAN HS HOST CLUB",
+            "author": "Kendall916",
+            "description": "Ouran High School Host Club Inspired Theme",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-18T00:37:00-07:00",
+            "screenshot": "./OURAN HS HOST CLUB/cover.jpg",
+            "screenshotPreview": "./OURAN HS HOST CLUB/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "ouran hs host club",
+            "searchText": "ouran hs host club ouran high school host club inspired theme kendall916 ouran hs host club"
         },
         {
             "name": "Ouran Highschool Hostclub",
@@ -5980,6 +6457,18 @@
             "sortName": "pink",
             "searchText": "pink still a win, my first theme so still figuring stuff out ladybug realness pink",
             "screenshotPreview": "./pink/screenshot_preview.jpg"
+        },
+        {
+            "name": "Pink Melody",
+            "folder": "Pink Melody",
+            "author": "_m.ffy_",
+            "reuseAssets": false,
+            "submittedAt": "2026-12-15T16:38:10+04:00",
+            "screenshot": "./Pink Melody/cover.jpg",
+            "screenshotPreview": "./Pink Melody/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "pink melody",
+            "searchText": "pink melody  _m.ffy_ pink melody"
         },
         {
             "name": "pink pixel",
@@ -6248,6 +6737,19 @@
             "screenshotPreview": "./Plave/screenshot_preview.jpg"
         },
         {
+            "name": "Playground prep",
+            "folder": "Playground prep",
+            "author": "Chopichaski",
+            "description": "A 2000's girly theme with lots of colour, especially, pink",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-11T19:56:04+10:00",
+            "screenshot": "./Playground prep/cover.jpg",
+            "screenshotPreview": "./Playground prep/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "playground prep",
+            "searchText": "playground prep a 2000's girly theme with lots of colour, especially, pink chopichaski playground prep"
+        },
+        {
             "name": "pochaccotypeshit",
             "folder": "pochaccotypeshit",
             "author": "bunnybun",
@@ -6371,6 +6873,19 @@
             "screenshotPreview": "./Pompompurin/screenshot_preview.jpg"
         },
         {
+            "name": "PORTALS melanie martinez",
+            "folder": "PORTALS melanie martinez theme",
+            "author": "Junes",
+            "description": "life is death",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-08T13:31:31-03:00",
+            "screenshot": "./PORTALS melanie martinez theme/cover.jpg",
+            "screenshotPreview": "./PORTALS melanie martinez theme/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "portals melanie martinez",
+            "searchText": "portals melanie martinez life is death junes portals melanie martinez theme"
+        },
+        {
             "name": "postal 2",
             "folder": "postal_2",
             "author": "PTCROWZ",
@@ -6466,6 +6981,19 @@
             "screenshotPreview": "./PSP/screenshot_preview.jpg"
         },
         {
+            "name": "puffle party",
+            "folder": "puffle party",
+            "author": "nanasbannanas",
+            "description": "i just miss club penguin",
+            "reuseAssets": false,
+            "submittedAt": "2026-12-21T20:50:41-08:00",
+            "screenshot": "./puffle party/cover.jpg",
+            "screenshotPreview": "./puffle party/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "puffle party",
+            "searchText": "puffle party i just miss club penguin nanasbannanas puffle party"
+        },
+        {
             "name": "PumpkinKing",
             "folder": "PumpkinKing",
             "author": "BeaniiCelynii",
@@ -6500,6 +7028,38 @@
             "sourceType": "internal",
             "sortName": "purple psp",
             "searchText": "purple psp jijis psp theme but purple kirb purple psp"
+        },
+        {
+            "name": "Purple Sight",
+            "folder": "Purple Sight",
+            "author": "Celestial",
+            "description": "Just something I made first time doing this, hope it's good!",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-17T21:47:10-06:00",
+            "screenshot": "./Purple Sight/cover.jpg",
+            "screenshotPreview": "./Purple Sight/screenshot_preview.jpg",
+            "variantFolders": [
+                "purple"
+            ],
+            "sourceType": "internal",
+            "sortName": "purple sight",
+            "searchText": "purple sight just something i made first time doing this, hope it's good! celestial purple sight",
+            "variantScreenshots": {
+                "purple": "./Purple Sight/Variants/purple/screenshot_preview.jpg"
+            }
+        },
+        {
+            "name": "Purple Theme <3",
+            "folder": "Purple Theme 3",
+            "author": "vivi",
+            "description": "Purple things <3",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-20T21:43:36-03:00",
+            "screenshot": "./Purple Theme 3/cover.jpg",
+            "screenshotPreview": "./Purple Theme 3/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "purple theme <3",
+            "searchText": "purple theme <3 purple things <3 vivi purple theme 3"
         },
         {
             "name": "purple gothic",
@@ -6571,6 +7131,18 @@
             "screenshotPreview": "./pusheentheme/screenshot_preview.jpg"
         },
         {
+            "name": "RadioApple fan ship HAZBIN HOTEL",
+            "folder": "RadioApple fan ship HAZBIN HOTEL",
+            "author": "Bonnett Lazzell",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-20T16:51:16-05:00",
+            "screenshot": "./RadioApple fan ship HAZBIN HOTEL/cover.jpg",
+            "screenshotPreview": "./RadioApple fan ship HAZBIN HOTEL/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "radioapple fan ship hazbin hotel",
+            "searchText": "radioapple fan ship hazbin hotel  bonnett lazzell radioapple fan ship hazbin hotel"
+        },
+        {
             "name": "radiohead",
             "folder": "radiohead",
             "author": "Ricklover187",
@@ -6619,6 +7191,19 @@
             "screenshotPreview": "./Rainier_National_Park/screenshot_preview.jpg"
         },
         {
+            "name": "Ramattra Overwatch",
+            "folder": "Ramattra Overwatch",
+            "author": "Swagtastical the Attractive",
+            "description": "Ramattra from overwatch theme!! Its lowkey not that good but I tried rreaaally hard and thats all that matters",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-12T19:37:22-05:00",
+            "screenshot": "./Ramattra Overwatch/cover.jpg",
+            "screenshotPreview": "./Ramattra Overwatch/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "ramattra overwatch",
+            "searchText": "ramattra overwatch ramattra from overwatch theme!! its lowkey not that good but i tried rreaaally hard and thats all that matters swagtastical the attractive ramattra overwatch"
+        },
+        {
             "name": "Ransom Note",
             "folder": "Ransom Note",
             "author": "Crafty_Decision7704",
@@ -6641,6 +7226,19 @@
             "description": "A theme inspired by Red Dead Redemption.",
             "screenshot": "./RDR/cover.jpg",
             "screenshotPreview": "./RDR/screenshot_preview.jpg"
+        },
+        {
+            "name": "Red Night",
+            "folder": "Red Night",
+            "author": "Azy.00",
+            "description": "Red/Maroon color inspired theme for Y1 and Y2",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-06T01:19:24-08:00",
+            "screenshot": "./Red Night/cover.jpg",
+            "screenshotPreview": "./Red Night/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "red night",
+            "searchText": "red night red/maroon color inspired theme for y1 and y2 azy.00 red night"
         },
         {
             "name": "Red + Black Y2K",
@@ -6874,6 +7472,18 @@
             "screenshotPreview": "./SackBoy/screenshot_preview.jpg"
         },
         {
+            "name": "Sacrier Wakfu",
+            "folder": "Sacrier Wakfu Theme",
+            "author": "EpikW0lf",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-17T23:53:00-06:00",
+            "screenshot": "./Sacrier Wakfu Theme/cover.jpg",
+            "screenshotPreview": "./Sacrier Wakfu Theme/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "sacrier wakfu",
+            "searchText": "sacrier wakfu  epikw0lf sacrier wakfu theme"
+        },
+        {
             "name": "Saiki K",
             "folder": "Saiki_K",
             "author": "greenTda",
@@ -7030,6 +7640,21 @@
             "screenshotPreview": "./SCENE_THEME/screenshot_preview.jpg"
         },
         {
+            "name": "Scraps lover<3",
+            "folder": "Scraps lover 3",
+            "author": "⋆.˚໑ ݁༝ ۫ ׅ_Lyr4h_⋆.˚໑ ݁༝ ۫ ׅ",
+            "authorUrl": "https://scraps lover.com",
+            "description": "This theme is not perfect but cute ^^",
+            "externalDownloadUrl": "https://scrapslover.innioasis.theme.com",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-12T18:45:10+08:00",
+            "screenshot": "./Scraps lover 3/cover.jpg",
+            "screenshotPreview": "./Scraps lover 3/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "scraps lover<3",
+            "searchText": "scraps lover<3 this theme is not perfect but cute ^^ ⋆.˚໑ ݁༝ ۫ ׅ_lyr4h_⋆.˚໑ ݁༝ ۫ ׅ scraps lover 3 https://scrapslover.innioasis.theme.com"
+        },
+        {
             "name": "Seattle Kraken",
             "folder": "Seattle_Kraken",
             "author": "locker-room-kitty",
@@ -7065,6 +7690,18 @@
             "screenshotPreview": "./Sephiroth/screenshot_preview.jpg"
         },
         {
+            "name": "Serenity",
+            "folder": "Serenity",
+            "author": "@Alex_4133",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-06T14:25:22+02:00",
+            "screenshot": "./Serenity/cover.jpg",
+            "screenshotPreview": "./Serenity/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "serenity",
+            "searchText": "serenity  @alex_4133 serenity"
+        },
+        {
             "name": "Seventeeeeeeeeeeen, GO! 💗💙💗💙💗✨✨✨💗💙💗💙💗",
             "folder": "Seventeeeeeeeeeeen__GO",
             "author": "An Anonymous Lad :D",
@@ -7097,6 +7734,19 @@
             "sortName": "sfytheme",
             "searchText": "sfytheme a custom theme for the y1 inspired by the album cover for “speak for yourself” by imogen heap. rxge sfytheme",
             "screenshotPreview": "./SFYtheme/screenshot_preview.jpg"
+        },
+        {
+            "name": "Shadow the hedgehog",
+            "folder": "Shadow the hedgehog",
+            "author": "Frosty",
+            "description": "I remixed the Sonic theme. it was hard to find the things I needed",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-03T13:18:43-05:00",
+            "screenshot": "./Shadow the hedgehog/cover.jpg",
+            "screenshotPreview": "./Shadow the hedgehog/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "shadow the hedgehog",
+            "searchText": "shadow the hedgehog i remixed the sonic theme. it was hard to find the things i needed frosty shadow the hedgehog"
         },
         {
             "name": "Shadow The Hedgehog 2.0",
@@ -7259,6 +7909,20 @@
             "screenshotPreview": "./SillyCats/screenshot_preview.jpg"
         },
         {
+            "name": "simple amphoreus",
+            "folder": "simple amphoreus",
+            "author": "garden_cat",
+            "authorUrl": "https://x.com/zephyrs_key?s=11&t=xue8iZ6g80C5IRgiAhkqgA",
+            "description": "a simple theme with the vortex of genesis",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-13T22:40:28-05:00",
+            "screenshot": "./simple amphoreus/cover.jpg",
+            "screenshotPreview": "./simple amphoreus/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "simple amphoreus",
+            "searchText": "simple amphoreus a simple theme with the vortex of genesis garden_cat simple amphoreus"
+        },
+        {
             "name": "Simple Black",
             "folder": "Simple_Black",
             "author": "Eggroles456",
@@ -7393,6 +8057,20 @@
             "sortName": "soft goth",
             "searchText": "soft goth edgy and soft. bones and other spooky things included. playing around with making themes. partypoison soft_goth",
             "screenshotPreview": "./Soft_Goth/screenshot_preview.jpg"
+        },
+        {
+            "name": "Solar Whimsy",
+            "folder": "Solar Whimsy",
+            "author": "MannyReads14",
+            "authorUrl": "https://www.tiktok.com/@candybrobuds7?is_from_webapp=1&sender_device=pc",
+            "description": "Fun whimsical storybook yellow theme for my friend who got a y2 recently ^^",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-06T18:21:32-05:00",
+            "screenshot": "./Solar Whimsy/cover.jpg",
+            "screenshotPreview": "./Solar Whimsy/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "solar whimsy",
+            "searchText": "solar whimsy fun whimsical storybook yellow theme for my friend who got a y2 recently ^^ mannyreads14 solar whimsy"
         },
         {
             "name": "Sombie mp3",
@@ -7740,6 +8418,18 @@
             }
         },
         {
+            "name": "Strawberry",
+            "folder": "Strawberry",
+            "author": "luna",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-21T15:48:35-06:00",
+            "screenshot": "./Strawberry/cover.jpg",
+            "screenshotPreview": "./Strawberry/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "strawberry",
+            "searchText": "strawberry  luna strawberry"
+        },
+        {
             "name": "strawberry desert !",
             "folder": "strawberry_desert",
             "author": "@zatannaaaaaa",
@@ -7928,6 +8618,19 @@
             "screenshotPreview": "./Sunday/screenshot_preview.jpg"
         },
         {
+            "name": "sunrise on the reaping",
+            "folder": "sunrise on the reaping",
+            "author": "haymitch'sgeese",
+            "description": "I'm new at this, so this was my first, sorry if its not good.",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-08T20:28:57-06:00",
+            "screenshot": "./sunrise on the reaping/cover.jpg",
+            "screenshotPreview": "./sunrise on the reaping/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "sunrise on the reaping",
+            "searchText": "sunrise on the reaping i'm new at this, so this was my first, sorry if its not good. haymitch'sgeese sunrise on the reaping"
+        },
+        {
             "name": "Super Mario Sunshine",
             "folder": "Super Mario Sunshine",
             "author": "u/Angel-50000",
@@ -7995,6 +8698,19 @@
             "sortName": "sylus lads",
             "searchText": "sylus lads sylus theme for love and deepspace , saw there wasn’t one so here it is ash sylus_lads",
             "screenshotPreview": "./Sylus_lads/screenshot_preview.jpg"
+        },
+        {
+            "name": "sēēxêy girls",
+            "folder": "sēēxêy girls",
+            "author": "420",
+            "description": "sēēxêy girls",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-16T17:39:54-06:00",
+            "screenshot": "./sēēxêy girls/cover.jpg",
+            "screenshotPreview": "./sēēxêy girls/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "sēēxêy girls",
+            "searchText": "sēēxêy girls sēēxêy girls 420 sēēxêy girls"
         },
         {
             "name": "Tae Aestethic <3",
@@ -8085,6 +8801,19 @@
             "searchText": "teal beatles beatles theme based on the 2000s teal theme. not too many changes: different wallpaper, fixed some text color issues, fixed dialogues, removed home screen icons. made with the teal player in mind. i made this for myself but you might as well use it too. if you'd like to use a different wallpaper, remember that this one has the top bar as part of the wallpaper as well as the overlay giantpileofspaghetti teal beatles"
         },
         {
+            "name": "Teal Beatles (true teal edition)",
+            "folder": "Teal Beatles (true teal edition)",
+            "author": "giantpileofspaghetti",
+            "description": "Same as the original Teal Beatles theme, but the background is also teal now. The white text is easier to read because of that. Also there might be other minor differences",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-21T16:40:08+03:00",
+            "screenshot": "./Teal Beatles (true teal edition)/cover.jpg",
+            "screenshotPreview": "./Teal Beatles (true teal edition)/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "teal beatles (true teal edition)",
+            "searchText": "teal beatles (true teal edition) same as the original teal beatles theme, but the background is also teal now. the white text is easier to read because of that. also there might be other minor differences giantpileofspaghetti teal beatles (true teal edition)"
+        },
+        {
             "name": "Teal Y3k Girl",
             "folder": "Teal_Y3k_Girl",
             "author": "Aisha Shanaya Wasi",
@@ -8153,6 +8882,18 @@
             "sortName": "tf2",
             "searchText": "tf2 this theme is inspired by tf2/team fortress 2. robertpuggle tf2",
             "screenshotPreview": "./TF2/screenshot_preview.jpg"
+        },
+        {
+            "name": "The Body",
+            "folder": "The Body",
+            "author": "kkim",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-13T14:38:22+11:00",
+            "screenshot": "./The Body/cover.jpg",
+            "screenshotPreview": "./The Body/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "the body",
+            "searchText": "the body  kkim the body"
         },
         {
             "name": "The Magnus Archives",
@@ -8397,6 +9138,19 @@
             "screenshotPreview": "./Tinkerbell_mp3li/screenshot_preview.jpg"
         },
         {
+            "name": "Title",
+            "folder": "Title",
+            "author": "EmiRei",
+            "description": "Rei, ive, shoujo,kimi ni todoke",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-19T15:39:46-06:00",
+            "screenshot": "./Title/cover.jpg",
+            "screenshotPreview": "./Title/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "title",
+            "searchText": "title rei, ive, shoujo,kimi ni todoke emirei title"
+        },
+        {
             "name": "TMNT Leonardo",
             "folder": "TMNT_Leonardo",
             "author": "TheLoyalCow",
@@ -8569,6 +9323,32 @@
             "sortName": "trueblackwhite",
             "searchText": "trueblackwhite trueblack & white theme. built upon u/neither-classic2058's yellowsub theme and sipped's black&white. deeper black and gohu font, more icon matching productofmytime trueblackwhite",
             "screenshotPreview": "./TrueBlackWhite/screenshot_preview.jpg"
+        },
+        {
+            "name": "TS - TLOASG",
+            "folder": "TS - TLOASG",
+            "author": "LaurMcc",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-03T08:20:56+00:00",
+            "screenshot": "./TS - TLOASG/cover.jpg",
+            "screenshotPreview": "./TS - TLOASG/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "ts - tloasg",
+            "searchText": "ts - tloasg  laurmcc ts - tloasg",
+            "description": ""
+        },
+        {
+            "name": "TS - TTPD",
+            "folder": "TS - TTPD",
+            "author": "LauraMcc",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-03T08:39:37+00:00",
+            "screenshot": "./TS - TTPD/cover.jpg",
+            "screenshotPreview": "./TS - TTPD/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "ts - ttpd",
+            "searchText": "ts - ttpd  lauramcc ts - ttpd",
+            "description": ""
         },
         {
             "name": "Turtle water chill",
@@ -8826,6 +9606,31 @@
             "screenshotPreview": "./Unseen/screenshot_preview.jpg"
         },
         {
+            "name": "UZI DOORMAN",
+            "folder": "UZI DOORMAN",
+            "author": "UM84699",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-14T16:38:55-07:00",
+            "screenshot": "./UZI DOORMAN/cover.jpg",
+            "screenshotPreview": "./UZI DOORMAN/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "uzi doorman",
+            "searchText": "uzi doorman  um84699 uzi doorman"
+        },
+        {
+            "name": "V4 FFlower",
+            "folder": "V4 FFlower",
+            "author": "GL00MYYB344R",
+            "description": "vOCALOID v4 fLOWER",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-12T18:36:00-05:00",
+            "screenshot": "./V4 FFlower/cover.jpg",
+            "screenshotPreview": "./V4 FFlower/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "v4 fflower",
+            "searchText": "v4 fflower vocaloid v4 flower gl00myyb344r v4 fflower"
+        },
+        {
             "name": "Vagabond",
             "folder": "Vagabond",
             "author": "Morikss",
@@ -8849,6 +9654,19 @@
             "screenshotPreview": "./vampire/screenshot_preview.jpg"
         },
         {
+            "name": "Vegito :3",
+            "folder": "Vegito 3",
+            "author": "Blox :3",
+            "description": "YOSHAAAAAAA NEW AND IMPROVEDDDD",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-08T22:29:56+00:00",
+            "screenshot": "./Vegito 3/cover.jpg",
+            "screenshotPreview": "./Vegito 3/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "vegito :3",
+            "searchText": "vegito :3 yoshaaaaaaa new and improvedddd blox :3 vegito 3"
+        },
+        {
             "name": "Versum's flow state",
             "folder": "Versum's flow state",
             "author": "Versumhill",
@@ -8870,6 +9688,18 @@
             "sortName": "vhs horror",
             "searchText": "vhs horror 80s horror movies theme! nanasbannanas vhs_horror",
             "screenshotPreview": "./vhs_horror/screenshot_preview.jpg"
+        },
+        {
+            "name": "vicorianndoll",
+            "folder": "vicorianndoll",
+            "author": "Puffin7",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-07T15:47:03-08:00",
+            "screenshot": "./vicorianndoll/cover.jpg",
+            "screenshotPreview": "./vicorianndoll/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "vicorianndoll",
+            "searchText": "vicorianndoll  puffin7 vicorianndoll"
         },
         {
             "name": "Victorian_Doll",
@@ -8939,6 +9769,18 @@
             "description": "A happy place...",
             "screenshot": "./VivaPinata/cover.jpg",
             "screenshotPreview": "./VivaPinata/screenshot_preview.jpg"
+        },
+        {
+            "name": "w3ird",
+            "folder": "w3ird",
+            "author": "aaliyuuuhhhh",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-06T15:40:17+02:00",
+            "screenshot": "./w3ird/cover.jpg",
+            "screenshotPreview": "./w3ird/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "w3ird",
+            "searchText": "w3ird  aaliyuuuhhhh w3ird"
         },
         {
             "name": "Wally Darling",
@@ -9037,6 +9879,19 @@
             "variantScreenshots": {
                 "Whimsygoth Purple (No Overlay)": "./Whimsygoth_Purple/Variants/Whimsygoth Purple (No Overlay)/screenshot_preview.jpg"
             }
+        },
+        {
+            "name": "White Angel",
+            "folder": "White Angel",
+            "author": "lai.ovelha",
+            "description": "white cute angel",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-05T23:20:00-03:00",
+            "screenshot": "./White Angel/cover.jpg",
+            "screenshotPreview": "./White Angel/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "white angel",
+            "searchText": "white angel white cute angel lai.ovelha white angel"
         },
         {
             "name": "William Jakrapatr",
@@ -9212,6 +10067,33 @@
             "sortName": "y2 orange gc",
             "searchText": "y2 orange gc  robertpuggle y2_orange_gc",
             "screenshotPreview": "./Y2_Orange_GC/screenshot_preview.jpg"
+        },
+        {
+            "name": "y2k cheetah print",
+            "folder": "y2k cheetah print",
+            "author": "ibby<3",
+            "authorUrl": "https://pinkcheetahprintwallpaper",
+            "externalDownloadUrl": "https://pinkcheetahprintwallpaper",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-14T19:36:45+00:00",
+            "screenshot": "./y2k cheetah print/cover.jpg",
+            "screenshotPreview": "./y2k cheetah print/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "y2k cheetah print",
+            "searchText": "y2k cheetah print  ibby<3 y2k cheetah print https://pinkcheetahprintwallpaper"
+        },
+        {
+            "name": "Y2k Silver Heaven & Hell",
+            "folder": "Y2k Silver Heaven & Hell",
+            "author": "Mace01",
+            "description": "Y2K grunge Innioasis Theme Studio theme pairing filtered Heaven and Hell artwork, Discman imagery, and dark plum/rose accents with silver grunge icons.",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-20T23:48:07-05:00",
+            "screenshot": "./Y2k Silver Heaven & Hell/cover.jpg",
+            "screenshotPreview": "./Y2k Silver Heaven & Hell/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "y2k silver heaven & hell",
+            "searchText": "y2k silver heaven & hell y2k grunge innioasis theme studio theme pairing filtered heaven and hell artwork, discman imagery, and dark plum/rose accents with silver grunge icons. mace01 y2k silver heaven & hell"
         },
         {
             "name": "Y2k silver tech",
@@ -9534,6 +10416,19 @@
             "sortName": "zennnnn",
             "searchText": "zennnnn  gabrielle delis zennnnn",
             "screenshotPreview": "./zennnnn/screenshot_preview.jpg"
+        },
+        {
+            "name": "ZOMG - Kokeshi",
+            "folder": "ZOMG - Kokeshi Theme",
+            "author": "Kendall916",
+            "authorUrl": "https://kendall916.wixsite.com/rosvoice",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-18T01:39:09-07:00",
+            "screenshot": "./ZOMG - Kokeshi Theme/cover.jpg",
+            "screenshotPreview": "./ZOMG - Kokeshi Theme/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "zomg - kokeshi",
+            "searchText": "zomg - kokeshi  kendall916 zomg - kokeshi theme"
         },
         {
             "name": "ZOMG - Kokeshi Theme (V2)",

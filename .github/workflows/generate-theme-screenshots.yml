@@ -13,7 +13,6 @@ on:
   workflow_run:
     workflows:
       - Theme ingest and sync
-      - Auto Merge New Theme PRs
     types:
       - completed
   push:
@@ -61,8 +60,13 @@ on:
         default: false
 
 # Same queue as theme ingest / sitemap so two bots never push to main at once.
+# The queue holds one waiting run, and a newer one replaces it. Runs that will skip
+# their job get a private group, or they would cancel a waiting ingest for nothing.
 concurrency:
-  group: theme-publish-main
+  group: >-
+    ${{ (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion != 'success')
+        && format('theme-screenshots-noop-{0}', github.run_id)
+        || 'theme-publish-main' }}
   cancel-in-progress: false
 
 permissions:

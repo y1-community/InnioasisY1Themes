@@ -234,6 +234,40 @@ class ValidateThemePrTests(unittest.TestCase):
         self.assertEqual(rc, 0, out)
         self.assertIn("THEME_PR_AUTO_MERGE_ALLOWED=0", out)
 
+    def _commit_zip(self, branch: str, base: str, author: str, art: bytes) -> str:
+        _git(self.repo, "checkout", "-b", branch, base)
+        cfg = json.loads(json.dumps(self.base_cfg))
+        cfg["theme_info"]["author"] = author
+        (self.repo / "Sample_Theme.zip").write_bytes(
+            _make_zip_bytes(
+                {
+                    "Sample Theme/config.json": json.dumps(cfg).encode("utf-8"),
+                    "Sample Theme/wall.png": art,
+                    "Sample Theme/icon.png": PNG_A,
+                }
+            )
+        )
+        (self.repo / "Sample_Theme.zip.meta.json").write_text(
+            json.dumps({"uploaderName": author, "submissionIntent": "new"}), encoding="utf-8"
+        )
+        _git(self.repo, "add", "-A")
+        _git(self.repo, "commit", "-m", branch)
+        return _git(self.repo, "rev-parse", "HEAD")
+
+    def test_same_name_by_another_author_auto_merges(self) -> None:
+        self._commit_zip("pr-other-author", self.base_sha, "Bob", PNG_NEW)
+        rc, out = self._run_validator("pr-other-author")
+        self.assertEqual(rc, 0, out)
+        self.assertIn("THEME_PR_AUTO_MERGE_ALLOWED=1", out)
+
+    def test_resubmitted_pending_zip_waits_for_review(self) -> None:
+        self.base_sha = self._commit_zip("pending", self.base_sha, "Bob", PNG_NEW)
+        self._commit_zip("pr-again", self.base_sha, "Carol", PNG_FM)
+        rc, out = self._run_validator("pr-again")
+        self.assertEqual(rc, 0, out)
+        self.assertIn("THEME_PR_AUTO_MERGE_ALLOWED=0", out)
+        self.assertIn("this package is an update", out)
+
     def test_unchanged_clone_under_new_title_blocks_auto_merge(self) -> None:
         _git(self.repo, "checkout", "-b", "pr-clone", self.base_sha)
         cfg = json.loads(json.dumps(self.base_cfg))

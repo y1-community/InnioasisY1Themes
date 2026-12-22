@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import json
+from datetime import datetime, timezone
+
 import process_theme_zips as ptz
 
 
@@ -113,3 +116,22 @@ def test_separate_foreign_owner_uses_unknown_when_config_author_is_missing() -> 
     assert overwrite is False
     assert rewrite is True
     assert credit == "Unknown"
+
+
+def _stamped(tmp_path, info, meta, **kw):
+    (tmp_path / "config.json").write_text(json.dumps({"theme_info": info}), encoding="utf-8")
+    ptz._stamp_new_theme(tmp_path, meta, **kw)
+    return json.loads((tmp_path / "config.json").read_text(encoding="utf-8"))["theme_info"]
+
+
+def test_new_theme_takes_submission_date_and_title_from_sidecar(tmp_path) -> None:
+    date = "2026-12-04T02:29:36-05:00"
+    info = _stamped(tmp_path, {"title": "Old"}, {"clientSubmittedAt": date}, title="Gold Clover")
+    assert info["submittedAt"] == date
+    assert info["title"] == "Gold Clover"
+
+
+def test_missing_or_future_submission_date_becomes_now(tmp_path) -> None:
+    for meta in ({}, {"clientSubmittedAt": "2999-01-01T00:00:00Z"}, {"clientSubmittedAt": "soon"}):
+        stamp = datetime.fromisoformat(_stamped(tmp_path, {"title": "T"}, meta)["submittedAt"])
+        assert abs((datetime.now(timezone.utc) - stamp).total_seconds()) < 60
