@@ -498,6 +498,20 @@
             "screenshotPreview": "./aliens/screenshot_preview.jpg"
         },
         {
+            "name": "All That Art",
+            "folder": "All That Art",
+            "author": "Sonderri",
+            "authorUrl": "https://letterboxd.com/sonderri/",
+            "description": "I adore art and I love the film All That Jazz, I also happen to have a mp3 player, so I combined them all.",
+            "reuseAssets": false,
+            "submittedAt": "2026-12-22T05:40:39-05:00",
+            "screenshot": "./All That Art/cover.jpg",
+            "screenshotPreview": "./All That Art/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "all that art",
+            "searchText": "all that art i adore art and i love the film all that jazz, i also happen to have a mp3 player, so i combined them all. sonderri all that art"
+        },
+        {
             "name": "All About Lily Chou-Chou",
             "folder": "All_About_Lily_Chou-Chou",
             "author": "cd",
@@ -588,7 +602,8 @@
             "screenshotPreview": "./angel_lluhhvr/screenshot_preview.jpg",
             "sourceType": "internal",
             "sortName": "angel",
-            "searchText": "angel  lluhhvr angel_lluhhvr"
+            "searchText": "angel  lluhhvr angel_lluhhvr",
+            "description": ""
         },
         {
             "name": "angel pink",
@@ -2726,7 +2741,8 @@
             "screenshotPreview": "./Evergreen (v2)/screenshot_preview.jpg",
             "sourceType": "internal",
             "sortName": "evergreen (v2)",
-            "searchText": "evergreen (v2)  kuroochr evergreen (v2)"
+            "searchText": "evergreen (v2)  kuroochr evergreen (v2)",
+            "description": ""
         },
         {
             "name": "Evie",
@@ -2908,7 +2924,8 @@
             "screenshotPreview": "./Fk/screenshot_preview.jpg",
             "sourceType": "internal",
             "sortName": "fk",
-            "searchText": "fk  karlys diaz fk"
+            "searchText": "fk  karlys diaz fk",
+            "description": ""
         },
         {
             "name": "FLOWERS!! 2",
@@ -2978,7 +2995,8 @@
             "screenshotPreview": "./Frank Iero Mcr/screenshot_preview.jpg",
             "sourceType": "internal",
             "sortName": "frank iero mcr",
-            "searchText": "frank iero mcr  headfirst.4.halos frank iero mcr"
+            "searchText": "frank iero mcr  headfirst.4.halos frank iero mcr",
+            "description": ""
         },
         {
             "name": "Freedom Planet",
@@ -3002,7 +3020,8 @@
             "screenshotPreview": "./Frog & Koi/screenshot_preview.jpg",
             "sourceType": "internal",
             "sortName": "frog & koi",
-            "searchText": "frog & koi  lara frog & koi"
+            "searchText": "frog & koi  lara frog & koi",
+            "description": ""
         },
         {
             "name": "fruitiger aqua",
@@ -3880,7 +3899,8 @@
             "screenshotPreview": "./homura theme/screenshot_preview.jpg",
             "sourceType": "internal",
             "sortName": "homura",
-            "searchText": "homura  tazzie homura theme"
+            "searchText": "homura  tazzie homura theme",
+            "description": ""
         },
         {
             "name": "Hot Pink",
@@ -4287,7 +4307,8 @@
             "screenshotPreview": "./Jujutsu Kaisen/screenshot_preview.jpg",
             "sourceType": "internal",
             "sortName": "jujutsu kaisen",
-            "searchText": "jujutsu kaisen  sumaiya jujutsu kaisen"
+            "searchText": "jujutsu kaisen  sumaiya jujutsu kaisen",
+            "description": ""
         },
         {
             "name": "JulesVerne",
@@ -4391,7 +4412,8 @@
             "screenshotPreview": "./KiittyCat/screenshot_preview.jpg",
             "sourceType": "internal",
             "sortName": "kiittycat",
-            "searchText": "kiittycat  innoasis y1 kiittycat"
+            "searchText": "kiittycat  innoasis y1 kiittycat",
+            "description": ""
         },
         {
             "name": "KILLLAKILL",
@@ -5608,7 +5630,8 @@
             "screenshotPreview": "./Moths/screenshot_preview.jpg",
             "sourceType": "internal",
             "sortName": "moths",
-            "searchText": "moths  :d moths"
+            "searchText": "moths  :d moths",
+            "description": ""
         },
         {
             "name": "mouldy fridge",
@@ -6002,7 +6025,8 @@
             "screenshotPreview": "./NSQK/screenshot_preview.jpg",
             "sourceType": "internal",
             "sortName": "nsqk",
-            "searchText": "nsqk  pan nsqk"
+            "searchText": "nsqk  pan nsqk",
+            "description": ""
         },
         {
             "name": "oceanic",
@@ -6185,7 +6209,8 @@
             "screenshotPreview": "./orchid!!/screenshot_preview.jpg",
             "sourceType": "internal",
             "sortName": "orchid!!",
-            "searchText": "orchid!!  lana orchid!!"
+            "searchText": "orchid!!  lana orchid!!",
+            "description": ""
         },
         {
             "name": "OURAN HS HOST CLUB",
@@ -6468,7 +6493,8 @@
             "screenshotPreview": "./Pink Melody/screenshot_preview.jpg",
             "sourceType": "internal",
             "sortName": "pink melody",
-            "searchText": "pink melody  _m.ffy_ pink melody"
+            "searchText": "pink melody  _m.ffy_ pink melody",
+            "description": ""
         },
         {
             "name": "pink pixel",
@@ -7140,7 +7166,8 @@
             "screenshotPreview": "./RadioApple fan ship HAZBIN HOTEL/screenshot_preview.jpg",
             "sourceType": "internal",
             "sortName": "radioapple fan ship hazbin hotel",
-            "searchText": "radioapple fan ship hazbin hotel  bonnett lazzell radioapple fan ship hazbin hotel"
+            "searchText": "radioapple fan ship hazbin hotel  bonnett lazzell radioapple fan ship hazbin hotel",
+            "description": ""
         },
         {
             "name": "radiohead",
@@ -7481,7 +7508,8 @@
             "screenshotPreview": "./Sacrier Wakfu Theme/screenshot_preview.jpg",
             "sourceType": "internal",
             "sortName": "sacrier wakfu",
-            "searchText": "sacrier wakfu  epikw0lf sacrier wakfu theme"
+            "searchText": "sacrier wakfu  epikw0lf sacrier wakfu theme",
+            "description": ""
         },
         {
             "name": "Saiki K",
@@ -7699,7 +7727,8 @@
             "screenshotPreview": "./Serenity/screenshot_preview.jpg",
             "sourceType": "internal",
             "sortName": "serenity",
-            "searchText": "serenity  @alex_4133 serenity"
+            "searchText": "serenity  @alex_4133 serenity",
+            "description": ""
         },
         {
             "name": "Seventeeeeeeeeeeen, GO! 💗💙💗💙💗✨✨✨💗💙💗💙💗",
@@ -8427,7 +8456,8 @@
             "screenshotPreview": "./Strawberry/screenshot_preview.jpg",
             "sourceType": "internal",
             "sortName": "strawberry",
-            "searchText": "strawberry  luna strawberry"
+            "searchText": "strawberry  luna strawberry",
+            "description": ""
         },
         {
             "name": "strawberry desert !",
@@ -8893,7 +8923,8 @@
             "screenshotPreview": "./The Body/screenshot_preview.jpg",
             "sourceType": "internal",
             "sortName": "the body",
-            "searchText": "the body  kkim the body"
+            "searchText": "the body  kkim the body",
+            "description": ""
         },
         {
             "name": "The Magnus Archives",
@@ -9615,7 +9646,8 @@
             "screenshotPreview": "./UZI DOORMAN/screenshot_preview.jpg",
             "sourceType": "internal",
             "sortName": "uzi doorman",
-            "searchText": "uzi doorman  um84699 uzi doorman"
+            "searchText": "uzi doorman  um84699 uzi doorman",
+            "description": ""
         },
         {
             "name": "V4 FFlower",
@@ -9699,7 +9731,8 @@
             "screenshotPreview": "./vicorianndoll/screenshot_preview.jpg",
             "sourceType": "internal",
             "sortName": "vicorianndoll",
-            "searchText": "vicorianndoll  puffin7 vicorianndoll"
+            "searchText": "vicorianndoll  puffin7 vicorianndoll",
+            "description": ""
         },
         {
             "name": "Victorian_Doll",
@@ -9780,7 +9813,8 @@
             "screenshotPreview": "./w3ird/screenshot_preview.jpg",
             "sourceType": "internal",
             "sortName": "w3ird",
-            "searchText": "w3ird  aaliyuuuhhhh w3ird"
+            "searchText": "w3ird  aaliyuuuhhhh w3ird",
+            "description": ""
         },
         {
             "name": "Wally Darling",
@@ -10080,7 +10114,8 @@
             "screenshotPreview": "./y2k cheetah print/screenshot_preview.jpg",
             "sourceType": "internal",
             "sortName": "y2k cheetah print",
-            "searchText": "y2k cheetah print  ibby<3 y2k cheetah print https://pinkcheetahprintwallpaper"
+            "searchText": "y2k cheetah print  ibby<3 y2k cheetah print https://pinkcheetahprintwallpaper",
+            "description": ""
         },
         {
             "name": "Y2k Silver Heaven & Hell",
@@ -10428,7 +10463,8 @@
             "screenshotPreview": "./ZOMG - Kokeshi Theme/screenshot_preview.jpg",
             "sourceType": "internal",
             "sortName": "zomg - kokeshi",
-            "searchText": "zomg - kokeshi  kendall916 zomg - kokeshi theme"
+            "searchText": "zomg - kokeshi  kendall916 zomg - kokeshi theme",
+            "description": ""
         },
         {
             "name": "ZOMG - Kokeshi Theme (V2)",
