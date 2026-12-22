@@ -4,7 +4,9 @@
         "author": "emma_dixon",
         "authorUrl": "https://www.reddit.com/r/innioasis/comments/1mt2iw9/new_y1_stock_os_theme_deltarune/",
         "description": "Download the bunlith the witch upstairs theme for Innioasis Y1 & Y2 by emma_dixon and give your player a new look.",
-        "externalDownloadUrl": ""
+        "externalDownloadUrl": "",
+        "reuseAssets": true,
+        "updatedAt": "2026-11-28T19:32:25-05:00"
     },
     "themeCover": "cover1.png",
     "desktopWallpaper": "desktop_mask.png",
@@ -41,11 +43,11 @@
         "fm": "radio.png",
         "bluetooth": "bluetooth.png",
         "settings": "settings.png",
-        "shuffleQuick": "transparent.png",
-        "ebook": "transparent.png",
-        "calendar": "transparent.png",
-        "calculator": "transparent.png",
-        "fileManager": "transparent.png"
+        "shuffleQuick": "1143.png",
+        "ebook": "1144.png",
+        "calendar": "1149.png",
+        "calculator": "1154.png",
+        "fileManager": "1146.png"
     },
     "fileConfig": {
         "folderIcon": "folder.png",

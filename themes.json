@@ -44,7 +44,8 @@
             "sourceType": "internal",
             "sortName": "2000s blue scene kid",
             "searchText": "2000s blue scene kid (update 10/2/26) cute emo blue theme for cool alt people. i've noticed a severe lack of blue themes so this is my contribution i think this is pretty good for my first time ^^ mannyreads14 2000s_blue_scene_kid",
-            "screenshotPreview": "./2000s_Blue_Scene_Kid/screenshot_preview.jpg"
+            "screenshotPreview": "./2000s_Blue_Scene_Kid/screenshot_preview.jpg",
+            "reuseAssets": true
         },
         {
             "name": "2000s fall cozy mall/hotel",
@@ -75,12 +76,13 @@
             "folder": "2000s_Teal_McBling_Baddie",
             "author": "MannyReads14",
             "authorUrl": "https://www.tiktok.com/@candybrobuds7?is_from_webapp=1&sender_device=pc",
-            "description": "(UPDATE 10/2/26) A 2000s McBling theme for the girls who like blue <3 (credit to Aisha Shanaya Wasi's teal y3k for the settings icons).",
+            "description": "(UPDATE 12/06/26) A 2000s McBling theme for the girls who like blue <3 (credit to Aisha Shanaya Wasi's teal y3k for the settings icons). made for the y2",
             "screenshot": "./2000s_Teal_McBling_Baddie/cover.jpg",
             "sourceType": "internal",
             "sortName": "2000s teal mcbling baddie",
-            "searchText": "2000s teal mcbling baddie (update 10/2/26) a 2000s mcbling theme for the girls who like blue <3 (credit to aisha shanaya wasi's teal y3k for the settings icons). mannyreads14 2000s_teal_mcbling_baddie",
-            "screenshotPreview": "./2000s_Teal_McBling_Baddie/screenshot_preview.jpg"
+            "searchText": "2000s teal mcbling baddie (update 12/06/26) a 2000s mcbling theme for the girls who like blue <3 (credit to aisha shanaya wasi's teal y3k for the settings icons). made for the y2 mannyreads14 2000s_teal_mcbling_baddie",
+            "screenshotPreview": "./2000s_Teal_McBling_Baddie/screenshot_preview.jpg",
+            "reuseAssets": false
         },
         {
             "name": "2000’ purple",
@@ -226,12 +228,13 @@
             "folder": "A03_Blue_Space_Jellyfish",
             "author": "MannyReads14",
             "authorUrl": "https://www.tiktok.com/@candybrobuds7?is_from_webapp=1&sender_device=pc",
-            "description": "(UPDATE 10/2/26) Theme based off my fav Ao3 skin <3. The blank icons are intentional ;-;",
+            "description": "(UPDATE 12/06/26) Theme based off my fav Ao3 skin <3. The blank icons are intentional ;-; made for the y2",
             "screenshot": "./A03_Blue_Space_Jellyfish/cover.jpg",
             "sourceType": "internal",
             "sortName": "a03 blue space jellyfish",
-            "searchText": "a03 blue space jellyfish (update 10/2/26) theme based off my fav ao3 skin <3. the blank icons are intentional ;-; mannyreads14 a03_blue_space_jellyfish",
-            "screenshotPreview": "./A03_Blue_Space_Jellyfish/screenshot_preview.jpg"
+            "searchText": "a03 blue space jellyfish (update 12/06/26) theme based off my fav ao3 skin <3. the blank icons are intentional ;-; made for the y2 mannyreads14 a03_blue_space_jellyfish",
+            "screenshotPreview": "./A03_Blue_Space_Jellyfish/screenshot_preview.jpg",
+            "reuseAssets": true
         },
         {
             "name": "A(ero)OBA",
@@ -835,7 +838,7 @@
             "screenshotPreview": "./Attack_on_Titan/screenshot_preview.jpg"
         },
         {
-            "name": "autumn",
+            "name": "Autumn",
             "folder": "autumn",
             "author": "noorie!",
             "description": "gilmore girl autumn vibe !!",
@@ -1052,7 +1055,8 @@
             "sourceType": "internal",
             "sortName": "beep glorp",
             "searchText": "beep glorp weird stuff idk inbredbread beep_glorp",
-            "screenshotPreview": "./BEEP_GLORP/screenshot_preview.jpg"
+            "screenshotPreview": "./BEEP_GLORP/screenshot_preview.jpg",
+            "reuseAssets": true
         },
         {
             "name": "Beetle",
@@ -1522,7 +1526,8 @@
             "sourceType": "internal",
             "sortName": "bunlith the witch upstairs",
             "searchText": "bunlith the witch upstairs  emma_dixon bunlith_the_witch_upstairs",
-            "screenshotPreview": "./bunlith_the_witch_upstairs/screenshot_preview.jpg"
+            "screenshotPreview": "./bunlith_the_witch_upstairs/screenshot_preview.jpg",
+            "reuseAssets": true
         },
         {
             "name": "byler",
@@ -1708,7 +1713,8 @@
             "sourceType": "internal",
             "sortName": "chromatic angel",
             "searchText": "chromatic angel cyber chrome theme. error99999 chromatic_angel",
-            "screenshotPreview": "./Chromatic_Angel/screenshot_preview.jpg"
+            "screenshotPreview": "./Chromatic_Angel/screenshot_preview.jpg",
+            "reuseAssets": true
         },
         {
             "name": "cinnamondy1 on Tiktok",
@@ -2938,7 +2944,8 @@
             "searchText": "flowers!! 2 just tweaked someone elses design for myself brownie flowers",
             "authorUrl": "",
             "externalDownloadUrl": "",
-            "screenshotPreview": "./FLOWERS/screenshot_preview.jpg"
+            "screenshotPreview": "./FLOWERS/screenshot_preview.jpg",
+            "reuseAssets": false
         },
         {
             "name": "FLOWERZ",
@@ -3286,7 +3293,8 @@
             "authorUrl": "https://www.reddit.com/u/Infinite_Painter_497",
             "description": "A hello kitty aesthetic for the y2k girly",
             "screenshot": "./Girlypop/cover.jpg",
-            "screenshotPreview": "./Girlypop/screenshot_preview.jpg"
+            "screenshotPreview": "./Girlypop/screenshot_preview.jpg",
+            "reuseAssets": true
         },
         {
             "name": "myGlacier National Park",
@@ -3778,13 +3786,14 @@
         {
             "name": "Hellsing Ult",
             "folder": "Hellsing_Ult",
-            "author": "Swagtastical the attractive",
+            "author": "Swagtastical the Attractive",
             "description": "First time ever creating a theme so it lowkirkenuinely kinda sucks but its ok because idgaf.",
             "screenshot": "./Hellsing_Ult/cover.jpg",
             "sourceType": "internal",
             "sortName": "hellsing ult",
             "searchText": "hellsing ult first time ever creating a theme so it lowkirkenuinely kinda sucks but its ok because idgaf. swagtastical the attractive hellsing_ult",
-            "screenshotPreview": "./Hellsing_Ult/screenshot_preview.jpg"
+            "screenshotPreview": "./Hellsing_Ult/screenshot_preview.jpg",
+            "reuseAssets": true
         },
         {
             "name": "Hogwarts (Night)",
@@ -6133,15 +6142,16 @@
             "screenshotPreview": "./Olympic_National_Park/screenshot_preview.jpg"
         },
         {
-            "name": "OMORI-LAST RESORT",
+            "name": "OMORI_LAST RESORT",
             "folder": "OMORI-LAST_RESORT",
             "author": "trashboat",
-            "description": "Omori Last Resort inspired theme. Made with Y2 structure in mind. Lots of sharks!",
+            "description": "Updated Omori Last Resort.",
             "screenshot": "./OMORI-LAST_RESORT/cover.jpg",
             "sourceType": "internal",
-            "sortName": "omori-last resort",
-            "searchText": "omori-last resort omori last resort inspired theme. made with y2 structure in mind. lots of sharks! trashboat omori-last_resort",
-            "screenshotPreview": "./OMORI-LAST_RESORT/screenshot_preview.jpg"
+            "sortName": "omori_last resort",
+            "searchText": "omori_last resort updated omori last resort. trashboat omori-last_resort",
+            "screenshotPreview": "./OMORI-LAST_RESORT/screenshot_preview.jpg",
+            "reuseAssets": true
         },
         {
             "name": "One piece",
@@ -8821,14 +8831,14 @@
             "name": "Teal Beatles",
             "folder": "Teal Beatles",
             "author": "giantpileofspaghetti",
-            "description": "Beatles theme based on the 2000s Teal theme. Not too many changes: different wallpaper, fixed some text color issues, fixed dialogues, removed home screen icons. Made with the teal player in mind. I made this for myself but you might as well use it too. If you'd like to use a different wallpaper, remember that this one has the top bar as part of the wallpaper as well as the overlay",
+            "description": "Beatles theme based on the 2000s Teal theme. Not too many changes: different wallpaper, fixed some text color issues, fixed dialogues, removed home screen icons, added status bar icons Made with the teal player in mind. I made this for myself but you might as well use it too. If you'd like to use a different wallpaper, remember that this one has the top bar as part of the wallpaper as well as the overlay",
             "reuseAssets": true,
             "submittedAt": "2026-12-20T10:44:22+03:00",
             "screenshot": "./Teal Beatles/cover.jpg",
             "screenshotPreview": "./Teal Beatles/screenshot_preview.jpg",
             "sourceType": "internal",
             "sortName": "teal beatles",
-            "searchText": "teal beatles beatles theme based on the 2000s teal theme. not too many changes: different wallpaper, fixed some text color issues, fixed dialogues, removed home screen icons. made with the teal player in mind. i made this for myself but you might as well use it too. if you'd like to use a different wallpaper, remember that this one has the top bar as part of the wallpaper as well as the overlay giantpileofspaghetti teal beatles"
+            "searchText": "teal beatles beatles theme based on the 2000s teal theme. not too many changes: different wallpaper, fixed some text color issues, fixed dialogues, removed home screen icons, added status bar icons made with the teal player in mind. i made this for myself but you might as well use it too. if you'd like to use a different wallpaper, remember that this one has the top bar as part of the wallpaper as well as the overlay giantpileofspaghetti teal beatles"
         },
         {
             "name": "Teal Beatles (true teal edition)",

@@ -4,7 +4,9 @@
         "author": "u/Infinite_Painter_497",
         "authorUrl": "https://www.reddit.com/u/Infinite_Painter_497",
         "description": "A hello kitty aesthetic for the y2k girly",
-        "externalDownloadUrl": ""
+        "externalDownloadUrl": "",
+        "reuseAssets": true,
+        "updatedAt": "2026-12-18T18:43:05+01:00"
     },
     "themeCover": "gregcover.png",
     "desktopWallpaper": "gregios4.png",
@@ -44,11 +46,11 @@
         "ebook": "transparent.png",
         "calendar": "transparent.png",
         "calculator": "transparent.png",
-        "fileManager": "transparent.png"
+        "fileManager": "Sans titre 34_20261217191344.png"
     },
     "fileConfig": {
-        "folderIcon": "transparent.png",
-        "musicIcon": "transparent.png"
+        "folderIcon": "folder.png",
+        "musicIcon": "music_file.png"
     },
     "settingConfig": {
         "shutdown": "Shutdown@1x.png",
@@ -128,11 +130,11 @@
         "pause": "gregpause.png",
         "fmPlaying": "transparent.png",
         "stop": "gregstop.png",
-        "blConnected": "transparent.png",
-        "blConnecting": "transparent.png",
-        "blDisconnected": "transparent.png",
-        "headsetWithMic": "transparent.png",
-        "headsetWithoutMic": "transparent.png",
+        "blConnected": "Sans titre 33_20261217181927.png",
+        "blConnecting": "Sans titre 33_20261217182032.png",
+        "blDisconnected": "458DAA38-D88F-49AF-86B2-08F91C6A92E6.png",
+        "headsetWithMic": "Sans titre 35_20261217201414.png",
+        "headsetWithoutMic": "Sans titre 35_20261217201039.png",
         "battery": [
             "gregbattery.001.png",
             "gregbattery.002.png",
