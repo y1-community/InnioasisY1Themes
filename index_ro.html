@@ -2521,10 +2521,9 @@
                 if (visible) matched.push(card);
             }
 
-            const newestScore = (card) =>
-                cardMetric(card, 'data-downloads') +
-                cardMetric(card, 'data-rating-count') +
-                cardMetric(card, 'data-views');
+            /* Dates carry the uploader's UTC offset, so compare instants, not text.
+               Themes from before dates were stored score 0 and follow the dated ones. */
+            const submittedTime = (card) => Date.parse(card.getAttribute('data-submitted-at') || '') || 0;
             const bestScore = (card) =>
                 cardMetric(card, 'data-downloads') +
                 cardMetric(card, 'data-views');
@@ -2536,7 +2535,7 @@
                 const authorB = String(b.getAttribute('data-author') || '');
                 if (sortV === 'newest') {
                     return (
-                        newestScore(a) - newestScore(b) ||
+                        submittedTime(b) - submittedTime(a) ||
                         cardMetric(a, 'data-downloads') - cardMetric(b, 'data-downloads') ||
                         cardMetric(a, 'data-views') - cardMetric(b, 'data-views') ||
                         compareThemeTitles(nameA, nameB)
@@ -5277,6 +5276,7 @@
                     : externalDownloadUrl;
             const hasExternalDownload = !!effectiveExternalDownloadUrl;
             c.setAttribute('data-name', safeText(theme.name || folderPath));
+            c.setAttribute('data-submitted-at', safeText(theme.submittedAt || ''));
             c.setAttribute('data-author', safeText(theme.author || ''));
             c.setAttribute('data-source', String(theme.sourceType || 'internal').toLowerCase());
             c.setAttribute(

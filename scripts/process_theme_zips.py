@@ -29,6 +29,7 @@ import os
 import re
 import shutil
 import tempfile
+from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 from typing import Any
 import zipfile
@@ -592,6 +593,33 @@ def _config_impersonates_other_author(
     return False
 
 
+def _stamp_new_theme(dest: Path, meta: dict[str, Any], *, title: str = "") -> None:
+    """Record when a new theme was submitted; the gallery's Newest sort depends on it.
+
+    The uploader's clock is trusted unless it is unreadable or ahead of ours, which
+    would pin the theme to the top. ``title`` replaces a title left over from the
+    theme this one was remixed from.
+    """
+    cfg_path = dest / "config.json"
+    data = _read_json(cfg_path)
+    info = data.get("theme_info") if data else None
+    if not isinstance(info, dict):
+        return
+    now = datetime.now(timezone.utc)
+    stamp = str(meta.get("clientSubmittedAt") or info.get("submittedAt") or "").strip()
+    try:
+        when = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+        when = when if when.tzinfo else when.replace(tzinfo=timezone.utc)
+    except ValueError:
+        when = None
+    if when is None or when > now:
+        stamp = now.isoformat(timespec="seconds")
+    info["submittedAt"] = stamp
+    if title:
+        info["title"] = title
+    cfg_path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
 def _rewrite_theme_author(dest: Path, credit: str) -> bool:
     """Set theme_info/source_info author to ``credit`` on the theme and its variants."""
     if not credit:
@@ -639,6 +667,9 @@ def _process_root_zip_bundle(
     ]
     if any("/" in n for n in inner_names):
         logs.append("Bundle paths include subfolders; each .zip member is still processed by full path.")
+    if len(inner_names) > 1:
+        # One sidecar title cannot name several themes.
+        upload_meta = {**(upload_meta or {}), "themeTitle": ""}
     for inner in inner_names:
         try:
             buf = outer.read(inner)
@@ -911,6 +942,13 @@ def _process_zip(
                             )
                     except Exception as exc:
                         logs.append(f"WARNING: Could not rewrite author for {dest_name}/: {exc}")
+                if not planned["overwrite"]:
+                    remix_title = str(upload_meta.get("themeTitle") or "").strip()
+                    _stamp_new_theme(
+                        REPO_ROOT / dest_name,
+                        upload_meta,
+                        title=remix_title if planned.get("rewrite_author") and len(extraction_plan) == 1 else "",
+                    )
                 try:
                     if fill_theme_folder(REPO_ROOT / dest_name):
                         logs.append(f"Legacy OS config backfill applied in {dest_name}/.")

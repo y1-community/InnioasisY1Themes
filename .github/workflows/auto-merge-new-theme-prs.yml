@@ -28,10 +28,16 @@
 # Concurrency is per PR (cancel in-flight) so rapid pushes do not stack duplicate merge attempts.
 # Git pushes to main are serialized by theme-ingest-and-sync / generate-sitemap / manual sync (theme-publish-main).
 
+# Trigger: plain `pull_request`. GitHub stopped starting `pull_request_target` runs on
+# public repositories by default in December 2026, so every run ended in startup_failure
+# and new themes piled up unmerged. The uploader pushes its branches to this repository,
+# which gives `pull_request` the write token it needs. Fork PRs get a read-only token and
+# are skipped here; a maintainer merges those. Scripts always come from the base branch.
+
 name: Auto Merge New Theme PRs
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
@@ -44,12 +50,13 @@ concurrency:
 
 jobs:
   validate-and-merge:
-    if: ${{ github.event.pull_request.draft == false && !startsWith(github.event.pull_request.title, '[Removal]') }}
+    if: ${{ github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository && !startsWith(github.event.pull_request.title, '[Removal]') }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout base repository
         uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.pull_request.base.ref }}
           fetch-depth: 0
 
       - name: Set up Python
@@ -65,7 +72,7 @@ jobs:
         id: validate
         run: |
           set -eo pipefail
-          python scripts/validate_theme_pr.py "${{ github.event.pull_request.base.sha }}" "pr-head" | tee /tmp/theme_pr_validate.txt
+          python scripts/validate_theme_pr.py HEAD "pr-head" | tee /tmp/theme_pr_validate.txt
           if grep -qx 'THEME_PR_AUTO_MERGE_ALLOWED=1' /tmp/theme_pr_validate.txt; then
             echo "auto_merge_allowed=true" >> "$GITHUB_OUTPUT"
           else
@@ -215,6 +222,13 @@ jobs:
               "_After merge to `main`, theme ingest and sync still runs on the default branch._"
             ].join("\n");
             await github.rest.issues.createComment({ owner, repo, issue_number: pull_number, body });
+
+            // The review queue should hold only [Update] and [Removal] PRs, so label a
+            // "new" upload that would really replace a live theme as the update it is.
+            const title = context.payload.pull_request.title;
+            if (/this package is an update/.test(details) && !title.startsWith("[")) {
+              await github.rest.pulls.update({ owner, repo, pull_number, title: `[Update] ${title}` });
+            }
 
   notify-validation-failed:
     needs: validate-and-merge
