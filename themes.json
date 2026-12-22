@@ -691,6 +691,18 @@
             "screenshotPreview": "./Animal_Jam_Classic/screenshot_preview.jpg"
         },
         {
+            "name": "Anime Galaxy",
+            "folder": "Anime Galaxy",
+            "author": "Zalto",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-23T00:39:35+01:00",
+            "screenshot": "./Anime Galaxy/cover.jpg",
+            "screenshotPreview": "./Anime Galaxy/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "anime galaxy",
+            "searchText": "anime galaxy  zalto anime galaxy"
+        },
+        {
             "name": "ANIMECORE!!! eye strain/glitch effect/animecore/webcore",
             "folder": "ANIMECORE__eye_strain_glitch_effect_animecore_webcore",
             "author": "me",
