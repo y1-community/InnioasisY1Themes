@@ -135,3 +135,14 @@ def test_missing_or_future_submission_date_becomes_now(tmp_path) -> None:
     for meta in ({}, {"clientSubmittedAt": "2999-01-01T00:00:00Z"}, {"clientSubmittedAt": "soon"}):
         stamp = datetime.fromisoformat(_stamped(tmp_path, {"title": "T"}, meta)["submittedAt"])
         assert abs((datetime.now(timezone.utc) - stamp).total_seconds()) < 60
+
+
+def test_update_keeps_live_art_its_zip_left_out(tmp_path) -> None:
+    config = {"statusConfig": {"battery": ["b1.png", "b2.png"]}, "homePageConfig": {"music": "new.png"}}
+    (tmp_path / "config.json").write_text(json.dumps(config), encoding="utf-8")
+    (tmp_path / "b2.png").write_bytes(b"from the update")
+    previous = {"b1.png": b"live", "b2.png": b"live", "unused.png": b"live"}
+    assert ptz._restore_referenced_art(tmp_path, previous) == ["b1.png"]
+    assert (tmp_path / "b1.png").read_bytes() == b"live"
+    assert (tmp_path / "b2.png").read_bytes() == b"from the update"
+    assert not (tmp_path / "unused.png").exists()

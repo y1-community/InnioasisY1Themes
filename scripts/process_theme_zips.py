@@ -593,6 +593,20 @@ def _config_impersonates_other_author(
     return False
 
 
+def _restore_referenced_art(dest: Path, previous: dict[str, bytes]) -> list[str]:
+    """Put back images an update's config names but its zip left out.
+
+    Studio exports skip art referenced from lists (the battery icons), and the
+    backfill would then blank those slots for good.
+    """
+    restored: list[str] = []
+    for value in _iter_values(_read_json(dest / "config.json") or {}):
+        if isinstance(value, str) and value in previous and not (dest / value).exists():
+            (dest / value).write_bytes(previous[value])
+            restored.append(value)
+    return restored
+
+
 def _stamp_new_theme(dest: Path, meta: dict[str, Any], *, title: str = "") -> None:
     """Record when a new theme was submitted; the gallery's Newest sort depends on it.
 
@@ -907,9 +921,15 @@ def _process_zip(
                 )
                 extracted_any = True
                 continue
+            previous: dict[str, bytes] = {}
             if planned["overwrite"] and dest_path.exists():
                 try:
                     if dest_path.is_dir():
+                        previous = {
+                            item.name: item.read_bytes()
+                            for item in dest_path.iterdir()
+                            if item.is_file() and _looks_like_image(item.name)
+                        }
                         shutil.rmtree(dest_path)
                     else:
                         dest_path.unlink()
@@ -932,6 +952,9 @@ def _process_zip(
             logs.append(msg)
             if ok:
                 extracted_any = True
+                restored = _restore_referenced_art(REPO_ROOT / dest_name, previous)
+                if restored:
+                    logs.append(f"Kept existing art missing from the update: {', '.join(restored)}")
                 logs.extend(_validate_extracted_screenshots(REPO_ROOT / dest_name))
                 if planned.get("rewrite_author") and planned.get("credit"):
                     try:
