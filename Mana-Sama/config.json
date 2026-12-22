@@ -6,7 +6,7 @@
         "description": "Mana Sama from Malice Mizer theme",
         "externalDownloadUrl": "",
         "reuseAssets": true,
-        "submittedAt": "2026-12-11T17:46:29-08:00"
+        "submittedAt": "2026-12-11T17:36:05-08:00"
     },
     "themeCover": "Cover.png",
     "desktopWallpaper": "Background1.png",
@@ -14,7 +14,7 @@
     "fontFamily": "Font.ttf",
     "desktopMask": "transparent.png",
     "itemConfig": {
-        "itemTextColor": "#564c85",
+        "itemTextColor": "#423875",
         "itemSelectedTextColor": "#673271",
         "itemSelectedBackground": "ItemSelect.png",
         "itemBackground": "transparent.png",
@@ -30,7 +30,7 @@
     "menuConfig": {
         "menuBackgroundColor": "#361d7c",
         "menuItemBackground": "transparent.png",
-        "menuItemTextColor": "#4240a0",
+        "menuItemTextColor": "#361d7c",
         "menuItemSelectedBackground": "ItemSelect.png",
         "menuItemSelectedTextColor": "#673271"
     },
