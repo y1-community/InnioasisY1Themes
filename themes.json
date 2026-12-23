@@ -4600,6 +4600,20 @@
             "screenshotPreview": "./Lain-ish/screenshot_preview.jpg"
         },
         {
+            "name": "lana del rey",
+            "folder": "lana del rey",
+            "author": "orzial",
+            "authorUrl": "https://twitter.com/xcxpari",
+            "description": "pink soft coquette lana",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-23T00:40:14-05:00",
+            "screenshot": "./lana del rey/cover.jpg",
+            "screenshotPreview": "./lana del rey/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "lana del rey",
+            "searchText": "lana del rey pink soft coquette lana orzial lana del rey"
+        },
+        {
             "name": "Lana Del Rey Edition",
             "folder": "Lana_Del_Rey_Edition",
             "author": "Shaltenpopz",
