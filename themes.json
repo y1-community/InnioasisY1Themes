@@ -1857,6 +1857,20 @@
             "screenshotPreview": "./CITYSTAR_NO_ICONS/screenshot_preview.jpg"
         },
         {
+            "name": "clairo bw",
+            "folder": "clairo bw",
+            "author": "orzial",
+            "authorUrl": "https://twitter.com/xcxpari",
+            "description": "black and white clairo theme! <3",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-23T18:40:08-05:00",
+            "screenshot": "./clairo bw/cover.jpg",
+            "screenshotPreview": "./clairo bw/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "clairo bw",
+            "searchText": "clairo bw black and white clairo theme! <3 orzial clairo bw"
+        },
+        {
             "name": "Classic",
             "folder": "Classic",
             "author": "Innioasis",
@@ -4261,7 +4275,8 @@
             "screenshotPreview": "./izatkm/screenshot_preview.jpg",
             "sourceType": "internal",
             "sortName": "izatkm",
-            "searchText": "izatkm  gigitqm izatkm"
+            "searchText": "izatkm  gigitqm izatkm",
+            "description": ""
         },
         {
             "name": "Jessie the Yodeling Cowgirl",
