@@ -8891,6 +8891,20 @@
             "screenshotPreview": "./Teal_Y3k_Girl/screenshot_preview.jpg"
         },
         {
+            "name": "tealness",
+            "folder": "tealness",
+            "author": "orzial",
+            "authorUrl": "https://twitter.com/xcxpari",
+            "description": "⋆.˚",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-22T22:39:31-05:00",
+            "screenshot": "./tealness/cover.jpg",
+            "screenshotPreview": "./tealness/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "tealness",
+            "searchText": "tealness ⋆.˚ orzial tealness"
+        },
+        {
             "name": "Team Fortress 2",
             "folder": "Team_Fortress_2",
             "author": "Milla B.",
