@@ -6082,6 +6082,22 @@
             "screenshotPreview": "./Nokia/screenshot_preview.jpg"
         },
         {
+            "name": "Normelle Theme- Deltarune",
+            "folder": "Normelle Theme- Deltarune",
+            "author": "cwardthe",
+            "description": "rudimentary first look @ a noelle-themed theme! this one obviously focuses on normal-route noelle, minus the global background wink wink",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-23T18:41:55-06:00",
+            "screenshot": "./Normelle Theme- Deltarune/cover.jpg",
+            "screenshotPreview": "./Normelle Theme- Deltarune/screenshot_preview.jpg",
+            "variantFolders": [
+                "ipod"
+            ],
+            "sourceType": "internal",
+            "sortName": "normelle theme- deltarune",
+            "searchText": "normelle theme- deltarune rudimentary first look @ a noelle-themed theme! this one obviously focuses on normal-route noelle, minus the global background wink wink cwardthe normelle theme- deltarune"
+        },
+        {
             "name": "nostalgic kitties",
             "folder": "nostalgic_kitties",
             "author": "Ricklover187",
