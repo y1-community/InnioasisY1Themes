@@ -6423,6 +6423,19 @@
             "screenshotPreview": "./P1Harmony/screenshot_preview.jpg"
         },
         {
+            "name": "Paint XP",
+            "folder": "Paint_XP",
+            "author": "PancakesOfLove",
+            "description": "Early-2000s desktop with a little Paint window, pixel font and glossy icons. Icons: Crystal by Everaldo Coelho (LGPL), some modified.",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-24T11:41:36-05:00",
+            "screenshot": "./Paint_XP/cover.jpg",
+            "screenshotPreview": "./Paint_XP/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "paint xp",
+            "searchText": "paint xp early-2000s desktop with a little paint window, pixel font and glossy icons. icons: crystal by everaldo coelho (lgpl), some modified. pancakesoflove paint_xp"
+        },
+        {
             "name": "PanterA",
             "folder": "PanterA",
             "author": "MetallicMadness",
