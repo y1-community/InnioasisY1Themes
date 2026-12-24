@@ -6,7 +6,8 @@
         "description": "black and white clairo theme! <3",
         "externalDownloadUrl": "",
         "reuseAssets": true,
-        "submittedAt": "2026-12-23T18:40:08-05:00"
+        "submittedAt": "2026-12-23T18:40:08-05:00",
+        "updatedAt": "2026-12-23T21:52:49-05:00"
     },
     "themeCover": "cover.png",
     "desktopWallpaper": "desktop_wallpaper.png",
@@ -85,7 +86,7 @@
         "keyToneOff": "Key tone_off@1x.png",
         "keyVibrationOn": "Key vibration_on@1x.png",
         "keyVibrationOff": "Key vibration_off@1x.png",
-        "wallpaper": "Wallpaper@1x.png",
+        "wallpaper": "transparent.png",
         "backlight_10": "transparent.png",
         "backlight_15": "transparent.png",
         "backlight_30": "transparent.png",
