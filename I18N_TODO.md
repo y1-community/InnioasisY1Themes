@@ -10,6 +10,11 @@ Read `I18N.md` first. Claim a line with your name before starting.
   `.github/workflows/check-i18n-catalogs.yml`. Placeholder, URL, and code-token
   mismatches repaired. Theme Studio shell filled for bn, ms, fil, and the
   missing pt-BR keys. Theme folders were not edited.
+- [housekeeping] Batch 2 (2026-12-24): gallery chrome, navigation, analytics
+  and privacy modals, upload review sentences, and the privacy page filled for
+  bn, ms, and fil. Reviewed copy is `i18n/reviewed/gallery-chrome.json`. Small
+  matching gaps filled in pt-BR and a few other launch catalogs. Checker still
+  reports 0 mismatches. Theme folders were not edited.
 - [Buffy] Runtime mirrored from the Updater repo and loaded on the gallery pages
   (and on theme pages, so the dock and picker work everywhere).
 - [Buffy] Language control added to the bottom dock (`data-locale-open`).

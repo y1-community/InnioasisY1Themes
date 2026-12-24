@@ -3,7 +3,7 @@
 Ordered for the next localisation passes. Nothing here is a behaviour change
 to theme validation, upload, submission, auto-merge, or the gallery runtime.
 
-## Done in this pass
+## Done in Batch 1
 
 - Coverage checker `scripts/i18n/check_catalogs.py` and the read-only workflow
   `.github/workflows/check-i18n-catalogs.yml`.
@@ -17,14 +17,36 @@ to theme validation, upload, submission, auto-merge, or the gallery runtime.
   "Ready", "open from this device").
 - German **Paste** in the Studio shell is **Einfügen**. It was the English word.
 
-## P1 — thin launch catalogs beyond the Studio shell
+## Done in Batch 2
 
-`bn`, `ms`, and `fil` are still the thin launch catalogs (about 21%, 20%, and
-18% of `i18n/strings/en.json`, against about 25–28% for German, French,
-Japanese, and the others). The Studio shell was the coherent missing set.
-They are still about 1,400 source keys behind German. The next batch should
-read the current gallery chrome and upload/install sentences, not the long
-tail of theme titles.
+- Rechecked catalogs on current `main`. The checker reported **0** placeholder,
+  URL, markup, or syntax mismatches before this pass, and **0** after it.
+- Filled live gallery chrome, navigation, analytics/privacy modals, upload
+  review sentences, report-theme copy, and the privacy page for `bn`, `ms`,
+  and `fil`. Reviewed copy is in `i18n/reviewed/gallery-chrome.json`. Catalogs
+  were updated only where the key was missing or still English.
+- Small gaps in those same strings: `pt-BR` received 32 keys already present
+  in other launch catalogs; `da`, `fi`, and `no` received accent-colour and
+  firmware-browse labels; several launch catalogs received `Search themes...`
+  and `Install steps`.
+- Creator theme titles and the long tail of theme listings were not translated.
+
+## P1 — thin launch catalogs beyond this gallery batch
+
+`bn`, `ms`, and `fil` are still the thin launch catalogs (19.36%, 18.35%, and
+16.59% of the current 20,628 source strings, against about 23–25% for German,
+French, Japanese, and the others). This batch closed the high-visibility
+gallery, modal, upload, and privacy gap that the other launch languages
+already covered. They are still behind German by roughly 1,300 source keys.
+
+Leftover Theme Studio sentences that sit outside `studio-shell.json` are still
+missing in `bn`, `ms`, and `fil`. So are SEO keyword dumps. Neither is the
+live gallery chrome.
+
+The how-to-install, `install-themes.html`, and `y1-skins.html` guides are
+missing in **every** launch catalog, including German and Japanese. That is a
+shared install-copy gap, not a thin-catalog gap. Translate those pages for
+the launch set together.
 
 16 of the 116 Studio strings are not in `en.json` at all (the extract is
 behind the worklist). They are in the catalogs now, because the runtime looks
@@ -32,9 +54,10 @@ up the exact text node. Re-extract before treating `en.json` as complete.
 
 ## P1 — the long tail
 
-11 of 275 catalogs cover under 1% of the 18,524 source strings. Another 12
-are between 1% and 5%. 141 catalogs are at 7% or more: that band is the
-shared shell, not a finished translation of the gallery.
+11 of 275 catalogs cover under 1% of the 20,628 source strings. Another 14
+are between 1% and 5%. 214 catalogs sit between 5% and 7%: that band is the
+shared shell after the source list grew, not a finished translation of the
+gallery. 36 catalogs are at 7% or more.
 `scripts/i18n/translate.py` is already the incremental job for it
 (`.github/workflows/update-translations.yml`). Hand-translating that list is
 not a reviewable batch.
@@ -86,6 +109,7 @@ except French "contributions" and Dutch "week", which are the same word.
 zh-CN "Running Costs" is 运营成本 in the catalog and 运营开支 in the bundle).
 `scripts/i18n/seed_catalogs.py` overwrites a catalog value whenever the
 bundle differs. Do not run it as a cleanup. Reconcile one language at a time.
+`gallery-chrome.json` was applied by hand for that reason.
 
 ## P2 — English variants and cognates
 
