@@ -75,7 +75,129 @@
             "sourceType": "internal",
             "sortName": "alucard",
             "searchText": "alucard vampires u/sam alucard",
+<<<<<<< HEAD
             "screenshot": "./Alucard/Cover.png"
+=======
+            "screenshot": "./Alucard/cover.jpg",
+            "screenshotPreview": "./Alucard/screenshot_preview.jpg"
+        },
+        {
+            "name": "Alucard Hellsing ult",
+            "folder": "Alucard_Hellsing_ult",
+            "author": "goodsoup45",
+            "authorUrl": "https://www.reddit.com/u/goodsoup45/s/YIWgMLiCr4",
+            "description": "Hellsing theme     dis my first time idk how to do dis.(home menu icons and dialogue background Credit: u/Sipped           u/_Adusik_gaV_            )",
+            "screenshot": "./Alucard_Hellsing_ult/cover.jpg",
+            "sourceType": "internal",
+            "sortName": "alucard hellsing ult",
+            "searchText": "alucard hellsing ult hellsing theme     dis my first time idk how to do dis.(home menu icons and dialogue background credit: u/sipped           u/_adusik_gav_            ) goodsoup45 alucard_hellsing_ult",
+            "screenshotPreview": "./Alucard_Hellsing_ult/screenshot_preview.jpg"
+        },
+        {
+            "name": "Amy Rose tema",
+            "folder": "Amy_Rose_tema",
+            "author": "Dimoti",
+            "description": "Amy Rose theme",
+            "screenshot": "./Amy_Rose_tema/cover.jpg",
+            "sourceType": "internal",
+            "sortName": "amy rose tema",
+            "searchText": "amy rose tema amy rose theme dimoti amy_rose_tema",
+            "screenshotPreview": "./Amy_Rose_tema/screenshot_preview.jpg"
+        },
+        {
+            "name": "Android",
+            "folder": "Android_robertpuggle",
+            "author": "Robertpuggle",
+            "description": "Simple Android theme.",
+            "screenshot": "./Android_robertpuggle/cover.jpg",
+            "sourceType": "internal",
+            "sortName": "android",
+            "searchText": "android simple android theme. robertpuggle android_robertpuggle",
+            "screenshotPreview": "./Android_robertpuggle/screenshot_preview.jpg"
+        },
+        {
+            "name": "angel",
+            "folder": "angel",
+            "author": "m9rtvx",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-07T11:36:45+01:00",
+            "screenshot": "./angel/cover.jpg",
+            "screenshotPreview": "./angel/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "angel",
+            "searchText": "angel  m9rtvx angel",
+            "description": ""
+        },
+        {
+            "name": "angel",
+            "folder": "angel_lluhhvr",
+            "author": "lluhhvr",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-18T19:49:55-08:00",
+            "screenshot": "./angel_lluhhvr/cover.jpg",
+            "screenshotPreview": "./angel_lluhhvr/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "angel",
+            "searchText": "angel  lluhhvr angel_lluhhvr",
+            "description": ""
+        },
+        {
+            "name": "angel pink",
+            "folder": "angel_pink",
+            "author": "feedmysoul",
+            "description": "",
+            "screenshot": "./angel_pink/cover.jpg",
+            "sourceType": "internal",
+            "sortName": "angel pink",
+            "searchText": "angel pink  feedmysoul angel_pink",
+            "screenshotPreview": "./angel_pink/screenshot_preview.jpg"
+        },
+        {
+            "name": "Angelic",
+            "folder": "Angelic",
+            "author": "hailes",
+            "description": "",
+            "externalDownloadUrl": "https://drive.google.com/drive/folders/14deBuoQmPI9jSR0ymvyy-rRqmKx8M6dC?usp=sharing",
+            "screenshot": "./Angelic/cover.jpg",
+            "sourceType": "internal",
+            "sortName": "angelic",
+            "searchText": "angelic  hailes angelic https://drive.google.com/drive/folders/14debuoqmpi9jsr0ymvyy-rrqmkx8m6dc?usp=sharing",
+            "screenshotPreview": "./Angelic/screenshot_preview.jpg"
+        },
+        {
+            "name": "Anglecore",
+            "folder": "Anglecore",
+            "author": "Abii",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-23T20:45:07-06:00",
+            "screenshot": "./Anglecore/cover.jpg",
+            "screenshotPreview": "./Anglecore/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "anglecore",
+            "searchText": "anglecore  abii anglecore"
+        },
+        {
+            "name": "Angry Birds Theme (Y2)",
+            "folder": "Angry Birds Theme (Y2)",
+            "author": "Angrybirdsfan264",
+            "description": "A theme based on the 2009 classic game. There is a status bar issue on the y2 when you use this theme.",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-08T15:40:19-05:00",
+            "screenshot": "./Angry Birds Theme (Y2)/cover.jpg",
+            "screenshotPreview": "./Angry Birds Theme (Y2)/screenshot_preview.jpg",
+            "modelFolders": {
+                "y1": "Models/Y1",
+                "y2": ""
+            },
+            "modelLabels": {
+                "y1": "Y1 (Dark)",
+                "y2": "Y2 (Light Default)"
+            },
+            "defaultModel": "y2",
+            "sourceType": "internal",
+            "sortName": "angry birds theme (y2)",
+            "searchText": "angry birds theme (y2) a theme based on the 2009 classic game. there is a status bar issue on the y2 when you use this theme. angrybirdsfan264 angry birds theme (y2)"
+>>>>>>> 07264d4f26 (Theme ingest: extract zips, sync themes.json, cleanup upload artifacts)
         },
         {
             "name": "Animal Crossing Population Growing",
@@ -88,6 +210,20 @@
             "sourceType": "internal",
             "sortName": "animal crossing population growing",
             "searchText": "animal crossing population growing theme based off the 2001 original animal crossing game. angel_50000 animal_crossing_population_growing https://drive.google.com/drive/folders/14debuoqmpi9jsr0ymvyy-rrqmkx8m6dc?usp=sharing"
+        },
+        {
+            "name": "anyalise",
+            "folder": "anyalise",
+            "author": "orzial",
+            "authorUrl": "https://twitter.com/xcxpari",
+            "description": "anyalise b&w!",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-23T21:44:54-05:00",
+            "screenshot": "./anyalise/cover.jpg",
+            "screenshotPreview": "./anyalise/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "anyalise",
+            "searchText": "anyalise anyalise b&w! orzial anyalise"
         },
         {
             "name": "Apple Music",
@@ -765,8 +901,213 @@
             "searchText": "melodymuncher download the melodymuncher theme for innioasis y1 and personalize your player's look with curated ui assets. innioasis melodymuncher",
             "author": "Innioasis",
             "authorUrl": "https://www.innioasis.com",
+<<<<<<< HEAD
             "description": "Download the MelodyMuncher theme for Innioasis Y1 and personalize your player's look with curated UI assets.",
             "screenshot": "./MelodyMuncher/cover.png"
+=======
+            "description": "Customize your Innioasis Y1 with the MelodyMuncher theme.",
+            "screenshot": "./MelodyMuncher/cover.jpg",
+            "screenshotPreview": "./MelodyMuncher/screenshot_preview.jpg"
+        },
+        {
+            "name": "Melow",
+            "folder": "Melow",
+            "author": "serenity",
+            "description": "",
+            "screenshot": "./Melow/cover.jpg",
+            "sourceType": "internal",
+            "sortName": "melow",
+            "searchText": "melow  serenity melow",
+            "screenshotPreview": "./Melow/screenshot_preview.jpg"
+        },
+        {
+            "name": "meow",
+            "folder": "meow",
+            "author": "shhurrr",
+            "submittedAt": "2026-11-28T17:13:59+03:00",
+            "screenshot": "./meow/cover.jpg",
+            "screenshotPreview": "./meow/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "meow",
+            "searchText": "meow  shhurrr meow",
+            "description": ""
+        },
+        {
+            "name": "Metamy",
+            "folder": "Metamy",
+            "author": "fart",
+            "description": "son I'm crine they make me so happy",
+            "screenshot": "./Metamy/cover.jpg",
+            "sourceType": "internal",
+            "sortName": "metamy",
+            "searchText": "metamy son i'm crine they make me so happy fart metamy",
+            "screenshotPreview": "./Metamy/screenshot_preview.jpg"
+        },
+        {
+            "name": "Mewgenics",
+            "folder": "Mewgenics",
+            "author": "CoolGamingStuff",
+            "authorUrl": "https://www.tumblr.com/coolsketchablestuff",
+            "description": "I LOVE this game and didn't see any themes for it, so I took it upon myself to make one! You can kinda see at what point I got lazy though so I might come back to this in the future to fix the unchanged assets.\n\nIf you make a copy of this and edit it yourself send me a screenshot on tumblr, I'd love to see! :D\n\n(also I'm sorry if something went wrong when uploading, this is my first theme)",
+            "screenshot": "./Mewgenics/cover.jpg",
+            "sourceType": "internal",
+            "sortName": "mewgenics",
+            "searchText": "mewgenics i love this game and didn't see any themes for it, so i took it upon myself to make one! you can kinda see at what point i got lazy though so i might come back to this in the future to fix the unchanged assets.\n\nif you make a copy of this and edit it yourself send me a screenshot on tumblr, i'd love to see! :d\n\n(also i'm sorry if something went wrong when uploading, this is my first theme) coolgamingstuff mewgenics",
+            "screenshotPreview": "./Mewgenics/screenshot_preview.jpg"
+        },
+        {
+            "name": "MF Doom",
+            "folder": "MF_DOOM",
+            "author": "liyaa",
+            "description": "",
+            "screenshot": "./MF_DOOM/cover.jpg",
+            "sourceType": "internal",
+            "sortName": "mf doom",
+            "searchText": "mf doom  liyaa mf_doom",
+            "screenshotPreview": "./MF_DOOM/screenshot_preview.jpg"
+        },
+        {
+            "name": "MGS V",
+            "folder": "MGS_V",
+            "author": "PTCROWZ",
+            "description": "metal gear solid theme i made i hope you enjoy",
+            "screenshot": "./MGS_V/cover.jpg",
+            "sourceType": "internal",
+            "sortName": "mgs v",
+            "searchText": "mgs v metal gear solid theme i made i hope you enjoy ptcrowz mgs_v",
+            "screenshotPreview": "./MGS_V/screenshot_preview.jpg"
+        },
+        {
+            "name": "Michael Jackson",
+            "folder": "Michael_Jackson",
+            "author": "Broooke",
+            "description": "Michael Jackson Theme:)",
+            "screenshot": "./Michael_Jackson/cover.jpg",
+            "sourceType": "internal",
+            "sortName": "michael jackson",
+            "searchText": "michael jackson michael jackson theme:) broooke michael_jackson",
+            "screenshotPreview": "./Michael_Jackson/screenshot_preview.jpg"
+        },
+        {
+            "name": "Midnight Herbarium",
+            "folder": "Midnight_Herbarium",
+            "author": "Rekydox",
+            "description": "A dark botanical Y1 theme",
+            "screenshot": "./Midnight_Herbarium/cover.jpg",
+            "sourceType": "internal",
+            "sortName": "midnight herbarium",
+            "searchText": "midnight herbarium a dark botanical y1 theme rekydox midnight_herbarium",
+            "screenshotPreview": "./Midnight_Herbarium/screenshot_preview.jpg"
+        },
+        {
+            "name": "Miffy",
+            "folder": "Miffy",
+            "author": "Shrita",
+            "description": "A Miffy pastel pink and yellow theme combines the minimalist, iconic lines of Dick Bruna’s classic bunny with a soft, dreamlike color palette. It balances playful warmth with clean, calming design elements.",
+            "screenshot": "./Miffy/cover.jpg",
+            "sourceType": "internal",
+            "sortName": "miffy",
+            "searchText": "miffy a miffy pastel pink and yellow theme combines the minimalist, iconic lines of dick bruna’s classic bunny with a soft, dreamlike color palette. it balances playful warmth with clean, calming design elements. shrita miffy",
+            "screenshotPreview": "./Miffy/screenshot_preview.jpg"
+        },
+        {
+            "name": "miffy+smiski",
+            "folder": "miffy+smiski",
+            "author": "mochimochi",
+            "authorUrl": "https://mochiaestheticblog.wordpress.com/",
+            "description": "An aesthetic light green + light pink (matcha strawberry) theme for ya! My first theme~ Smiski, miffy, and buttons! Couldn't find any aesthetic green and pink themes, so I made this one. Pls enjoy! (I worked so hard on it ;_;)",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-23T21:47:09-05:00",
+            "screenshot": "./miffy+smiski/cover.jpg",
+            "screenshotPreview": "./miffy+smiski/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "miffy+smiski",
+            "searchText": "miffy+smiski an aesthetic light green + light pink (matcha strawberry) theme for ya! my first theme~ smiski, miffy, and buttons! couldn't find any aesthetic green and pink themes, so i made this one. pls enjoy! (i worked so hard on it ;_;) mochimochi miffy+smiski"
+        },
+        {
+            "name": "Miffy Cute",
+            "folder": "Miffy_Cute",
+            "author": "prxncess_stxph",
+            "authorUrl": "https://prxncess-stxph.tumblr.com/",
+            "description": "Made from the default theme, it's my first time creating one and aside from a few icon issues I think it turned out pretty cute and I thought others might like it\n\nI am so upset the preview/cover didn't show its a cute miffy plush image with headphones and the theme is beige, pink, and white. I promise its cutie when you actually look at it!",
+            "screenshot": "./Miffy_Cute/cover.jpg",
+            "sourceType": "internal",
+            "sortName": "miffy cute",
+            "searchText": "miffy cute made from the default theme, it's my first time creating one and aside from a few icon issues i think it turned out pretty cute and i thought others might like it\n\ni am so upset the preview/cover didn't show its a cute miffy plush image with headphones and the theme is beige, pink, and white. i promise its cutie when you actually look at it! prxncess_stxph miffy_cute",
+            "screenshotPreview": "./Miffy_Cute/screenshot_preview.jpg"
+        },
+        {
+            "name": "myMiffy",
+            "folder": "Miffy_mp3li",
+            "author": "mp3li",
+            "authorUrl": "https://www.patreon.com/cw/mp3li",
+            "description": "Requested Miffy theme by mp3li. For other themes, check the Patreon. Before remixing/editing, read the entire license file.",
+            "screenshot": "./Miffy_mp3li/cover.jpg",
+            "sourceType": "internal",
+            "sortName": "mymiffy",
+            "searchText": "mymiffy requested miffy theme by mp3li. for other themes, check the patreon. before remixing/editing, read the entire license file. mp3li miffy_mp3li",
+            "screenshotPreview": "./Miffy_mp3li/screenshot_preview.jpg"
+        },
+        {
+            "name": "Miles Morales",
+            "folder": "Miles_Morales",
+            "author": "hayden :3",
+            "description": "Miles Morales theme",
+            "screenshot": "./Miles_Morales/cover.jpg",
+            "sourceType": "internal",
+            "sortName": "miles morales",
+            "searchText": "miles morales miles morales theme hayden :3 miles_morales",
+            "screenshotPreview": "./Miles_Morales/screenshot_preview.jpg"
+        },
+        {
+            "name": "Classic Millennial (2)",
+            "folder": "Millennial",
+            "author": "u/jmaus2006",
+            "authorUrl": "https://www.github.com/jmaus2006",
+            "description": "A classic theme that takes you back to the 2000's",
+            "screenshot": "./Millennial/cover.jpg",
+            "sourceType": "internal",
+            "sortName": "classic millennial (2)",
+            "searchText": "classic millennial (2) a classic theme that takes you back to the 2000's u/jmaus2006 millennial",
+            "screenshotPreview": "./Millennial/screenshot_preview.jpg"
+        },
+        {
+            "name": "mimemamomy",
+            "folder": "mimemamomy",
+            "author": "sofi",
+            "description": "",
+            "screenshot": "./mimemamomy/cover.jpg",
+            "sourceType": "internal",
+            "sortName": "mimemamomy",
+            "searchText": "mimemamomy  sofi mimemamomy",
+            "screenshotPreview": "./mimemamomy/screenshot_preview.jpg"
+        },
+        {
+            "name": "MINE BAKA",
+            "folder": "MINE BAKA",
+            "author": ":D",
+            "reuseAssets": true,
+            "submittedAt": "2026-11-29T00:28:06-05:00",
+            "screenshot": "./MINE BAKA/cover.jpg",
+            "screenshotPreview": "./MINE BAKA/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "mine baka",
+            "searchText": "mine baka  :d mine baka",
+            "description": ""
+        },
+        {
+            "name": "MINE BAKA123",
+            "folder": "MINE BAKA123",
+            "author": ":D smile infection",
+            "description": "please exept fast",
+            "reuseAssets": true,
+            "submittedAt": "2026-11-29T01:28:03-05:00",
+            "screenshot": "./MINE BAKA123/cover.jpg",
+            "screenshotPreview": "./MINE BAKA123/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "mine baka123",
+            "searchText": "mine baka123 please exept fast :d smile infection mine baka123"
+>>>>>>> 07264d4f26 (Theme ingest: extract zips, sync themes.json, cleanup upload artifacts)
         },
         {
             "name": "Minecraft",
