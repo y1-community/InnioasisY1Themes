@@ -1,0 +1,568 @@
+{
+  "note": "Batch 2 hand-reviewed gallery chrome, modal, upload, navigation and privacy copy for the thin launch catalogs (bn, ms, fil), plus small gaps in the same strings for other launch languages. Apply only where a catalog is missing the key or still holds the English source. Do not run seed_catalogs.py across every catalog to merge this file.",
+  "source": "en",
+  "strings": {
+    "A gallery of themes for the Innioasis Y1 and Y2, made by the community. Preview a theme before you install it, or upload one you made.": {
+      "bn": "Innioasis Y1 এবং Y2-এর জন্য কমিউনিটির তৈরি থিমের গ্যালারি। ইনস্টল করার আগে থিম দেখে নিন, অথবা নিজের তৈরি থিম আপলোড করুন।",
+      "fil": "Isang gallery ng mga tema para sa Innioasis Y1 at Y2, gawa ng komunidad. I-preview ang tema bago ito i-install, o mag-upload ng ginawa mo.",
+      "ms": "Galeri tema untuk Innioasis Y1 dan Y2, dibuat oleh komuniti. Pratonton tema sebelum anda memasangnya, atau muat naik tema yang anda buat."
+    },
+    "Accent colour": {
+      "da": "Accentfarve",
+      "fi": "Korostusväri",
+      "fil": "Accent na kulay",
+      "ms": "Warna aksen",
+      "no": "Aksentfarge"
+    },
+    "Adjust text size and language": {
+      "bn": "পাঠ্যের আকার ও ভাষা ঠিক করুন",
+      "fil": "Ayusin ang laki ng teksto at wika",
+      "ms": "Laraskan saiz teks dan bahasa"
+    },
+    "After you confirm your details, we": {
+      "bn": "আপনার তথ্য নিশ্চিত করার পর আমরা",
+      "fil": "Pagkatapos mong kumpirmahin ang iyong mga detalye, kami",
+      "ms": "Selepas anda mengesahkan butiran anda, kami",
+      "pt-BR": "Depois de confirmar seus dados, nós"
+    },
+    "Analytics & performance telemetry": {
+      "fil": "Analytics at telemetry ng performance"
+    },
+    "Analytics & privacy": {
+      "bn": "অ্যানালিটিক্স ও গোপনীয়তা",
+      "fil": "Analytics at pagkapribado",
+      "ms": "Analitis & privasi",
+      "pt-BR": "Análise e privacidade"
+    },
+    "Analytics and privacy.": {
+      "bn": "অ্যানালিটিক্স ও গোপনীয়তা।",
+      "fil": "Analytics at pagkapribado.",
+      "ms": "Analitis dan privasi.",
+      "pt-BR": "Análise e privacidade."
+    },
+    "Analytics is currently": {
+      "bn": "অ্যানালিটিক্স এখন",
+      "fil": "Kasalukuyang naka-set ang analytics",
+      "ms": "Analitis pada masa ini"
+    },
+    "Analytics preferences": {
+      "bn": "অ্যানালিটিক্স পছন্দ",
+      "fil": "Mga preference sa analytics",
+      "ms": "Keutamaan analitis"
+    },
+    "Because the gallery has no accounts, we may not be able to connect a request to a visitor without the random id stored in that visitor's browser. You can contact us through the": {
+      "bn": "গ্যালারিতে কোনো অ্যাকাউন্ট নেই, তাই দর্শকের ব্রাউজারে রাখা এলোমেলো আইডি ছাড়া কোনো অনুরোধকে সেই দর্শকের সঙ্গে মেলানো নাও যেতে পারে। আপনি আমাদের সঙ্গে যোগাযোগ করতে পারেন",
+      "fil": "Dahil walang account ang gallery, maaaring hindi namin maiugnay ang isang kahilingan sa isang bisita kung wala ang random id na naka-store sa browser ng bisitang iyon. Maaari kaming kontakin sa",
+      "ms": "Oleh sebab galeri tiada akaun, kami mungkin tidak dapat mengaitkan permintaan dengan pelawat tanpa id rawak yang disimpan dalam pelayar pelawat itu. Anda boleh menghubungi kami melalui"
+    },
+    "Browse community-made Rockbox themes for the Innioasis Y1 and Y2.": {
+      "bn": "Innioasis Y1 এবং Y2-এর জন্য কমিউনিটির তৈরি Rockbox থিম দেখুন।",
+      "fil": "Tingnan ang mga Rockbox theme na gawa ng komunidad para sa Innioasis Y1 at Y2.",
+      "ms": "Layari tema Rockbox buatan komuniti untuk Innioasis Y1 dan Y2."
+    },
+    "Browse firmware": {
+      "da": "Gennemse firmware",
+      "fi": "Selaa laiteohjelmistoja",
+      "fil": "Tingnan ang firmware",
+      "ms": "Layari perisian tegar",
+      "no": "Bla gjennom fastvare"
+    },
+    "Browse Rockbox themes for the Innioasis Y1 and Y2, all made by the community. Preview a theme before you install it, then download the ones you like.": {
+      "bn": "Innioasis Y1 এবং Y2-এর Rockbox থিম দেখুন, সবই কমিউনিটির তৈরি। ইনস্টল করার আগে থিম দেখে নিন, তারপর পছন্দেরগুলো ডাউনলোড করুন।",
+      "fil": "Tingnan ang mga Rockbox theme para sa Innioasis Y1 at Y2, lahat gawa ng komunidad. I-preview ang tema bago ito i-install, pagkatapos ay i-download ang mga gusto mo.",
+      "ms": "Layari tema Rockbox untuk Innioasis Y1 dan Y2, semuanya dibuat oleh komuniti. Pratonton tema sebelum anda memasangnya, kemudian muat turun yang anda suka."
+    },
+    "Browse the full gallery": {
+      "bn": "পুরো গ্যালারি দেখুন",
+      "fil": "Tingnan ang buong gallery",
+      "ms": "Layari galeri penuh",
+      "pt-BR": "Navegue pela galeria completa"
+    },
+    "Changes": {
+      "bn": "পরিবর্তন",
+      "fil": "Mga pagbabago",
+      "ms": "Perubahan"
+    },
+    "Children": {
+      "bn": "শিশু",
+      "fil": "Mga bata",
+      "ms": "Kanak-kanak"
+    },
+    "Continue": {
+      "bn": "চালিয়ে যান",
+      "fil": "Magpatuloy",
+      "ms": "Teruskan",
+      "pt-BR": "Continuar"
+    },
+    "Contribute my page views & download counts": {
+      "bn": "আমার পৃষ্ঠা দেখা ও ডাউনলোড সংখ্যায় অবদান রাখুন",
+      "fil": "Iambag ang aking mga page view at bilang ng download",
+      "ms": "Sumbangkan paparan halaman & kiraan muat turun saya",
+      "pt-BR": "Contribuir com minhas visualizações de página e contagens de downloads"
+    },
+    "Contribute my theme ratings": {
+      "bn": "আমার থিম রেটিংয়ে অবদান রাখুন",
+      "fil": "Iambag ang aking mga rating ng tema",
+      "ms": "Sumbangkan penilaian tema saya",
+      "pt-BR": "Contribua com as avaliações do meu tema"
+    },
+    "Cookies and local storage": {
+      "bn": "কুকি ও স্থানীয় স্টোরেজ",
+      "fil": "Cookies at local storage",
+      "ms": "Kuki dan storan setempat"
+    },
+    "Corporate Sponsorship": {
+      "fil": "Sponsorship ng korporasyon"
+    },
+    "Could not load themes right now.": {
+      "bn": "এখন থিম লোড করা যায়নি।",
+      "fil": "Hindi ma-load ang mga tema sa ngayon.",
+      "ms": "Tidak dapat memuatkan tema sekarang.",
+      "pt-BR": "Não foi possível carregar os temas no momento."
+    },
+    "Creating ZIP": {
+      "bn": "ZIP তৈরি হচ্ছে",
+      "fil": "Gumagawa ng ZIP",
+      "ms": "Mencipta ZIP"
+    },
+    "Credits": {
+      "bn": "ক্রেডিট",
+      "fil": "Mga kredito",
+      "ms": "Kredit",
+      "pt-BR": "Créditos"
+    },
+    "Customize": {
+      "bn": "কাস্টমাইজ করুন",
+      "fil": "I-customize",
+      "ms": "Sesuaikan",
+      "pt-BR": "Personalizar"
+    },
+    "Developers": {
+      "bn": "ডেভেলপার",
+      "fil": "Mga developer",
+      "ms": "Pembangun"
+    },
+    "Donation buttons link to Ko-fi, Buy Me a Coffee, PayPal, Revolut, Patreon and Boosty. Those services handle the payment and their own data. This site never sees your card details.": {
+      "bn": "দানের বোতামগুলো Ko-fi, Buy Me a Coffee, PayPal, Revolut, Patreon ও Boosty-তে যায়। সেই সেবাগুলো পেমেন্ট ও নিজেদের ডেটা সামলায়। এই সাইট আপনার কার্ডের তথ্য কখনো দেখে না।",
+      "fil": "Ang mga button ng donasyon ay papunta sa Ko-fi, Buy Me a Coffee, PayPal, Revolut, Patreon at Boosty. Ang mga serbisyong iyon ang humahawak sa bayad at sa sarili nilang data. Hindi kailanman nakikita ng site na ito ang detalye ng card mo.",
+      "ms": "Butang derma memaut ke Ko-fi, Buy Me a Coffee, PayPal, Revolut, Patreon dan Boosty. Perkhidmatan itu mengendalikan bayaran dan data mereka sendiri. Tapak ini tidak pernah melihat butiran kad anda."
+    },
+    "Donations": {
+      "bn": "দান",
+      "fil": "Mga donasyon",
+      "ms": "Derma"
+    },
+    "Each linked file exists and is real artwork - not": {
+      "bn": "প্রতিটি লিঙ্ক করা ফাইল আছে এবং আসল আর্টওয়ার্ক - নয়",
+      "fil": "Umiiral ang bawat naka-link na file at tunay na likhang sining - hindi",
+      "ms": "Setiap fail yang dipautkan wujud dan merupakan karya seni sebenar - bukan"
+    },
+    "Essential Only": {
+      "fil": "Mahalaga lang"
+    },
+    "for this browser.": {
+      "bn": "এই ব্রাউজারের জন্য।",
+      "fil": "para sa browser na ito.",
+      "ms": "untuk pelayar ini."
+    },
+    "GitHub repo.": {
+      "fil": "Repo ng GitHub.",
+      "ms": "Repo GitHub."
+    },
+    "Gold - Innioasis Y1 & Y2 Themes": {
+      "bn": "Gold - Innioasis Y1 ও Y2 থিম",
+      "fil": "Gold - Mga Tema ng Innioasis Y1 at Y2",
+      "ms": "Gold - Tema Innioasis Y1 & Y2"
+    },
+    "Help me choose": {
+      "da": "Hjælp mig med at vælge",
+      "fi": "Auta minua valitsemaan",
+      "fil": "Tulungan akong pumili",
+      "ms": "Bantu saya memilih",
+      "no": "Hjelp meg å velge"
+    },
+    "If this policy changes, the date at the top changes with it. Material changes will be noted on the gallery home page.": {
+      "bn": "এই নীতি বদলালে উপরের তারিখও বদলায়। গুরুত্বপূর্ণ পরিবর্তন গ্যালারির হোম পৃষ্ঠায় জানানো হবে।",
+      "fil": "Kapag nagbago ang patakarang ito, magbabago rin ang petsa sa itaas. Itatala ang mahahalagang pagbabago sa home page ng gallery.",
+      "ms": "Jika dasar ini berubah, tarikh di atas turut berubah. Perubahan penting akan dicatat pada halaman utama galeri."
+    },
+    "If you live in the EEA, the UK or Switzerland, you can ask what personal data relates to you, ask for a copy, ask us to delete it, or object to processing. California residents can ask to know or delete personal information and can opt out of sale; we do not sell it.": {
+      "bn": "আপনি যদি EEA, যুক্তরাজ্য বা সুইজারল্যান্ডে থাকেন, তবে জানতে পারেন কোন ব্যক্তিগত ডেটা আপনার সঙ্গে সম্পর্কিত, একটি কপি চাইতে পারেন, মুছে দিতে বলতে পারেন, অথবা প্রক্রিয়াকরণে আপত্তি জানাতে পারেন। ক্যালিফোর্নিয়ার বাসিন্দারা ব্যক্তিগত তথ্য জানা বা মুছে ফেলার অনুরোধ করতে পারেন এবং বিক্রি থেকে সরে আসতে পারেন; আমরা তা বিক্রি করি না।",
+      "fil": "Kung nakatira ka sa EEA, UK o Switzerland, maaari mong itanong kung anong personal data ang may kaugnayan sa iyo, humingi ng kopya, hilinging burahin ito, o tumutol sa processing. Ang mga residente ng California ay maaaring humiling na malaman o burahin ang personal na impormasyon at maaaring mag-opt out sa pagbebenta; hindi namin ito ibinebenta.",
+      "ms": "Jika anda tinggal di EEA, UK atau Switzerland, anda boleh bertanya data peribadi yang berkaitan dengan anda, meminta salinan, meminta kami memadamkannya, atau membantah pemprosesan. Penduduk California boleh meminta untuk mengetahui atau memadam maklumat peribadi dan boleh menarik diri daripada jualan; kami tidak menjualnya."
+    },
+    "Innioasis Firmware Downloads": {
+      "bn": "Innioasis ফার্মওয়্যার ডাউনলোড",
+      "fil": "Mga Download ng Firmware ng Innioasis",
+      "ms": "Muat Turun Perisian Tegar Innioasis"
+    },
+    "Innioasis Y1 & Y2 Theme Maker, Theme Editor & Theme Studio": {
+      "bn": "Innioasis Y1 ও Y2 থিম মেকার, থিম এডিটর ও Theme Studio",
+      "fil": "Theme Maker, Theme Editor at Theme Studio ng Innioasis Y1 at Y2",
+      "ms": "Pembuat Tema, Editor Tema & Theme Studio Innioasis Y1 & Y2"
+    },
+    "Install steps": {
+      "bn": "ইনস্টলের ধাপ",
+      "cs": "Kroky instalace",
+      "da": "Installationstrin",
+      "fa": "مراحل نصب",
+      "fi": "Asennusvaiheet",
+      "fil": "Mga hakbang sa pag-install",
+      "he": "שלבי התקנה",
+      "hi": "इंस्टॉल करने के चरण",
+      "id": "Langkah pemasangan",
+      "ms": "Langkah pemasangan",
+      "no": "Installasjonstrinn",
+      "ro": "Pași de instalare",
+      "sv": "Installationssteg",
+      "uk": "Кроки встановлення",
+      "vi": "Các bước cài đặt"
+    },
+    "Last updated 8 November 2026": {
+      "bn": "সর্বশেষ আপডেট ৮ নভেম্বর ২০২৬",
+      "fil": "Huling na-update noong 8 Nobyembre 2026",
+      "ms": "Kemas kini terakhir 8 November 2026"
+    },
+    "Link copied to clipboard": {
+      "bn": "লিঙ্ক ক্লিপবোর্ডে কপি হয়েছে",
+      "fil": "Nakopya ang link sa clipboard",
+      "ms": "Pautan disalin ke papan keratan"
+    },
+    "Links to other sites": {
+      "bn": "অন্য সাইটের লিঙ্ক",
+      "fil": "Mga link sa ibang site",
+      "ms": "Pautan ke tapak lain"
+    },
+    "Match my PC's theme colours": {
+      "da": "Match min pc's temafarver",
+      "fi": "Käytä tietokoneeni teemavärejä",
+      "fil": "Itugma sa mga kulay ng tema ng PC ko",
+      "ms": "Padankan dengan warna tema PC saya",
+      "no": "Tilpass fargene til PC-temaet mitt"
+    },
+    "Minimum 20 characters. Be specific - it helps maintainers act faster.": {
+      "bn": "কমপক্ষে ২০টি অক্ষর। নির্দিষ্ট করে লিখুন - এতে রক্ষণাবেক্ষণকারীরা দ্রুত ব্যবস্থা নিতে পারেন।",
+      "fil": "Hindi bababa sa 20 character. Maging tiyak - nakakatulong ito para mas mabilis kumilos ang mga maintainer.",
+      "ms": "Minimum 20 aksara. Nyatakan dengan khusus - ini membantu penyelenggara bertindak lebih cepat."
+    },
+    "Next page": {
+      "bn": "পরের পৃষ্ঠা",
+      "fil": "Susunod na pahina",
+      "ms": "Halaman seterusnya",
+      "pt-BR": "Próxima página"
+    },
+    "No Gold themes yet.": {
+      "bn": "এখনও কোনো Gold থিম নেই।",
+      "fil": "Wala pang Gold na tema.",
+      "ms": "Belum ada tema Gold.",
+      "pt-BR": "Ainda não há temas Gold."
+    },
+    "No notices at this time.": {
+      "bn": "এই মুহূর্তে কোনো নোটিশ নেই।",
+      "fil": "Walang paunawa sa ngayon.",
+      "ms": "Tiada notis buat masa ini."
+    },
+    "No ratings yet": {
+      "bn": "এখনও কোনো রেটিং নেই",
+      "fil": "Wala pang rating",
+      "ms": "Belum ada penilaian",
+      "pt-BR": "Ainda não há avaliações"
+    },
+    "Notices": {
+      "bn": "নোটিশ",
+      "fil": "Mga paunawa",
+      "ms": "Notis"
+    },
+    "Once it’s in, the gallery updates for everyone.": {
+      "bn": "একবার যুক্ত হলে গ্যালারি সবার জন্য আপডেট হয়।",
+      "fil": "Kapag nailagay na, nag-a-update ang gallery para sa lahat.",
+      "ms": "Setelah dimasukkan, galeri dikemas kini untuk semua orang.",
+      "pt-BR": "Depois de entrar, a galeria é atualizada para todos."
+    },
+    "Open linked page": {
+      "bn": "লিঙ্ক করা পৃষ্ঠা খুলুন",
+      "fil": "Buksan ang naka-link na pahina",
+      "ms": "Buka halaman yang dipautkan",
+      "pt-BR": "Abrir página vinculada"
+    },
+    "Open the gallery": {
+      "bn": "গ্যালারি খুলুন",
+      "fil": "Buksan ang gallery",
+      "ms": "Buka galeri",
+      "pt-BR": "Abra a galeria"
+    },
+    "Original theme": {
+      "bn": "মূল থিম",
+      "fil": "Orihinal na tema",
+      "ms": "Tema asal",
+      "pt-BR": "Tema original"
+    },
+    "Packaging theme...": {
+      "bn": "থিম প্যাকেজ করা হচ্ছে...",
+      "fil": "Inihahanda ang theme package...",
+      "ms": "Membungkus tema..."
+    },
+    "Page Not Found - Innioasis Y1 & Y2 Themes": {
+      "bn": "পৃষ্ঠা পাওয়া যায়নি - Innioasis Y1 ও Y2 থিম",
+      "fil": "Hindi Nahanap ang Pahina - Mga Tema ng Innioasis Y1 at Y2",
+      "ms": "Halaman Tidak Ditemui - Tema Innioasis Y1 & Y2"
+    },
+    "Player manuals": {
+      "bn": "প্লেয়ার ম্যানুয়াল",
+      "fil": "Mga manwal ng player",
+      "ms": "Manual pemain"
+    },
+    "Previous page": {
+      "bn": "আগের পৃষ্ঠা",
+      "fil": "Nakaraang pahina",
+      "ms": "Halaman sebelumnya",
+      "pt-BR": "Página anterior"
+    },
+    "Privacy - Innioasis Themes Gallery": {
+      "bn": "গোপনীয়তা - Innioasis থিম গ্যালারি",
+      "fil": "Pagkapribado - Gallery ng Mga Tema ng Innioasis",
+      "ms": "Privasi - Galeri Tema Innioasis"
+    },
+    "Privacy preferences": {
+      "bn": "গোপনীয়তার পছন্দ",
+      "fil": "Mga preference sa pagkapribado",
+      "ms": "Keutamaan privasi",
+      "pt-BR": "Preferências de privacidade"
+    },
+    "Privacy settings": {
+      "bn": "গোপনীয়তা সেটিংস",
+      "fil": "Mga setting ng pagkapribado",
+      "ms": "Tetapan privasi"
+    },
+    "Report a theme issue - Innioasis Y1 & Y2": {
+      "bn": "থিমের সমস্যা জানান - Innioasis Y1 ও Y2",
+      "fil": "Mag-report ng isyu sa tema - Innioasis Y1 at Y2",
+      "ms": "Laporkan isu tema - Innioasis Y1 & Y2"
+    },
+    "repository issues page": {
+      "bn": "রিপোজিটরির issues পৃষ্ঠা",
+      "fil": "pahina ng issues ng repository",
+      "ms": "halaman isu repositori"
+    },
+    "Rockbox themes for the Innioasis Y1 and Y2, made by the community.": {
+      "bn": "Innioasis Y1 এবং Y2-এর Rockbox থিম, কমিউনিটির তৈরি।",
+      "fil": "Mga Rockbox theme para sa Innioasis Y1 at Y2, gawa ng komunidad.",
+      "ms": "Tema Rockbox untuk Innioasis Y1 dan Y2, dibuat oleh komuniti."
+    },
+    "Save preferences": {
+      "bn": "পছন্দ সংরক্ষণ করুন",
+      "fil": "I-save ang mga preference",
+      "ms": "Simpan keutamaan",
+      "pt-BR": "Salvar preferências"
+    },
+    "Search themes...": {
+      "ar": "البحث عن السمات...",
+      "bn": "থিম খুঁজুন...",
+      "cs": "Hledat témata...",
+      "da": "Søg i temaer...",
+      "fa": "جستجوی تم‌ها...",
+      "fil": "Maghanap ng mga tema...",
+      "he": "חיפוש ערכות נושא...",
+      "hi": "थीम खोजें...",
+      "id": "Cari tema...",
+      "ms": "Cari tema...",
+      "nl": "Zoek thema's...",
+      "no": "Søk etter temaer...",
+      "pl": "Wyszukaj motywy...",
+      "ro": "Căutați teme...",
+      "sv": "Sök teman...",
+      "th": "ค้นหาธีม...",
+      "tr": "Tema ara...",
+      "uk": "Шукати теми...",
+      "vi": "Tìm kiếm chủ đề..."
+    },
+    "Show star ratings from other visitors": {
+      "bn": "অন্য দর্শকদের স্টার রেটিং দেখান",
+      "fil": "Ipakita ang star rating mula sa ibang bisita",
+      "ms": "Tunjukkan penilaian bintang daripada pelawat lain",
+      "pt-BR": "Mostrar avaliações com estrelas de outros visitantes"
+    },
+    "Software & Guides": {
+      "bn": "সফটওয়্যার ও নির্দেশিকা",
+      "fil": "Software at Mga Gabay",
+      "ms": "Perisian & Panduan"
+    },
+    "Support Independent Projects": {
+      "bn": "স্বাধীন প্রকল্পগুলোকে সহায়তা করুন",
+      "fil": "Suportahan ang Independent Projects",
+      "ms": "Sokong Projek Bebas"
+    },
+    "Thanks - your report was sent.": {
+      "bn": "ধন্যবাদ - আপনার রিপোর্ট পাঠানো হয়েছে।",
+      "fil": "Salamat - naipadala na ang report mo.",
+      "ms": "Terima kasih - laporan anda telah dihantar."
+    },
+    "The English text on this page is the authoritative version. Translated copies are provided so the policy is readable in your language; if a translation and the English text disagree, the English text applies.": {
+      "bn": "এই পৃষ্ঠার ইংরেজি লেখাই প্রামাণ্য সংস্করণ। নীতিটি আপনার ভাষায় পড়া যায় বলে অনুবাদ দেওয়া হয়; অনুবাদ ও ইংরেজি লেখায় অমিল হলে ইংরেজি লেখাই প্রযোজ্য।",
+      "fil": "Ang tekstong Ingles sa pahinang ito ang opisyal na bersyon. May mga salin para mabasa ang patakaran sa iyong wika; kung hindi magtugma ang salin at ang tekstong Ingles, ang tekstong Ingles ang masusunod.",
+      "ms": "Teks bahasa Inggeris pada halaman ini ialah versi yang sah. Salinan terjemahan disediakan supaya dasar ini boleh dibaca dalam bahasa anda; jika terjemahan dan teks bahasa Inggeris tidak sepadan, teks bahasa Inggeris yang terpakai."
+    },
+    "The gallery is not aimed at children under 13, and we do not knowingly collect personal information from them.": {
+      "bn": "গ্যালারি ১৩ বছরের কম বয়সী শিশুদের জন্য নয়, এবং আমরা জেনেশুনে তাদের কাছ থেকে ব্যক্তিগত তথ্য সংগ্রহ করি না।",
+      "fil": "Hindi para sa mga batang wala pang 13 taong gulang ang gallery, at hindi kami sadyang kumukuha ng personal na impormasyon mula sa kanila.",
+      "ms": "Galeri ini tidak ditujukan kepada kanak-kanak di bawah 13 tahun, dan kami tidak dengan sengaja mengumpul maklumat peribadi daripada mereka."
+    },
+    "The gallery saves a few settings in your browser: your language, colour theme, text size, privacy choices, whether you hid the donation appeals, and translations it has already fetched. These stay on your device. Clearing site data removes them.": {
+      "bn": "গ্যালারি আপনার ব্রাউজারে কয়েকটি সেটিং রাখে: ভাষা, রঙের থিম, পাঠ্যের আকার, গোপনীয়তার পছন্দ, দানের আবেদন লুকিয়েছেন কি না, এবং আগে আনা অনুবাদ। এগুলো আপনার ডিভাইসেই থাকে। সাইটের ডেটা মুছলে এগুলো চলে যায়।",
+      "fil": "Nagse-save ang gallery ng ilang setting sa browser mo: ang wika, kulay ng tema, laki ng teksto, mga pagpipilian sa pagkapribado, kung itinago mo ang mga panawagan sa donasyon, at mga saling nakuha na nito. Nananatili ang mga ito sa device mo. Kapag binura ang data ng site, mawawala ang mga ito.",
+      "ms": "Galeri menyimpan beberapa tetapan dalam pelayar anda: bahasa, tema warna, saiz teks, pilihan privasi, sama ada anda menyembunyikan rayuan derma, dan terjemahan yang telah diambil. Ini kekal pada peranti anda. Mengosongkan data tapak akan membuangnya."
+    },
+    "The site uses browser storage for the settings above and for aggregate counting. Google Analytics and Cloudflare may set their own cookies. You can block or clear cookies in your browser at any time; the gallery will still work.": {
+      "bn": "সাইটটি উপরের সেটিংস ও মোট গণনার জন্য ব্রাউজার স্টোরেজ ব্যবহার করে। Google Analytics ও Cloudflare নিজেদের কুকি সেট করতে পারে। আপনি যেকোনো সময় ব্রাউজারে কুকি ব্লক বা মুছতে পারেন; গ্যালারি তবুও কাজ করবে।",
+      "fil": "Gumagamit ang site ng browser storage para sa mga setting sa itaas at sa pinagsama-samang bilang. Maaaring magtakda ang Google Analytics at Cloudflare ng sarili nilang cookies. Maaari mong i-block o burahin ang cookies sa browser anumang oras; gagana pa rin ang gallery.",
+      "ms": "Tapak ini menggunakan storan pelayar untuk tetapan di atas dan untuk kiraan agregat. Google Analytics dan Cloudflare mungkin menetapkan kuki mereka sendiri. Anda boleh menyekat atau mengosongkan kuki dalam pelayar pada bila-bila masa; galeri masih akan berfungsi."
+    },
+    "Theme pages link to authors' own sites, and the footer links to Discord, Reddit and GitHub. Those sites have their own privacy policies. We do not control what they collect.": {
+      "bn": "থিমের পৃষ্ঠা লেখকদের নিজস্ব সাইটে যায়, আর ফুটার Discord, Reddit ও GitHub-এ যায়। সেই সাইটগুলোর নিজস্ব গোপনীয়তা নীতি আছে। তারা কী সংগ্রহ করে তা আমরা নিয়ন্ত্রণ করি না।",
+      "fil": "Ang mga pahina ng tema ay naka-link sa sariling site ng mga may-akda, at ang footer ay naka-link sa Discord, Reddit at GitHub. May sariling privacy policy ang mga site na iyon. Hindi namin kontrolado kung ano ang kinokolekta nila.",
+      "ms": "Halaman tema memaut ke tapak pengarang sendiri, dan pengaki memaut ke Discord, Reddit dan GitHub. Tapak itu mempunyai dasar privasi mereka sendiri. Kami tidak mengawal apa yang mereka kumpul."
+    },
+    "Theme rating": {
+      "bn": "থিম রেটিং",
+      "fil": "Rating ng tema",
+      "ms": "Penilaian tema",
+      "pt-BR": "Avaliação do tema"
+    },
+    "themes.innioasis.app is a community theme gallery for the Innioasis Y1 and Y2. It is run by Ryan Specter with the Innioasis community. Luci Ltd provides hosting. There are no accounts and no sign-in.": {
+      "bn": "themes.innioasis.app হলো Innioasis Y1 ও Y2-এর কমিউনিটি থিম গ্যালারি। এটি Ryan Specter ও Innioasis কমিউনিটি চালায়। হোস্টিং দেয় Luci Ltd। কোনো অ্যাকাউন্ট বা সাইন-ইন নেই।",
+      "fil": "Ang themes.innioasis.app ay isang community theme gallery para sa Innioasis Y1 at Y2. Pinapatakbo ito ni Ryan Specter kasama ang komunidad ng Innioasis. Nagbibigay ng hosting ang Luci Ltd. Walang account at walang sign-in.",
+      "ms": "themes.innioasis.app ialah galeri tema komuniti untuk Innioasis Y1 dan Y2. Ia dikendalikan oleh Ryan Specter bersama komuniti Innioasis. Luci Ltd menyediakan pengehosan. Tiada akaun dan tiada daftar masuk."
+    },
+    "They are not applied automatically.": {
+      "bn": "এগুলো নিজে থেকে প্রয়োগ হয় না।",
+      "fil": "Hindi ito awtomatikong inilalapat.",
+      "ms": "Ia tidak digunakan secara automatik.",
+      "pt-BR": "Eles não são aplicados automaticamente."
+    },
+    "This page is available in": {
+      "bn": "এই পৃষ্ঠাটি পাওয়া যায়",
+      "fil": "Available ang pahinang ito sa",
+      "ms": "Halaman ini tersedia dalam"
+    },
+    "To ship new visuals, use the main upload flow with a package.": {
+      "bn": "নতুন ভিজ্যুয়াল পাঠাতে প্যাকেজসহ মূল আপলোড ধাপ ব্যবহার করুন।",
+      "fil": "Para magpadala ng bagong visuals, gamitin ang pangunahing upload flow na may package.",
+      "ms": "Untuk menghantar visual baharu, gunakan aliran muat naik utama dengan pakej.",
+      "pt-BR": "Para enviar novos recursos visuais, use o fluxo de upload principal com um pacote."
+    },
+    "Turn analytics off": {
+      "bn": "অ্যানালিটিক্স বন্ধ করুন",
+      "fil": "I-off ang analytics",
+      "ms": "Matikan analitis"
+    },
+    "Turn analytics on": {
+      "bn": "অ্যানালিটিক্স চালু করুন",
+      "fil": "I-on ang analytics",
+      "ms": "Hidupkan analitis"
+    },
+    "Uh oh": {
+      "bn": "ওহো",
+      "fil": "Naku",
+      "ms": "Alamak",
+      "pt-BR": "Ah, ah"
+    },
+    "Unable to display themes. Try refreshing the page.": {
+      "bn": "থিম দেখানো যায়নি। পৃষ্ঠাটি রিফ্রেশ করে দেখুন।",
+      "fil": "Hindi maipakita ang mga tema. Subukang i-refresh ang pahina.",
+      "ms": "Tidak dapat memaparkan tema. Cuba muat semula halaman.",
+      "pt-BR": "Não é possível exibir temas. Tente atualizar a página."
+    },
+    "Unable to load themes": {
+      "bn": "থিম লোড করা যায়নি",
+      "fil": "Hindi ma-load ang mga tema",
+      "ms": "Tidak dapat memuatkan tema",
+      "pt-BR": "Não foi possível carregar os temas"
+    },
+    "Unable to load themes. Try refreshing the page.": {
+      "bn": "থিম লোড করা যায়নি। পৃষ্ঠাটি রিফ্রেশ করে দেখুন।",
+      "fil": "Hindi ma-load ang mga tema. Subukang i-refresh ang pahina.",
+      "ms": "Tidak dapat memuatkan tema. Cuba muat semula halaman.",
+      "pt-BR": "Não foi possível carregar os temas. Tente atualizar a página."
+    },
+    "Updater CE Source Code": {
+      "fil": "Source Code ng Updater CE"
+    },
+    "Updates to an existing listing are always checked by a teammate before they go live.": {
+      "bn": "বিদ্যমান তালিকার আপডেট লাইভ হওয়ার আগে সবসময় একজন সহকর্মী পরীক্ষা করেন।",
+      "fil": "Laging tinitingnan ng isang teammate ang update sa umiiral na listing bago ito maging live.",
+      "ms": "Kemas kini pada penyenaraian sedia ada sentiasa disemak oleh rakan sepasukan sebelum ia disiarkan.",
+      "pt-BR": "As atualizações de uma listagem existente são sempre verificadas por um colega de equipe antes de serem publicadas."
+    },
+    "USB Storage Mode": {
+      "fil": "Mode ng USB Storage"
+    },
+    "Use the site default": {
+      "da": "Brug webstedets standard",
+      "fi": "Käytä sivuston oletusta",
+      "fil": "Gamitin ang default ng site",
+      "ms": "Guna tetapan lalai tapak",
+      "no": "Bruk nettstedets standard"
+    },
+    "We do not ask for your name, email or postal address, and we do not sell data.": {
+      "bn": "আমরা আপনার নাম, ইমেইল বা ডাক ঠিকানা চাই না, এবং আমরা ডেটা বিক্রি করি না।",
+      "fil": "Hindi kami humihingi ng pangalan, email o postal address mo, at hindi kami nagbebenta ng data.",
+      "ms": "Kami tidak meminta nama, e-mel atau alamat pos anda, dan kami tidak menjual data."
+    },
+    "We only collect essentials (optimizing traffic & routes; not self-interested in data) — choose Essential Only or Off.": {
+      "fil": "Mahahalagang datos lang ang kinokolekta namin (para ayusin ang trapiko at ruta; hindi kami interesado sa datos para sa sarili) — piliin ang Essential Only o Off."
+    },
+    "We queue your listing edits for review.": {
+      "bn": "আমরা আপনার তালিকার সম্পাদনা পর্যালোচনার জন্য সারিতে রাখি।",
+      "fil": "Inilalagay namin sa pila ang mga edit sa listing mo para sa review.",
+      "ms": "Kami bariskan suntingan penyenaraian anda untuk semakan.",
+      "pt-BR": "Colocamos em fila as edições de sua listagem para revisão."
+    },
+    "We use Google Tag Manager with Google Analytics to count page views and to see which pages fail or load slowly. Cloudflare provides hosting, security and attack protection. The gallery also keeps its own totals for theme views, downloads and ratings, and stores a random visitor id in your browser so a refresh is not counted twice. Public theme totals do not identify you.": {
+      "bn": "পৃষ্ঠা দেখা গুনতে এবং কোন পৃষ্ঠা ব্যর্থ হয় বা ধীরে লোড হয় তা দেখতে আমরা Google Analytics-সহ Google Tag Manager ব্যবহার করি। Cloudflare হোস্টিং, নিরাপত্তা ও আক্রমণ প্রতিরোধ দেয়। গ্যালারি থিম দেখা, ডাউনলোড ও রেটিংয়ের নিজস্ব মোটও রাখে, এবং রিফ্রেশ দুবার না গোনার জন্য আপনার ব্রাউজারে একটি এলোমেলো দর্শক আইডি রাখে। প্রকাশ্য থিমের মোট আপনাকে শনাক্ত করে না।",
+      "fil": "Ginagamit namin ang Google Tag Manager kasama ang Google Analytics para bilangin ang mga page view at makita kung aling mga pahina ang pumapalya o mabagal mag-load. Nagbibigay ang Cloudflare ng hosting, seguridad at proteksyon sa atake. Nagtatabi rin ang gallery ng sariling kabuuan para sa mga view, download at rating ng tema, at nag-iimbak ng random visitor id sa browser mo para hindi mabilang nang dalawang beses ang refresh. Hindi ka tinutukoy ng mga pampublikong kabuuan ng tema.",
+      "ms": "Kami menggunakan Google Tag Manager dengan Google Analytics untuk mengira paparan halaman dan melihat halaman yang gagal atau dimuatkan dengan perlahan. Cloudflare menyediakan pengehosan, keselamatan dan perlindungan serangan. Galeri juga menyimpan jumlahnya sendiri untuk paparan tema, muat turun dan penilaian, serta menyimpan id pelawat rawak dalam pelayar anda supaya muat semula tidak dikira dua kali. Jumlah tema awam tidak mengenal pasti anda."
+    },
+    "We verify you represent the listed author. If needed, we contact you at the email you provided.": {
+      "bn": "আমরা যাচাই করি যে আপনি তালিকাভুক্ত লেখকের প্রতিনিধি। প্রয়োজন হলে আপনার দেওয়া ইমেইলে যোগাযোগ করি।",
+      "fil": "Tinitiyak namin na ikaw ang kumakatawan sa nakalistang may-akda. Kung kailangan, kokontakin ka namin sa email na ibinigay mo.",
+      "ms": "Kami sahkan bahawa anda mewakili pengarang yang tersenarai. Jika perlu, kami hubungi anda di e-mel yang anda berikan.",
+      "pt-BR": "Verificamos que você representa o autor listado. Se necessário, entraremos em contato através do e-mail que você forneceu."
+    },
+    "What stays on your device": {
+      "bn": "আপনার ডিভাইসে যা থাকে",
+      "fil": "Ano ang nananatili sa device mo",
+      "ms": "Apa yang kekal pada peranti anda"
+    },
+    "What themes.innioasis.app stores, what it measures, and how to change your privacy choices.": {
+      "bn": "themes.innioasis.app কী রাখে, কী মাপে, এবং গোপনীয়তার পছন্দ কীভাবে বদলাবেন।",
+      "fil": "Kung ano ang iniimbak ng themes.innioasis.app, ano ang sinusukat nito, at paano palitan ang mga pagpipilian mo sa pagkapribado.",
+      "ms": "Apa yang disimpan oleh themes.innioasis.app, apa yang diukurnya, dan cara menukar pilihan privasi anda."
+    },
+    "What we measure": {
+      "bn": "আমরা যা মাপি",
+      "fil": "Ano ang sinusukat namin",
+      "ms": "Apa yang kami ukur"
+    },
+    "You can turn off analytics and rating contributions without losing access to the gallery. The setting is remembered on this device and shared with the firmware archive and Updater CE through a cookie on innioasis.app.": {
+      "bn": "গ্যালারিতে প্রবেশাধিকার না হারিয়ে আপনি অ্যানালিটিক্স ও রেটিং অবদান বন্ধ করতে পারেন। সেটিং এই ডিভাইসে মনে রাখা হয় এবং innioasis.app-এর একটি কুকির মাধ্যমে ফার্মওয়্যার আর্কাইভ ও Updater CE-এর সঙ্গে ভাগ করা হয়।",
+      "fil": "Maaari mong i-off ang analytics at mga ambag sa rating nang hindi nawawala ang access sa gallery. Naaalala ang setting sa device na ito at ibinabahagi sa firmware archive at Updater CE sa pamamagitan ng cookie sa innioasis.app.",
+      "ms": "Anda boleh mematikan analitis dan sumbangan penilaian tanpa kehilangan akses kepada galeri. Tetapan itu diingat pada peranti ini dan dikongsi dengan arkib perisian tegar serta Updater CE melalui kuki pada innioasis.app."
+    },
+    "Your choices": {
+      "bn": "আপনার পছন্দ",
+      "fil": "Mga pagpipilian mo",
+      "ms": "Pilihan anda"
+    },
+    "Your package is queued for review.": {
+      "bn": "আপনার প্যাকেজ পর্যালোচনার সারিতে আছে।",
+      "fil": "Nasa pila ang package mo para sa review.",
+      "ms": "Pakej anda berada dalam barisan untuk semakan.",
+      "pt-BR": "Seu pacote está na fila para revisão."
+    },
+    "Your rights": {
+      "bn": "আপনার অধিকার",
+      "fil": "Mga karapatan mo",
+      "ms": "Hak anda"
+    }
+  }
+}
