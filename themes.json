@@ -9004,7 +9004,8 @@
             "screenshotPreview": "./teal and brown!!!/screenshot_preview.jpg",
             "sourceType": "internal",
             "sortName": "teal and brown!!!",
-            "searchText": "teal and brown!!!  starr teal and brown!!!"
+            "searchText": "teal and brown!!!  starr teal and brown!!!",
+            "description": ""
         },
         {
             "name": "Teal Beatles",
@@ -10284,6 +10285,19 @@
             "sortName": "wiz khalifa",
             "searchText": "wiz khalifa  ousby wiz_khalifa",
             "screenshotPreview": "./wiz_khalifa/screenshot_preview.jpg"
+        },
+        {
+            "name": "Wizard Tower",
+            "folder": "Wizard_Tower",
+            "author": "PancakesOfLove",
+            "description": "Low-poly PS2-era fantasy: a star-robed wizard, dragons, a crystal ball and a spellbook under the moon.",
+            "reuseAssets": false,
+            "submittedAt": "2026-12-24T13:42:24-05:00",
+            "screenshot": "./Wizard_Tower/cover.jpg",
+            "screenshotPreview": "./Wizard_Tower/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "wizard tower",
+            "searchText": "wizard tower low-poly ps2-era fantasy: a star-robed wizard, dragons, a crystal ball and a spellbook under the moon. pancakesoflove wizard_tower"
         },
         {
             "name": "Wolverine",
