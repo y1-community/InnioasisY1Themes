@@ -1043,6 +1043,19 @@
             "screenshotPreview": "./BarbiePrincess/screenshot_preview.jpg"
         },
         {
+            "name": "Basic Black Blue",
+            "folder": "Basic Black Blue Theme",
+            "author": "ope-nz | u/Normal-Curve-1642",
+            "description": "Just a basic blue theme with Libadwaita Icons from Gnome Linux!",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-24T18:42:33-05:00",
+            "screenshot": "./Basic Black Blue Theme/cover.jpg",
+            "screenshotPreview": "./Basic Black Blue Theme/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "basic black blue",
+            "searchText": "basic black blue just a basic blue theme with libadwaita icons from gnome linux! ope-nz | u/normal-curve-1642 basic black blue theme"
+        },
+        {
             "name": "Basic Blue",
             "folder": "Basic Blue Theme",
             "author": "Owynn Sappa-Jennings",
