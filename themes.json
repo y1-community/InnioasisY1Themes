@@ -1518,6 +1518,20 @@
             "screenshotPreview": "./Boxd/screenshot_preview.jpg"
         },
         {
+            "name": "brat",
+            "folder": "brat",
+            "author": "orzial",
+            "authorUrl": "https://twitter.com/xcxpari",
+            "description": "classic brat theme",
+            "reuseAssets": false,
+            "submittedAt": "2026-12-24T16:42:30-05:00",
+            "screenshot": "./brat/cover.jpg",
+            "screenshotPreview": "./brat/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "brat",
+            "searchText": "brat classic brat theme orzial brat"
+        },
+        {
             "name": "myBratz (Dolls V.)",
             "folder": "Bratz",
             "author": "mp3li",
