@@ -2000,6 +2000,19 @@
             "screenshotPreview": "./Cortis_dddd/screenshot_preview.jpg"
         },
         {
+            "name": "Cortis",
+            "folder": "Cortis_joanna-tang",
+            "author": "Joanna Tang",
+            "description": "Cortis inspired theme",
+            "reuseAssets": false,
+            "submittedAt": "2026-12-23T18:48:03-05:00",
+            "screenshot": "./Cortis_joanna-tang/cover.jpg",
+            "screenshotPreview": "./Cortis_joanna-tang/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "cortis",
+            "searchText": "cortis cortis inspired theme joanna tang cortis_joanna-tang"
+        },
+        {
             "name": "Cotton Candy",
             "folder": "Cotton_Candy",
             "author": "bluebubblegum51",
