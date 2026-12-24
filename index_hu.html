@@ -62,9 +62,9 @@
     <link rel="stylesheet" href="theme-analytics.css?v=20260518">
     <meta name="cf-theme-analytics-origin" content="https://y1-theme-analytics.itsryanspecter.workers.dev" />
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-    <script defer src="theme-packaging.js?v=20261129model1"></script>
+    <script defer src="theme-packaging.js?v=20261129model2"></script>
     <script src="theme-display-name.js?v=20260624"></script>
-    <script src="y1-theme-preview.js?v=20261129preview10"></script>
+    <script src="y1-theme-preview.js?v=20261129preview18"></script>
     <script src="theme-artwork-compat.js?v=20260711"></script>
     <script src="gold-theme-detect.js?v=20261109perf"></script>
     <script src="gallery-chrome.js?v=20261123studio2"></script>
@@ -117,24 +117,34 @@
         .gallery-controls { min-height: 87px; }
         .site-compat-banner { min-height: 41px; }
 
+        /* Card height follows the reader's text-size preference: the media
+           frame is fixed, while the text block around it can grow. */
+        :root {
+            --gallery-card-height: calc(540px + 12.5rem);
+        }
+
         .theme-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
             gap: 16px;
             margin-top: 18px;
-            /* One row of cards is a fixed height, so replacing a skeleton row
-               with real cards does not resize the page (CLS). */
-            grid-auto-rows: minmax(392px, auto);
+            /* One fixed row height for skeletons and real cards. Swapping a
+               shimmer placeholder for a populated card therefore cannot move
+               anything on the page, and late screenshots have nowhere to push
+               the layout. */
+            grid-auto-rows: var(--gallery-card-height, 710px);
         }
 
         .theme-card,
         .theme-card--skeleton {
-            min-height: 392px;
+            height: var(--gallery-card-height, 710px);
+            min-height: 0;
         }
 
-        @media (max-width: 640px) {
-            .theme-grid { grid-auto-rows: minmax(360px, auto); }
-            .theme-card, .theme-card--skeleton { min-height: 360px; }
+        /* site-theme.css sets auto rows for this body class; keep the fixed
+           gallery rhythm here where the card height is known. */
+        body.site-themes-app #theme-grid.theme-grid {
+            grid-auto-rows: var(--gallery-card-height, 710px);
         }
 
         .theme-card {
@@ -382,11 +392,12 @@
 
         .theme-card-title-row {
             display: flex;
-            flex-wrap: wrap;
+            flex-wrap: nowrap;
             align-items: baseline;
             justify-content: center;
             gap: 0.35rem 0.6rem;
             width: 100%;
+            min-height: 1.4em;
             text-align: center;
         }
 
@@ -486,18 +497,13 @@
             opacity: 0;
         }
 
-        .theme-preview-frame--cover-ready img.theme-card-cover {
+        .theme-card .theme-preview-frame.theme-preview-frame--cover-ready img.theme-card-cover {
             opacity: 1;
         }
 
-        /* A pre-rendered capture is the whole preview: reveal it without a
-           simulator mount. The rule above loses to the base `opacity: 0`
-           on specificity, so this needs the extra class. */
-        .theme-card .theme-preview-frame.theme-preview-frame--screenshot img.theme-card-cover {
-            opacity: 1;
-        }
-
-        .theme-card .theme-preview-frame.theme-preview-frame--screenshot .theme-card-media-skeleton,
+        /* A pre-rendered capture fades in when its bitmap is ready; until
+           then the shimmer stays visible inside the reserved 4:3 frame, so a
+           slow image never leaves a blank hole or changes the layout. */
         .theme-card .theme-preview-frame.theme-preview-frame--live-hover .theme-card-media-skeleton {
             display: none;
         }
@@ -543,21 +549,32 @@
             opacity: 1;
         }
 
+        /* Variants load after the card is painted. The control is an overlay,
+           so adding it later never changes the card height or the grid rows. */
         .theme-card-variant-row {
-            width: min(360px, 100%);
-            margin: 0 auto 8px;
-            padding: 0 2px;
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            z-index: 7;
+            width: auto;
+            max-width: calc(100% - 16px);
+            margin: 0;
+            padding: 4px 6px;
+            border-radius: 8px;
+            background: rgba(10, 12, 18, 0.78);
+            -webkit-backdrop-filter: blur(4px);
+            backdrop-filter: blur(4px);
             display: none;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
         }
 
         .theme-card-variant-row label {
             display: flex;
             align-items: center;
-            gap: 8px;
-            font-size: 0.82rem;
-            color: var(--text-secondary);
+            gap: 6px;
+            font-size: 0.72rem;
+            color: #f4f7ff;
             flex: 1;
             min-width: 0;
         }
@@ -565,6 +582,7 @@
         .theme-card-variant-select {
             flex: 1;
             min-width: 0;
+            max-width: 132px;
             background: var(--bg-card, #222733);
             border: 1px solid var(--site-border, rgba(255, 255, 255, 0.12));
             color: var(--text-primary, #eaf0ff);
@@ -581,17 +599,39 @@
             font-weight: 700;
             text-align: center;
             color: var(--text-primary, #f5f6fa);
+            line-height: 1.3;
+            min-width: 0;
+            max-width: 100%;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
         }
 
+        /* Three lines are reserved for every description, whether the copy is
+           one line, five lines, or still arriving from the locale file. */
         .theme-desc {
             font-size: 0.95rem;
+            line-height: 1.35;
             color: var(--text-secondary);
             text-align: center;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 3;
+            overflow: hidden;
+            width: 100%;
+            min-height: 4.05em;
+            max-height: 4.05em;
         }
 
         .theme-author {
             font-size: 0.85rem;
+            line-height: 1.5;
             color: var(--text-secondary);
+            max-width: 100%;
+            min-height: 1.5em;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
         }
 
         .muted-link {
@@ -1040,7 +1080,7 @@
     <!-- software-explainer -->
     <!-- gallery-folder-index:start -->
 <details class="gallery-folder-index">
-    <summary>Every theme page (687) — or browse the <a href="/themes-directory.html">A–Z Themes Directory</a></summary>
+    <summary>Every theme page (794) — or browse the <a href="/themes-directory.html">A–Z Themes Directory</a></summary>
     <nav aria-label="Témaoldalak">
         <a href="/CITYSTAR/" title="!!CITYSTAR!! theme for Innioasis Y1 &amp; Y2">!!VÁROSSZTÁR!!</a>
         <a href="/Prototype__Formula_One/" title="(Prototype) Formula One theme for Innioasis Y1 &amp; Y2">(Prototípus) Forma-1</a>
@@ -1049,7 +1089,9 @@
         <a href="/2000s_fall_cozy_mall_hotel/" title="2000s fall cozy mall/hotel theme for Innioasis Y1 &amp; Y2">2000-es évek őszi hangulatos bevásárlóközpont/hotel</a>
         <a href="/2000s_Teal_McBling_Baddie/" title="2000s Teal McBling Baddie theme for Innioasis Y1 &amp; Y2">2000-es évek Teal McBling Baddie</a>
         <a href="/2000s%20yeemo/" title="2000s yeemo theme for Innioasis Y1 &amp; Y2">2000s yeemo</a>
+        <a href="/2000%E2%80%99%20purple/" title="2000’ purple theme for Innioasis Y1 &amp; Y2">2000’ purple</a>
         <a href="/2000_s_Teal/" title="2000’s Teal theme for Innioasis Y1 &amp; Y2">2000-es Teal</a>
+        <a href="/2016/" title="2016 theme for Innioasis Y1 &amp; Y2">2016</a>
         <a href="/2016_Ipod/" title="2016 Ipod theme for Innioasis Y1 &amp; Y2">2016-os iPod</a>
         <a href="/2016_lake_house/" title="2016 lake house theme for Innioasis Y1 &amp; Y2">2016-os tóház</a>
         <a href="/66666/" title="66666 theme for Innioasis Y1 &amp; Y2">66666</a>
@@ -1062,7 +1104,9 @@
         <a href="/A_vintage_fleur/" title="A vintage fleur theme for Innioasis Y1 &amp; Y2">Egy vintage fleur</a>
         <a href="/A_ero_OBA/" title="A(ero)OBA theme for Innioasis Y1 &amp; Y2">A(ero)OBA</a>
         <a href="/A03_Blue_Space_Jellyfish/" title="A03 Blue Space Jellyfish theme for Innioasis Y1 &amp; Y2">A03 Blue Space Medúza</a>
+        <a href="/Acid%20Bath/" title="Acid Bath theme for Innioasis Y1 &amp; Y2">Acid Bath</a>
         <a href="/ACmp3/" title="ACmp3 theme for Innioasis Y1 &amp; Y2">ACmp3</a>
+        <a href="/addison%20rae/" title="addison rae theme for Innioasis Y1 &amp; Y2">addison rae</a>
         <a href="/ADVENTURE_TIME/" title="ADVENTURE TIME theme for Innioasis Y1 &amp; Y2">KALANDIDŐ</a>
         <a href="/aero_2_eco/" title="aero 2 eco theme for Innioasis Y1 &amp; Y2">aero 2 eco</a>
         <a href="/Aero_Advanced/" title="Aero Advanced theme for Innioasis Y1 &amp; Y2">Aero Advanced</a>
@@ -1075,15 +1119,20 @@
         <a href="/Alice_Madness_Returns/" title="Alice Madness Returns theme for Innioasis Y1 &amp; Y2">Alice Madness Returns</a>
         <a href="/Alien_Stage/" title="Alien Stage theme for Innioasis Y1 &amp; Y2">Alien Stage</a>
         <a href="/All_About_Lily_Chou-Chou/" title="All About Lily Chou-Chou theme for Innioasis Y1 &amp; Y2">Mindent Lily Chou-Chou-ról</a>
+        <a href="/All%20That%20Art/" title="All That Art theme for Innioasis Y1 &amp; Y2">Minden, ami Art</a>
         <a href="/Alone/" title="Alone theme for Innioasis Y1 &amp; Y2">Egyedül</a>
         <a href="/Alucard/" title="Alucard theme for Innioasis Y1 &amp; Y2">Alucard</a>
         <a href="/Alucard_Hellsing_ult/" title="Alucard Hellsing ult theme for Innioasis Y1 &amp; Y2">Alucard Hellsing ult</a>
         <a href="/Amy_Rose_tema/" title="Amy Rose tema theme for Innioasis Y1 &amp; Y2">Amy Rose téma</a>
         <a href="/Android_robertpuggle/" title="Android theme for Innioasis Y1 &amp; Y2">Android</a>
+        <a href="/angel/" title="angel theme for Innioasis Y1 &amp; Y2">angyal</a>
+        <a href="/angel_lluhhvr/" title="angel theme for Innioasis Y1 &amp; Y2">angyal</a>
         <a href="/angel_pink/" title="angel pink theme for Innioasis Y1 &amp; Y2">angyal rózsaszín</a>
         <a href="/Angelic/" title="Angelic theme for Innioasis Y1 &amp; Y2">Angyali</a>
+        <a href="/Angry%20Birds%20Theme%20%28Y2%29/" title="Angry Birds Theme (Y2) theme for Innioasis Y1 &amp; Y2">Angry Birds Theme (Y2)</a>
         <a href="/Animal_Crossing_Population_Growing/" title="Animal Crossing Population Growing theme for Innioasis Y1 &amp; Y2">Az állatok kereszteződésének populációja növekszik</a>
         <a href="/Animal_Jam_Classic/" title="Animal Jam Classic theme for Innioasis Y1 &amp; Y2">Animal Jam Classic</a>
+        <a href="/Anime%20Galaxy/" title="Anime Galaxy theme for Innioasis Y1 &amp; Y2">Anime Galaxy</a>
         <a href="/ANIMECORE__eye_strain_glitch_effect_animecore_webcore/" title="ANIMECORE!!! eye strain/glitch effect/animecore/webcore theme for Innioasis Y1 &amp; Y2">ANIMEORE!!! szem megerőltetése/glitch effektus/animecore/webcore</a>
         <a href="/AppleMusic/" title="Apple Music theme for Innioasis Y1 &amp; Y2">Apple Music</a>
         <a href="/aqua_y2k__v2/" title="aqua y2k (v2) theme for Innioasis Y1 &amp; Y2">aqua y2k (v2)</a>
@@ -1095,7 +1144,7 @@
         <a href="/Artemis_Hades/" title="Artemis_Hades theme for Innioasis Y1 &amp; Y2">Artemis_Hades</a>
         <a href="/Assassination_Classroom_-_Koro_Sensei/" title="Assassination Classroom - Koro Sensei theme for Innioasis Y1 &amp; Y2">Assassination Classroom – Koro Sensei</a>
         <a href="/Attack_on_Titan/" title="Attack on Titan theme for Innioasis Y1 &amp; Y2">Támadás a Titán ellen</a>
-        <a href="/autumn/" title="autumn theme for Innioasis Y1 &amp; Y2">ősz</a>
+        <a href="/autumn/" title="Autumn theme for Innioasis Y1 &amp; Y2">Őszi</a>
         <a href="/autumn_brown/" title="autumn brown theme for Innioasis Y1 &amp; Y2">ősz barna</a>
         <a href="/autumn_in_london/" title="autumn in london theme for Innioasis Y1 &amp; Y2">ősz Londonban</a>
         <a href="/Aww__So_cute/" title="Aww, So cute theme for Innioasis Y1 &amp; Y2">Aww, nagyon aranyos</a>
@@ -1105,6 +1154,7 @@
         <a href="/BAKUGO_mila-wolf/" title="BAKUGO theme for Innioasis Y1 &amp; Y2">BAKUGO</a>
         <a href="/BAPE/" title="Bape theme for Innioasis Y1 &amp; Y2">Bape</a>
         <a href="/BarbiePrincess/" title="BarbiePrincess theme for Innioasis Y1 &amp; Y2">Barbie hercegnő</a>
+        <a href="/Basic%20Blue%20Theme/" title="Basic Blue theme for Innioasis Y1 &amp; Y2">Basic Blue</a>
         <a href="/Bassie_Blomington/" title="Bassie Blomington theme for Innioasis Y1 &amp; Y2">Bassie Blomington</a>
         <a href="/Bat/" title="Bat theme for Innioasis Y1 &amp; Y2">Bat</a>
         <a href="/Batman/" title="Batman theme for Innioasis Y1 &amp; Y2">Batman</a>
@@ -1113,18 +1163,22 @@
         <a href="/Beetle/" title="Beetle theme for Innioasis Y1 &amp; Y2">Bogár</a>
         <a href="/Billie_Eilish_Edition/" title="Billie Eilish Edition theme for Innioasis Y1 &amp; Y2">Billie Eilish kiadás</a>
         <a href="/billie_eilish_hmhas/" title="billie eilish hmhas theme for Innioasis Y1 &amp; Y2">billie eilish hmhas</a>
+        <a href="/Black%20and%20White/" title="Black and White theme for Innioasis Y1 &amp; Y2">Black and White</a>
         <a href="/black_and_white_clean_aesthetic/" title="black and white clean aesthetic theme for Innioasis Y1 &amp; Y2">fekete-fehér tiszta esztétika</a>
         <a href="/Black_Widow/" title="Black Widow theme for Innioasis Y1 &amp; Y2">Fekete Özvegy</a>
         <a href="/BlackWhite/" title="Black&amp;White theme for Innioasis Y1 &amp; Y2">Fekete-fehér</a>
         <a href="/Black_White__Clone/" title="Black&amp;White (Clone) theme for Innioasis Y1 &amp; Y2">Fekete-fehér (klón)</a>
+        <a href="/BlackLaceAngel/" title="BlackLaceAngel theme for Innioasis Y1 &amp; Y2">FeketeCsipkeAngyal</a>
         <a href="/Black_Star_-_Soul_Eater/" title="Black☆Star - Soul Eater theme for Innioasis Y1 &amp; Y2">Fekete☆Star - Soul Eater</a>
         <a href="/Blank_Slate/" title="Blank Slate_ theme for Innioasis Y1 &amp; Y2">Üres lap_</a>
         <a href="/Bleach_b2/" title="Bleach b2 theme for Innioasis Y1 &amp; Y2">Fehérítő b2</a>
         <a href="/Blue_and_yellow_stars/" title="Blue and yellow stars theme for Innioasis Y1 &amp; Y2">Kék és sárga csillagok</a>
         <a href="/Blue_Flowers/" title="Blue Flowers!! theme for Innioasis Y1 &amp; Y2">Kék Virágok!!</a>
+        <a href="/Blue%20Hour/" title="Blue Hour theme for Innioasis Y1 &amp; Y2">Blue Hour</a>
         <a href="/Blue_Lock/" title="Blue Lock theme for Innioasis Y1 &amp; Y2">Kék zár</a>
-        <a href="/blue%20lock%20%5B%20simple%20%5D/" title="blue lock [ simple ] theme for Innioasis Y1 &amp; Y2">blue lock [ simple ]</a>
+        <a href="/blue%20lock%20%5B%20simple%20%5D/" title="blue lock [ simple ] manga theme for Innioasis Y1 &amp; Y2">blue lock [ simple ] manga</a>
         <a href="/blue_purple_starry_bubbly/" title="blue purple starry bubbly theme for Innioasis Y1 &amp; Y2">kék lila csillagos pezsgő</a>
+        <a href="/Blue%20Stars/" title="Blue Stars theme for Innioasis Y1 &amp; Y2">Blue Stars</a>
         <a href="/Blue_theme_leopard/" title="Blue theme leopard theme for Innioasis Y1 &amp; Y2">Kék téma leopárd</a>
         <a href="/Blue_Thing/" title="Blue Thing theme for Innioasis Y1 &amp; Y2">Blue Thing</a>
         <a href="/Blue_Whales/" title="Blue Whales theme for Innioasis Y1 &amp; Y2">Kék bálnák</a>
@@ -1132,16 +1186,22 @@
         <a href="/BMO_theme_WIP/" title="BMO theme WIP theme for Innioasis Y1 &amp; Y2">BMO téma WIP</a>
         <a href="/BO1/" title="BO1 theme for Innioasis Y1 &amp; Y2">BO1</a>
         <a href="/BO2/" title="BO2 theme for Innioasis Y1 &amp; Y2">BO2</a>
+        <a href="/bo2/" title="bo2 theme for Innioasis Y1 &amp; Y2">bo2</a>
+        <a href="/Bongocat/" title="Bongocat theme for Innioasis Y1 &amp; Y2">Bongocat</a>
         <a href="/Botan/" title="Botan theme for Innioasis Y1 &amp; Y2">Botan</a>
         <a href="/8oxOffice/" title="BoxOffice theme for Innioasis Y1 &amp; Y2">BoxOffice</a>
         <a href="/Bratz_andreiaroomao/" title="Bratz theme for Innioasis Y1 &amp; Y2">Bratz</a>
         <a href="/Breath_of_the_Wild/" title="Breath of the Wild theme for Innioasis Y1 &amp; Y2">A vad lehelete</a>
         <a href="/brown_and_teal/" title="brown and teal theme for Innioasis Y1 &amp; Y2">barna és kékeszöld</a>
+        <a href="/BTS%203/" title="BTS &lt;3 theme for Innioasis Y1 &amp; Y2">BTS &lt;3</a>
+        <a href="/Bunlith%20the%20witch%20upstairs/" title="Bunlith the witch upstairs theme for Innioasis Y1 &amp; Y2">Bunlith the witch upstairs</a>
         <a href="/bunlith_the_witch_upstairs/" title="bunlith the witch upstairs theme for Innioasis Y1 &amp; Y2">bunlith a boszorkány az emeleten</a>
         <a href="/byler/" title="byler theme for Innioasis Y1 &amp; Y2">byler</a>
+        <a href="/Calling%20All%20Villains/" title="Calling All Villains theme for Innioasis Y1 &amp; Y2">Calling All Villains</a>
         <a href="/Caramel_Cafe/" title="Caramel Cafe theme for Innioasis Y1 &amp; Y2">Caramel Cafe</a>
         <a href="/Cas_spn_theme/" title="Cas spn theme for Innioasis Y1 &amp; Y2">Cas spn</a>
         <a href="/catholic/" title="catholic theme for Innioasis Y1 &amp; Y2">katolikus</a>
+        <a href="/chemical%20world/" title="chemical world theme for Innioasis Y1 &amp; Y2">chemical world</a>
         <a href="/cherry/" title="cherry theme for Innioasis Y1 &amp; Y2">cseresznye</a>
         <a href="/Chibi-Robo/" title="Chibi-Robo! theme for Innioasis Y1 &amp; Y2">Chibi-Robo!</a>
         <a href="/Chiikawa/" title="Chiikawa theme for Innioasis Y1 &amp; Y2">Chiikawa</a>
@@ -1173,6 +1233,7 @@
         <a href="/cowboy_bebop/" title="cowboy bebop theme for Innioasis Y1 &amp; Y2">cowboy bebop</a>
         <a href="/Creepy_bloody_vibe_idk/" title="Creepy bloody vibe idk theme for Innioasis Y1 &amp; Y2">Hátborzongató, véres hangulat idk</a>
         <a href="/Creepypasta/" title="Creepypasta theme for Innioasis Y1 &amp; Y2">Creepypasta</a>
+        <a href="/creepypasta%20%28updated%29/" title="creepypasta (updated) theme for Innioasis Y1 &amp; Y2">creepypasta (updated)</a>
         <a href="/Crystal_Ball_Pink/" title="Crystal_Ball_Pink theme for Innioasis Y1 &amp; Y2">Crystal_Ball_Pink</a>
         <a href="/Cupertino__Clone/" title="Cupertino (Clone) theme for Innioasis Y1 &amp; Y2">Cupertino (klón)</a>
         <a href="/custom_blue/" title="custom blue theme for Innioasis Y1 &amp; Y2">egyedi kék</a>
@@ -1188,7 +1249,9 @@
         <a href="/cybercore/" title="cybercore theme for Innioasis Y1 &amp; Y2">kibermag</a>
         <a href="/CyberPunk/" title="CyberPunk theme for Innioasis Y1 &amp; Y2">CyberPunk</a>
         <a href="/Cyberpunk_2077/" title="Cyberpunk 2077 theme for Innioasis Y1 &amp; Y2">Cyberpunk 2077</a>
+        <a href="/DAINE/" title="DAINE theme for Innioasis Y1 &amp; Y2">DAINE</a>
         <a href="/Dante_Sparda__DMC/" title="Dante Sparda (DMC) theme for Innioasis Y1 &amp; Y2">Dante Sparda (DMC)</a>
+        <a href="/daria%2090%27s%202000%27s%20aes/" title="daria 90&#x27;s 2000&#x27;s aes theme for Innioasis Y1 &amp; Y2">daria 90&#x27;s 2000&#x27;s aes</a>
         <a href="/Dark_Theme/" title="Dark theme for Innioasis Y1 &amp; Y2">Sötét</a>
         <a href="/dark_acadamia/" title="dark acadamia theme for Innioasis Y1 &amp; Y2">sötét akadámia</a>
         <a href="/Dark_Academia/" title="Dark Academia theme for Innioasis Y1 &amp; Y2">Sötét Akadémia</a>
@@ -1197,6 +1260,7 @@
         <a href="/Dark_Night/" title="Dark Night theme for Innioasis Y1 &amp; Y2">Sötét éjszaka</a>
         <a href="/Dark_Pink_Train/" title="Dark Pink Train theme for Innioasis Y1 &amp; Y2">Sötét rózsaszín vonat</a>
         <a href="/Dark_Souls_3/" title="Dark Souls 3 theme for Innioasis Y1 &amp; Y2">Dark Souls 3</a>
+        <a href="/DEADPOOLXDD%21%21%21/" title="DEADPOOLXDD!!! theme for Innioasis Y1 &amp; Y2">DEADPOOLXDD!!!</a>
         <a href="/Death%20Note/" title="Death Note theme for Innioasis Y1 &amp; Y2">Death Note</a>
         <a href="/Death_Note/" title="Death Note theme for Innioasis Y1 &amp; Y2">Death Note</a>
         <a href="/Death_The_Kid_d1/" title="Death The Kid d1 theme for Innioasis Y1 &amp; Y2">Death The Kid d1</a>
@@ -1213,6 +1277,7 @@
         <a href="/Dorohedoro/" title="Dorohedoro theme for Innioasis Y1 &amp; Y2">Dorohedoro</a>
         <a href="/DotDash_urva/" title="DotDash theme for Innioasis Y1 &amp; Y2">DotDash</a>
         <a href="/Draco_Malfoy/" title="Draco Malfoy theme for Innioasis Y1 &amp; Y2">Draco Malfoy</a>
+        <a href="/Dragon%20Ball%20GT%20Theme/" title="Dragon Ball GT theme for Innioasis Y1 &amp; Y2">Dragon Ball GT</a>
         <a href="/Dragon_Ball_Z_Budokai_2/" title="Dragon Ball Z Budokai 2 theme for Innioasis Y1 &amp; Y2">Dragon Ball Z Budokai 2</a>
         <a href="/EarthBound/" title="EarthBound theme for Innioasis Y1 &amp; Y2">EarthBound</a>
         <a href="/Earthy_Whimsicore/" title="Earthy Whimsicore theme for Innioasis Y1 &amp; Y2">Földes szeszélyes</a>
@@ -1221,7 +1286,7 @@
         <a href="/elevator_hitch_theme/" title="elevator hitch theme for Innioasis Y1 &amp; Y2">lift függesztő</a>
         <a href="/Eminence_In_Shadow__Delta/" title="Eminence In Shadow {Delta} theme for Innioasis Y1 &amp; Y2">Eminence In Shadow {Delta}</a>
         <a href="/Ethereal_Princess_Updated/" title="Ethereal Princess Updated theme for Innioasis Y1 &amp; Y2">Etheral Princess frissítve</a>
-        <a href="/Evergreen/" title="Evergreen theme for Innioasis Y1 &amp; Y2">Örökzöld</a>
+        <a href="/Evergreen%20%28v2%29/" title="Evergreen (v2) theme for Innioasis Y1 &amp; Y2">Örökzöld (v2)</a>
         <a href="/Evie/" title="Evie theme for Innioasis Y1 &amp; Y2">Evie</a>
         <a href="/fabulous_beasts/" title="fabulous beasts theme for Innioasis Y1 &amp; Y2">mesés vadállatok</a>
         <a href="/Fall_In_Love_You_False_Angels/" title="Fall In Love You False Angels theme for Innioasis Y1 &amp; Y2">Szeress bele hamis angyalokba</a>
@@ -1233,12 +1298,15 @@
         <a href="/FBI/" title="FBI theme for Innioasis Y1 &amp; Y2">FBI</a>
         <a href="/Find_the_markers__fixed/" title="Find the markers (fixed) theme for Innioasis Y1 &amp; Y2">Keresse meg a jelölőket (javítva)</a>
         <a href="/FinKL/" title="FinKL theme for Innioasis Y1 &amp; Y2">FinKL</a>
+        <a href="/Fk/" title="Fk theme for Innioasis Y1 &amp; Y2">Fk</a>
         <a href="/FLOWERS/" title="FLOWERS!! 2 theme for Innioasis Y1 &amp; Y2">VIRÁGOK!! 2</a>
         <a href="/FLOWERZ/" title="FLOWERZ theme for Innioasis Y1 &amp; Y2">FLOWERZ</a>
         <a href="/Flyff/" title="Flyff theme for Innioasis Y1 &amp; Y2">Flyff</a>
         <a href="/FNAF/" title="FNAF theme for Innioasis Y1 &amp; Y2">FNAF</a>
         <a href="/fpe_theme__v1/" title="fpe theme! v1 theme for Innioasis Y1 &amp; Y2">fpe téma! v1</a>
+        <a href="/Frank%20Iero%20Mcr/" title="Frank Iero Mcr theme for Innioasis Y1 &amp; Y2">Frank Iero Mcr</a>
         <a href="/Freedom_Planet/" title="Freedom Planet theme for Innioasis Y1 &amp; Y2">Szabadság bolygó</a>
+        <a href="/Frog%20%26%20Koi/" title="Frog &amp; Koi theme for Innioasis Y1 &amp; Y2">Frog &amp; Koi</a>
         <a href="/fruitiger_aqua/" title="fruitiger aqua theme for Innioasis Y1 &amp; Y2">fruitiger aqua</a>
         <a href="/Frutiger_Aero/" title="frutiger aero theme for Innioasis Y1 &amp; Y2">frutiger aero</a>
         <a href="/Frutiger_Aero__Reupload_ag/" title="Frutiger Aero theme for Innioasis Y1 &amp; Y2">Frutiger Aero</a>
@@ -1251,6 +1319,7 @@
         <a href="/GC/" title="GC theme for Innioasis Y1 &amp; Y2">GC</a>
         <a href="/Ghost/" title="Ghost theme for Innioasis Y1 &amp; Y2">Szellem</a>
         <a href="/ghost_hunting_theme/" title="ghost hunting theme for Innioasis Y1 &amp; Y2">szellemvadászat</a>
+        <a href="/Ghost%20of%20Tsushima/" title="Ghost of Tsushima theme for Innioasis Y1 &amp; Y2">Ghost of Tsushima</a>
         <a href="/Ghostbusters/" title="Ghostbusters theme for Innioasis Y1 &amp; Y2">Szellemirtók</a>
         <a href="/Gilgamesh_Fate/" title="Gilgamesh(Fate) theme for Innioasis Y1 &amp; Y2">Gilgames (sors)</a>
         <a href="/GIMME_MY_LIME/" title="GIMME MY LIME theme for Innioasis Y1 &amp; Y2">ADJ MÉSZEMET</a>
@@ -1260,8 +1329,12 @@
         <a href="/girly_pink_design_hehe__3/" title="girly pink design hehe &lt;3 theme for Innioasis Y1 &amp; Y2">lányos rózsaszín dizájn hehe &lt;3</a>
         <a href="/girly_y2k/" title="girly y2k theme for Innioasis Y1 &amp; Y2">lányos y2k</a>
         <a href="/Girlypop/" title="Girlypop theme for Innioasis Y1 &amp; Y2">Girlypop</a>
+        <a href="/Glamorous%20n%20sweet/" title="Glamorous n sweet theme for Innioasis Y1 &amp; Y2">Glamorous n sweet</a>
+        <a href="/gloomy%20asthetic/" title="gloomy asthetic theme for Innioasis Y1 &amp; Y2">komor esztétikus</a>
         <a href="/Gojo_Satoru/" title="Gojo Satoru theme for Innioasis Y1 &amp; Y2">Gojo Satoru</a>
+        <a href="/Melody%20Munchkin_lucas-leviathan/" title="Gold Clover theme for Innioasis Y1 &amp; Y2">Arany Lóhere</a>
         <a href="/Goldie/" title="Goldie theme for Innioasis Y1 &amp; Y2">Goldie</a>
+        <a href="/Gothic/" title="Gothic theme for Innioasis Y1 &amp; Y2">gótikus</a>
         <a href="/Gothic__updated/" title="Gothic (updated) theme for Innioasis Y1 &amp; Y2">gótikus (frissítve)</a>
         <a href="/Gothic_aesthetic_theme/" title="Gothic aesthetic theme for Innioasis Y1 &amp; Y2">Gótikus esztétika</a>
         <a href="/Gothic2/" title="Gothic2 theme for Innioasis Y1 &amp; Y2">gótikus 2</a>
@@ -1271,16 +1344,20 @@
         <a href="/GREEN_xy/" title="GREEN theme for Innioasis Y1 &amp; Y2">ZÖLD</a>
         <a href="/Green%20Apples/" title="Green Apples theme for Innioasis Y1 &amp; Y2">Zöld alma</a>
         <a href="/Green_day__blue/" title="Green day (blue) theme for Innioasis Y1 &amp; Y2">Zöld nap (kék)</a>
+        <a href="/Green%20Yuri%21/" title="Green Yuri! theme for Innioasis Y1 &amp; Y2">Green Yuri!</a>
         <a href="/Groovy_Matchs/" title="Groovy Matchs theme for Innioasis Y1 &amp; Y2">Groovy meccsek</a>
         <a href="/GRUNGE/" title="GRUNGE theme for Innioasis Y1 &amp; Y2">GRUNGE</a>
         <a href="/Gruvbox_Material/" title="Gruvbox Material theme for Innioasis Y1 &amp; Y2">Gruvbox anyag</a>
         <a href="/GTA3/" title="GTA3 theme for Innioasis Y1 &amp; Y2">GTA3</a>
+        <a href="/Guardians%20of%20the%20galaxy%20D/" title="Guardians of the galaxy :D theme for Innioasis Y1 &amp; Y2">Guardians of the galaxy :D</a>
         <a href="/H_Murakami/" title="H Murakami theme for Innioasis Y1 &amp; Y2">H Murakami</a>
         <a href="/Habbo/" title="Habbo theme for Innioasis Y1 &amp; Y2">Habbo</a>
+        <a href="/Hail%20Mary/" title="Hail Mary theme for Innioasis Y1 &amp; Y2">Üdv Mária</a>
         <a href="/HalcyonTheme/" title="HalcyonTheme theme for Innioasis Y1 &amp; Y2">HalcyonTheme</a>
         <a href="/Halloween/" title="Halloween theme for Innioasis Y1 &amp; Y2">Halloween</a>
         <a href="/halo/" title="halo theme for Innioasis Y1 &amp; Y2">halo</a>
         <a href="/hanbee/" title="hanbee theme for Innioasis Y1 &amp; Y2">hanbee</a>
+        <a href="/happy%20hamster/" title="happy hamster theme for Innioasis Y1 &amp; Y2">boldog hörcsög</a>
         <a href="/Happy_Mac__FIXED/" title="Happy Mac theme for Innioasis Y1 &amp; Y2">Boldog Mac</a>
         <a href="/Harvest%20Moon%20A%20Wonderful%20Life/" title="Harvest Moon A Wonderful Life theme for Innioasis Y1 &amp; Y2">Harvest Moon Csodálatos élet</a>
         <a href="/Harvest%20Moon%20Another%20Wonderful%20Life/" title="Harvest Moon Another Wonderful Life theme for Innioasis Y1 &amp; Y2">Harvest Moon Egy másik csodálatos élet</a>
@@ -1296,12 +1373,15 @@
         <a href="/HoloFacet/" title="HoloFacet theme for Innioasis Y1 &amp; Y2">HoloFacet</a>
         <a href="/HoloPebble/" title="HoloPebble theme for Innioasis Y1 &amp; Y2">HoloPebble</a>
         <a href="/Homestuck/" title="Homestuck theme for Innioasis Y1 &amp; Y2">Homestuck</a>
+        <a href="/homura%20theme/" title="homura theme for Innioasis Y1 &amp; Y2">homura</a>
+        <a href="/homura%20akemi%20theme/" title="homura akemi theme for Innioasis Y1 &amp; Y2">homura akemi</a>
         <a href="/Hot_Pink/" title="Hot Pink theme for Innioasis Y1 &amp; Y2">Hot Pink</a>
         <a href="/HotWheels/" title="HotWheels theme for Innioasis Y1 &amp; Y2">HotWheels</a>
         <a href="/House_of_Puso/" title="House of Puso theme for Innioasis Y1 &amp; Y2">Puso háza</a>
         <a href="/How_to_Train_Your_Dragon/" title="How to Train Your Dragon theme for Innioasis Y1 &amp; Y2">Hogyan neveld a sárkányodat</a>
         <a href="/HughBliss/" title="HughBliss theme for Innioasis Y1 &amp; Y2">HughBliss</a>
         <a href="/Hunter_x_Hunter_V1/" title="Hunter x Hunter V1 theme for Innioasis Y1 &amp; Y2">Hunter x Hunter V1</a>
+        <a href="/HxH/" title="HxH theme for Innioasis Y1 &amp; Y2">HxH</a>
         <a href="/if_you_say__enhypen/" title="if you say (enhypen) theme for Innioasis Y1 &amp; Y2">ha azt mondod (jellel)</a>
         <a href="/IGORPOD__FIXED/" title="IGORPOD theme for Innioasis Y1 &amp; Y2">IGORPOD</a>
         <a href="/In_Another_Time/" title="In Another Time theme for Innioasis Y1 &amp; Y2">Máskor</a>
@@ -1311,6 +1391,7 @@
         <a href="/Invader_Zim/" title="Invader Zim theme for Innioasis Y1 &amp; Y2">Invader Zim</a>
         <a href="/IOS_Theme_me/" title="iOS theme for Innioasis Y1 &amp; Y2">iOS</a>
         <a href="/iPod_Light_ipod-community/" title="iPod Light theme for Innioasis Y1 &amp; Y2">iPod Light</a>
+        <a href="/iPod%20classic/" title="IPod! theme for Innioasis Y1 &amp; Y2">IPod!</a>
         <a href="/iPod-ish/" title="iPod-ish theme for Innioasis Y1 &amp; Y2">iPod-szerű</a>
         <a href="/iPod-ish__Clone/" title="iPod-ish (Clone) theme for Innioasis Y1 &amp; Y2">iPod-ish (klón)</a>
         <a href="/iPod-ish_but_make_it_green/" title="iPod-ish but make it green theme for Innioasis Y1 &amp; Y2">iPod-szerű, de legyen zöld</a>
@@ -1318,17 +1399,21 @@
         <a href="/Isaiah/" title="Isaiah theme for Innioasis Y1 &amp; Y2">Isaiah</a>
         <a href="/ISAT/" title="ISAT theme for Innioasis Y1 &amp; Y2">ISAT</a>
         <a href="/IvanTill/" title="IvanTill theme for Innioasis Y1 &amp; Y2">IvanTill</a>
+        <a href="/izatkm/" title="izatkm theme for Innioasis Y1 &amp; Y2">izatkm</a>
         <a href="/Jessie_the_Yodeling_Cowgirl/" title="Jessie the Yodeling Cowgirl theme for Innioasis Y1 &amp; Y2">Jessie, a jódlizáló tehénlány</a>
         <a href="/Jinx_From_Arcane/" title="Jinx From Arcane theme for Innioasis Y1 &amp; Y2">Jinx az Arcane-ból</a>
         <a href="/jjba/" title="jjba theme for Innioasis Y1 &amp; Y2">jjba</a>
         <a href="/Johnny_Joestar/" title="Johnny Joestar V2 theme for Innioasis Y1 &amp; Y2">Johnny Joestar V2</a>
         <a href="/Jojo_doppio/" title="Jojo doppio theme for Innioasis Y1 &amp; Y2">Jojo doppio</a>
         <a href="/Jojo_theme_diavolo/" title="Jojo theme diavolo theme for Innioasis Y1 &amp; Y2">Jojo téma diavolo</a>
+        <a href="/Juhoon%20cortis%20acubi%20style/" title="Juhoon cortis acubi style theme for Innioasis Y1 &amp; Y2">Juhoon cortis acubi style</a>
+        <a href="/Jujutsu%20Kaisen/" title="Jujutsu Kaisen theme for Innioasis Y1 &amp; Y2">Jujutsu Kaisen</a>
         <a href="/Kaldorei/" title="Kaldorei theme for Innioasis Y1 &amp; Y2">Kaldorei</a>
         <a href="/KATSEYE/" title="KATSEYE theme for Innioasis Y1 &amp; Y2">KATSEYE</a>
         <a href="/kawaii/" title="kawaii theme for Innioasis Y1 &amp; Y2">kawaii</a>
         <a href="/KH2/" title="KH2 theme for Innioasis Y1 &amp; Y2">KH2</a>
         <a href="/kiikii__3/" title="kiikii &lt;3 theme for Innioasis Y1 &amp; Y2">kiikii &lt;3</a>
+        <a href="/KiittyCat/" title="KiittyCat theme for Innioasis Y1 &amp; Y2">KiittyCat</a>
         <a href="/KILLLAKILL/" title="KILLLAKILL theme for Innioasis Y1 &amp; Y2">KILLLAKILL</a>
         <a href="/kimi_ni_todoke/" title="kimi ni todoke theme for Innioasis Y1 &amp; Y2">kimi ni todoke</a>
         <a href="/kimura_and_friends/" title="kimura and friends theme for Innioasis Y1 &amp; Y2">kimura és barátai</a>
@@ -1339,9 +1424,12 @@
         <a href="/Kratcy_cfmot/" title="Kratcy cfmot ! theme for Innioasis Y1 &amp; Y2">Kratcy cfmot !</a>
         <a href="/L_Lawliet/" title="L Lawliet!! theme for Innioasis Y1 &amp; Y2">L Lawliet!!</a>
         <a href="/Lain/" title="Lain theme for Innioasis Y1 &amp; Y2">Lain</a>
+        <a href="/Lain%20Aero2/" title="Lain Aero2 theme for Innioasis Y1 &amp; Y2">Lain Aero2</a>
         <a href="/Lain-ish/" title="Lain-ish theme for Innioasis Y1 &amp; Y2">Lain-ish</a>
+        <a href="/lana%20del%20rey/" title="lana del rey theme for Innioasis Y1 &amp; Y2">lana del rey</a>
         <a href="/Lana_Del_Rey_Edition/" title="Lana Del Rey Edition theme for Innioasis Y1 &amp; Y2">Lana Del Rey kiadás</a>
         <a href="/Law%26OrderSVU/" title="Law&amp;OrderSVU theme for Innioasis Y1 &amp; Y2">Law&amp;OrderSVU</a>
+        <a href="/lawleit/" title="lawleit theme for Innioasis Y1 &amp; Y2">lawleit</a>
         <a href="/Layfey_matter_of_time/" title="Layfey matter of time theme for Innioasis Y1 &amp; Y2">Layfey idő kérdése</a>
         <a href="/LCD/" title="LCD theme for Innioasis Y1 &amp; Y2">LCD</a>
         <a href="/LCD_new/" title="LCD new theme for Innioasis Y1 &amp; Y2">LCD új</a>
@@ -1354,7 +1442,6 @@
         <a href="/Linkin_Park_Hybrid_Theory/" title="Linkin Park Hybrid Theory theme for Innioasis Y1 &amp; Y2">Linkin Park hibrid elmélet</a>
         <a href="/Linkin_Park_Hybrid_Theory__alt_wallpaper/" title="Linkin Park Hybrid Theory (alt wallpaper) theme for Innioasis Y1 &amp; Y2">Linkin Park Hybrid Theory (alt háttérkép)</a>
         <a href="/lirio_ara_a/" title="lirio araña theme for Innioasis Y1 &amp; Y2">lirio araña</a>
-        <a href="/Littlest_Pet_Shop/" title="Littlest Pet Shop theme for Innioasis Y1 &amp; Y2">Legkisebb állatkereskedés</a>
         <a href="/Lord_X/" title="Lord X theme for Innioasis Y1 &amp; Y2">Lord X</a>
         <a href="/LOTR/" title="LOTR theme for Innioasis Y1 &amp; Y2">LOTR</a>
         <a href="/loving_storm/" title="loving storm theme for Innioasis Y1 &amp; Y2">szerelmes vihar</a>
@@ -1366,8 +1453,10 @@
         <a href="/main_package/" title="main package theme for Innioasis Y1 &amp; Y2">fő csomag</a>
         <a href="/Malcolm_Todd/" title="Malcolm Todd theme for Innioasis Y1 &amp; Y2">Malcolm Todd</a>
         <a href="/mallgoth_layout_starr/" title="mallgoth layout theme for Innioasis Y1 &amp; Y2">mallgoth elrendezés</a>
+        <a href="/Mana-Sama/" title="Mana-Sama theme for Innioasis Y1 &amp; Y2">Mana-Sama</a>
         <a href="/Manu_s_PS3_Theme/" title="Manu&#x27;s PS3 theme for Innioasis Y1 &amp; Y2">Manu PS3</a>
         <a href="/Marble_Hornets/" title="Marble Hornets theme for Innioasis Y1 &amp; Y2">Márvány Hornets</a>
+        <a href="/MARCIAN/" title="MARCIAN theme for Innioasis Y1 &amp; Y2">MARCIAN</a>
         <a href="/Marilyn_Manson/" title="Marilyn Manson theme for Innioasis Y1 &amp; Y2">Marilyn Manson</a>
         <a href="/Marilyn/" title="Marilyn! theme for Innioasis Y1 &amp; Y2">Marilyn!</a>
         <a href="/martin_cortis/" title="martin cortis! theme for Innioasis Y1 &amp; Y2">Martin cortis!</a>
@@ -1375,10 +1464,14 @@
         <a href="/matcha_4_u/" title="matcha 4 u theme for Innioasis Y1 &amp; Y2">matcha 4 u</a>
         <a href="/mcr/" title="mcr theme for Innioasis Y1 &amp; Y2">mcr</a>
         <a href="/MegamanPET_Rockman/" title="MegamanPET_Rockman theme for Innioasis Y1 &amp; Y2">MegamanPET_Rockman</a>
+        <a href="/Megumi%21%21%21%21/" title="Megumi!!!! theme for Innioasis Y1 &amp; Y2">Megumi!!!!</a>
         <a href="/Meiko/" title="Meiko theme for Innioasis Y1 &amp; Y2">Meiko</a>
         <a href="/Melody%20Munchkin/" title="Melody Munchkin theme for Innioasis Y1 &amp; Y2">Melody Munchkin</a>
+        <a href="/Melody%20Munchkin_mangomiilkshake11/" title="Melody Munchkin theme for Innioasis Y1 &amp; Y2">Melody Munchkin</a>
+        <a href="/Melody%20Munchkin_momosimpai/" title="Melody Munchkin theme for Innioasis Y1 &amp; Y2">Melody Munchkin</a>
         <a href="/MelodyMuncher/" title="MelodyMuncher theme for Innioasis Y1 &amp; Y2">MelodyMuncher</a>
         <a href="/Melow/" title="Melow theme for Innioasis Y1 &amp; Y2">Melow</a>
+        <a href="/meow/" title="meow theme for Innioasis Y1 &amp; Y2">miau</a>
         <a href="/Metamy/" title="Metamy theme for Innioasis Y1 &amp; Y2">Metamy</a>
         <a href="/Mewgenics/" title="Mewgenics theme for Innioasis Y1 &amp; Y2">Mewgenics</a>
         <a href="/MF_DOOM/" title="MF Doom theme for Innioasis Y1 &amp; Y2">MF Doom</a>
@@ -1389,6 +1482,8 @@
         <a href="/Miffy_Cute/" title="Miffy Cute theme for Innioasis Y1 &amp; Y2">Miffy Cute</a>
         <a href="/Miles_Morales/" title="Miles Morales theme for Innioasis Y1 &amp; Y2">Miles Morales</a>
         <a href="/mimemamomy/" title="mimemamomy theme for Innioasis Y1 &amp; Y2">mimemamamia</a>
+        <a href="/MINE%20BAKA/" title="MINE BAKA theme for Innioasis Y1 &amp; Y2">BÁKÁNY</a>
+        <a href="/MINE%20BAKA123/" title="MINE BAKA123 theme for Innioasis Y1 &amp; Y2">MINE BAKA123</a>
         <a href="/Minecraft/" title="Minecraft theme for Innioasis Y1 &amp; Y2">Minecraft</a>
         <a href="/Minecraft_Black/" title="Minecraft Black theme for Innioasis Y1 &amp; Y2">Minecraft fekete</a>
         <a href="/Minecraft_Classic/" title="Minecraft Classic theme for Innioasis Y1 &amp; Y2">Minecraft Classic</a>
@@ -1404,9 +1499,12 @@
         <a href="/MK_9/" title="MK 9 theme for Innioasis Y1 &amp; Y2">MK 9</a>
         <a href="/MLM_Lunar_Outer_Space/" title="MLM Lunar Outer Space theme for Innioasis Y1 &amp; Y2">MLM Hold Világűr</a>
         <a href="/MLP/" title="MLP theme for Innioasis Y1 &amp; Y2">MLP</a>
+        <a href="/monchhichi/" title="monchhichi theme for Innioasis Y1 &amp; Y2">monchhichi</a>
         <a href="/Monet/" title="Monet theme for Innioasis Y1 &amp; Y2">Monet</a>
         <a href="/MonstaX/" title="MonstaX theme for Innioasis Y1 &amp; Y2">MonstaX</a>
         <a href="/Moonlight/" title="Moonlight theme for Innioasis Y1 &amp; Y2">Holdfény</a>
+        <a href="/Mortal%20Kombat/" title="Mortal Kombat theme for Innioasis Y1 &amp; Y2">Mortal Kombat</a>
+        <a href="/Moths/" title="Moths theme for Innioasis Y1 &amp; Y2">Moths</a>
         <a href="/mouldy_fridge/" title="mouldy fridge theme for Innioasis Y1 &amp; Y2">penészes hűtő</a>
         <a href="/Mt._Fiji/" title="Mt. Fiji theme for Innioasis Y1 &amp; Y2">Fidzsi-hegy</a>
         <a href="/mukuro_theme__3/" title="mukuro theme &lt;3 theme for Innioasis Y1 &amp; Y2">mukuro téma &lt;3</a>
@@ -1424,16 +1522,18 @@
         <a href="/neo_soul_aesthetic/" title="neo soul aesthetic theme for Innioasis Y1 &amp; Y2">neo soul esztétika</a>
         <a href="/New_jeans/" title="New jeans theme for Innioasis Y1 &amp; Y2">Új farmer</a>
         <a href="/NFSMW_2005/" title="NFSMW 2005 theme for Innioasis Y1 &amp; Y2">NFSMW 2005</a>
+        <a href="/NIANAH/" title="NIANAH theme for Innioasis Y1 &amp; Y2">NIANAH</a>
         <a href="/night/" title="night theme for Innioasis Y1 &amp; Y2">éjszaka</a>
         <a href="/Nightlife/" title="Nightlife theme for Innioasis Y1 &amp; Y2">Éjszakai élet</a>
         <a href="/Nightlife_city/" title="Nightlife city theme for Innioasis Y1 &amp; Y2">Éjszakai élet város</a>
         <a href="/nigthlife_city/" title="nigthlife city theme for Innioasis Y1 &amp; Y2">éjszakai város</a>
         <a href="/Nimura_Furuta/" title="Nimura Furuta theme for Innioasis Y1 &amp; Y2">Nimura Furuta</a>
-        <a href="/NINA%20THE%20KILLER/" title="NINA THE KILLER theme for Innioasis Y1 &amp; Y2">NINA THE KILLER</a>
+        <a href="/NINA%20THE%20KILLER/" title="NINA THE KILLER theme for Innioasis Y1 &amp; Y2">NINA A GYILKOS</a>
         <a href="/No_I_Am_Not_Human/" title="No I Am Not Human theme for Innioasis Y1 &amp; Y2">Nem, Nem vagyok Ember</a>
         <a href="/Nokia/" title="Nokia theme for Innioasis Y1 &amp; Y2">Nokia</a>
         <a href="/nostalgic_kitties/" title="nostalgic kitties theme for Innioasis Y1 &amp; Y2">nosztalgikus cicák</a>
         <a href="/NSO_Kangel/" title="NSO Kangel theme for Innioasis Y1 &amp; Y2">NSO Kangel</a>
+        <a href="/NSQK/" title="NSQK theme for Innioasis Y1 &amp; Y2">NSQK</a>
         <a href="/oceanic/" title="oceanic theme for Innioasis Y1 &amp; Y2">óceáni</a>
         <a href="/oceanic_2/" title="oceanic 2 theme for Innioasis Y1 &amp; Y2">óceáni 2</a>
         <a href="/oceanic_3/" title="oceanic 3 theme for Innioasis Y1 &amp; Y2">óceáni 3</a>
@@ -1442,13 +1542,15 @@
         <a href="/Old_japan/" title="Old japan theme for Innioasis Y1 &amp; Y2">Régi japán</a>
         <a href="/Olivia_Rodrigo/" title="Olivia Rodrigo theme for Innioasis Y1 &amp; Y2">Olivia Rodrigo</a>
         <a href="/Olivia_Rodrigo_shadow/" title="Olivia Rodrigo theme for Innioasis Y1 &amp; Y2">Olivia Rodrigo</a>
-        <a href="/OMORI-LAST_RESORT/" title="OMORI-LAST RESORT theme for Innioasis Y1 &amp; Y2">OMORI-UTOLSÓ ÜDÜLŐHELY</a>
+        <a href="/OMORI-LAST_RESORT/" title="OMORI_LAST RESORT theme for Innioasis Y1 &amp; Y2">OMORI_LAST RESORT</a>
         <a href="/One_piece/" title="One piece theme for Innioasis Y1 &amp; Y2">Egy darab</a>
         <a href="/Orange/" title="Orange theme for Innioasis Y1 &amp; Y2">narancssárga</a>
         <a href="/Orange_metro/" title="Orange metro theme for Innioasis Y1 &amp; Y2">Narancssárga metró</a>
         <a href="/Orange%20MP3/" title="Orange MP3 theme for Innioasis Y1 &amp; Y2">Narancssárga MP3</a>
         <a href="/Orange_Side/" title="Orange Side theme for Innioasis Y1 &amp; Y2">Narancssárga oldal</a>
+        <a href="/orchid%21%21/" title="orchid!! theme for Innioasis Y1 &amp; Y2">orchid!!</a>
         <a href="/Ouran_Highschool_Hostclub/" title="Ouran Highschool Hostclub theme for Innioasis Y1 &amp; Y2">Ouran Highschool Hostclub</a>
+        <a href="/OURAN%20HS%20HOST%20CLUB/" title="OURAN HS HOST CLUB theme for Innioasis Y1 &amp; Y2">OURAN HS HOST KLUB</a>
         <a href="/Over_the_Garden_Wall/" title="Over the Garden Wall theme for Innioasis Y1 &amp; Y2">A kertfal fölött</a>
         <a href="/P1Harmony/" title="P1Harmony theme for Innioasis Y1 &amp; Y2">P1 Harmónia</a>
         <a href="/PanterA/" title="PanterA theme for Innioasis Y1 &amp; Y2">PanterA</a>
@@ -1479,7 +1581,9 @@
         <a href="/Pink_and_Purple_-_Spring/" title="Pink and Purple - Spring theme for Innioasis Y1 &amp; Y2">Rózsaszín és lila - tavasz</a>
         <a href="/Pink_Ethereal_Princess/" title="Pink Ethereal Princess theme for Innioasis Y1 &amp; Y2">Rózsaszín éteri hercegnő</a>
         <a href="/Pink_Medieval/" title="Pink Medieval theme for Innioasis Y1 &amp; Y2">Rózsaszín középkori</a>
+        <a href="/Pink%20Melody/" title="Pink Melody theme for Innioasis Y1 &amp; Y2">Pink Melody</a>
         <a href="/PInk_Misa/" title="PInk Misa theme for Innioasis Y1 &amp; Y2">Rózsaszín Misa</a>
+        <a href="/pink%20pixel/" title="pink pixel theme for Innioasis Y1 &amp; Y2">pink pixel</a>
         <a href="/pink_pomni/" title="pink pomni theme for Innioasis Y1 &amp; Y2">rózsaszín pomni</a>
         <a href="/pink_y2k/" title="pink y2k theme for Innioasis Y1 &amp; Y2">rózsaszín y2k</a>
         <a href="/Pink_Y3k_Cirl/" title="Pink Y3k Cirl theme for Innioasis Y1 &amp; Y2">Pink Y3k Cirl</a>
@@ -1491,6 +1595,7 @@
         <a href="/Pixie_Hollow/" title="Pixie Hollow theme for Innioasis Y1 &amp; Y2">Pixie Hollow</a>
         <a href="/PK_s/" title="PK&#x27;s theme for Innioasis Y1 &amp; Y2">PK-k</a>
         <a href="/Plave/" title="Plave theme for Innioasis Y1 &amp; Y2">Plave</a>
+        <a href="/Playground%20prep/" title="Playground prep theme for Innioasis Y1 &amp; Y2">Playground prep</a>
         <a href="/pochaccotypeshit/" title="pochaccotypeshit theme for Innioasis Y1 &amp; Y2">pocakos szar</a>
         <a href="/Pokemon_B_W/" title="Pokemon B&amp;W theme for Innioasis Y1 &amp; Y2">Pokémon fekete-fehér</a>
         <a href="/Pokemon_Colosseum/" title="Pokemon Colosseum theme for Innioasis Y1 &amp; Y2">Pokémon Colosseum</a>
@@ -1500,26 +1605,35 @@
         <a href="/Pokemon_Rumble/" title="Pokemon Rumble theme for Innioasis Y1 &amp; Y2">Pokémon Rumble</a>
         <a href="/Polka_dots/" title="Polka dots theme for Innioasis Y1 &amp; Y2">Pöttyös</a>
         <a href="/Pompompurin/" title="Pompompurin theme for Innioasis Y1 &amp; Y2">Pompompurin</a>
+        <a href="/PORTALS%20melanie%20martinez%20theme/" title="PORTALS melanie martinez theme for Innioasis Y1 &amp; Y2">PORTALS melanie martinez</a>
         <a href="/postal_2/" title="postal 2 theme for Innioasis Y1 &amp; Y2">posta 2</a>
+        <a href="/postal_2_juulzu/" title="postal 2 theme for Innioasis Y1 &amp; Y2">posta 2</a>
         <a href="/Pressure/" title="Pressure theme for Innioasis Y1 &amp; Y2">Nyomás</a>
         <a href="/pretty_blue/" title="pretty blue theme for Innioasis Y1 &amp; Y2">szép kék</a>
         <a href="/Project_Hail_Mary/" title="Project Hail Mary theme for Innioasis Y1 &amp; Y2">Projekt Hail Mary</a>
         <a href="/PSP/" title="PSP theme for Innioasis Y1 &amp; Y2">PSP</a>
+        <a href="/puffle%20party/" title="puffle party theme for Innioasis Y1 &amp; Y2">puffan party</a>
         <a href="/PumpkinKing/" title="PumpkinKing theme for Innioasis Y1 &amp; Y2">PumpkinKing</a>
         <a href="/punishing_gray_raven/" title="punishing gray raven theme for Innioasis Y1 &amp; Y2">megbünteti a szürke hollót</a>
         <a href="/purple_gothic/" title="purple gothic theme for Innioasis Y1 &amp; Y2">lila gótika</a>
         <a href="/Purple_Lo-fi/" title="Purple Lo-fi theme for Innioasis Y1 &amp; Y2">Lila Lo-fi</a>
         <a href="/Purple_Metro/" title="Purple Metro theme for Innioasis Y1 &amp; Y2">Lila metró</a>
         <a href="/purple_neon/" title="purple neon theme for Innioasis Y1 &amp; Y2">lila neon</a>
+        <a href="/purple%20psp/" title="purple psp theme for Innioasis Y1 &amp; Y2">purple psp</a>
+        <a href="/Purple%20Sight/" title="Purple Sight theme for Innioasis Y1 &amp; Y2">Lila látvány</a>
+        <a href="/Purple%20Theme%203/" title="Purple Theme &lt;3 theme for Innioasis Y1 &amp; Y2">Lila téma &lt;3</a>
         <a href="/Pusheen/" title="Pusheen theme for Innioasis Y1 &amp; Y2">Pusheen</a>
+        <a href="/RadioApple%20fan%20ship%20HAZBIN%20HOTEL/" title="RadioApple fan ship HAZBIN HOTEL theme for Innioasis Y1 &amp; Y2">RadioApple fan ship HAZBIN HOTEL</a>
         <a href="/radiohead/" title="radiohead theme for Innioasis Y1 &amp; Y2">rádiófej</a>
         <a href="/RainBow/" title="RAINBOW theme for Innioasis Y1 &amp; Y2">SZIVÁRVÁNY</a>
         <a href="/Rainbow_Femboy/" title="Rainbow♡Femboy theme for Innioasis Y1 &amp; Y2">Szivárvány♡Femboy</a>
+        <a href="/Ramattra%20Overwatch/" title="Ramattra Overwatch theme for Innioasis Y1 &amp; Y2">Ramattra Overwatch</a>
         <a href="/Ransom%20Note/" title="Ransom Note theme for Innioasis Y1 &amp; Y2">Váltságdíj megjegyzés</a>
         <a href="/Red___Black_Y2K/" title="Red + Black Y2K theme for Innioasis Y1 &amp; Y2">Piros + fekete Y2K</a>
         <a href="/red_and_teal/" title="red and teal theme for Innioasis Y1 &amp; Y2">piros és kékeszöld</a>
         <a href="/RDR/" title="Red Dead Redemption theme for Innioasis Y1 &amp; Y2">Red Dead Redemption</a>
         <a href="/red_lilies/" title="red lilies theme for Innioasis Y1 &amp; Y2">vörös liliomok</a>
+        <a href="/Red%20Night/" title="Red Night theme for Innioasis Y1 &amp; Y2">Red Night</a>
         <a href="/Relaxations/" title="Relaxations theme for Innioasis Y1 &amp; Y2">Lazítások</a>
         <a href="/Resident_Evil/" title="Resident Evil theme for Innioasis Y1 &amp; Y2">Resident Evil</a>
         <a href="/Resident_Evil_7/" title="Resident Evil 7 theme for Innioasis Y1 &amp; Y2">Resident Evil 7</a>
@@ -1535,6 +1649,7 @@
         <a href="/Royalty/" title="Royalty theme for Innioasis Y1 &amp; Y2">Jogdíj</a>
         <a href="/S.E.S/" title="S.E.S. theme for Innioasis Y1 &amp; Y2">S.E.S.</a>
         <a href="/SabrinasWorld/" title="Sabrina&#x27;s World theme for Innioasis Y1 &amp; Y2">Sabrina világa</a>
+        <a href="/Sacrier%20Wakfu%20Theme/" title="Sacrier Wakfu theme for Innioasis Y1 &amp; Y2">Sacrier Wakfu</a>
         <a href="/Saiki_K/" title="Saiki K theme for Innioasis Y1 &amp; Y2">Saiki K</a>
         <a href="/Sailor_Moon/" title="Sailor Moon theme for Innioasis Y1 &amp; Y2">Sailor Moon</a>
         <a href="/Sailor_Moon_byjennortega/" title="Sailor Moon theme for Innioasis Y1 &amp; Y2">Sailor Moon</a>
@@ -1547,12 +1662,15 @@
         <a href="/Santa_Cruz/" title="Santa Cruz theme for Innioasis Y1 &amp; Y2">Santa Cruz</a>
         <a href="/Satoru_Gojo__Fixed_8_31_26/" title="Satoru Gojo (Fixed 8/31/26) theme for Innioasis Y1 &amp; Y2">Satoru Gojo (javítva: 8/31/26)</a>
         <a href="/SCENE_THEME/" title="SCENE theme for Innioasis Y1 &amp; Y2">JELENET</a>
+        <a href="/Scraps%20lover%203/" title="Scraps lover&lt;3 theme for Innioasis Y1 &amp; Y2">Scraps lover&lt;3</a>
         <a href="/Seattle_Kraken/" title="Seattle Kraken theme for Innioasis Y1 &amp; Y2">Seattle Kraken</a>
         <a href="/Sebastian_from_Hogwarts_Legacy/" title="Sebastian from Hogwarts Legacy theme for Innioasis Y1 &amp; Y2">Sebastian a Roxfort Örökségből</a>
         <a href="/Sephiroth/" title="Sephiroth theme for Innioasis Y1 &amp; Y2">Sephiroth</a>
+        <a href="/Serenity/" title="Serenity theme for Innioasis Y1 &amp; Y2">Derű</a>
         <a href="/Seventeeeeeeeeeeen__GO/" title="Seventeeeeeeeeeeen, GO! 💗💙💗💙💗✨✨✨💗💙💗💙💗 theme for Innioasis Y1 &amp; Y2">Seventeeeeeeeeeeee, GO! 💗💙💗💙💗✨✨✨💗💙💗💙💗</a>
         <a href="/Seventeeeeen__GO/" title="Seventeeeeen, GO! theme for Innioasis Y1 &amp; Y2">Tizenhét, MENJ!</a>
         <a href="/SFYtheme/" title="SFYtheme theme for Innioasis Y1 &amp; Y2">SFYtéma</a>
+        <a href="/Shadow%20the%20hedgehog/" title="Shadow the hedgehog theme for Innioasis Y1 &amp; Y2">Shadow the hedgehog</a>
         <a href="/Shadow_The_Hedgehog_2.0/" title="Shadow The Hedgehog 2.0 theme for Innioasis Y1 &amp; Y2">Shadow The Hedgehog 2.0</a>
         <a href="/Shadow_The_Hedgehog_2.0_lilac06/" title="Shadow The Hedgehog 2.0 theme for Innioasis Y1 &amp; Y2">Shadow The Hedgehog 2.0</a>
         <a href="/Sharks/" title="Sharks! theme for Innioasis Y1 &amp; Y2">Cápák!</a>
@@ -1567,6 +1685,7 @@
         <a href="/SilentHill2Remake/" title="SilentHill2Remake theme for Innioasis Y1 &amp; Y2">SilentHill2Remake</a>
         <a href="/Silksong/" title="Silksong theme for Innioasis Y1 &amp; Y2">Silksong</a>
         <a href="/SillyCats/" title="SillyCats theme for Innioasis Y1 &amp; Y2">SillyCats</a>
+        <a href="/simple%20amphoreus/" title="simple amphoreus theme for Innioasis Y1 &amp; Y2">simple amphoreus</a>
         <a href="/Simple_Black/" title="Simple Black theme for Innioasis Y1 &amp; Y2">Egyszerű fekete</a>
         <a href="/Simple_Spider-man/" title="Simple Spider-man theme for Innioasis Y1 &amp; Y2">Egyszerű Pókember</a>
         <a href="/Sk8Sawg/" title="Sk8Sawg theme for Innioasis Y1 &amp; Y2">Sk8Sawg</a>
@@ -1579,6 +1698,7 @@
         <a href="/Snorlax/" title="Snorlax theme for Innioasis Y1 &amp; Y2">Snorlax</a>
         <a href="/so4_enneagram/" title="so4 enneagram theme for Innioasis Y1 &amp; Y2">so4 enneagram</a>
         <a href="/Soft_Goth/" title="Soft Goth theme for Innioasis Y1 &amp; Y2">Puha gót</a>
+        <a href="/Solar%20Whimsy/" title="Solar Whimsy theme for Innioasis Y1 &amp; Y2">Solar Whimsy</a>
         <a href="/Sombie_mp3/" title="Sombie mp3 theme for Innioasis Y1 &amp; Y2">Sombie mp3</a>
         <a href="/Sonic__D/" title="Sonic :D theme for Innioasis Y1 &amp; Y2">Sonic :D</a>
         <a href="/Sonic_Adventure/" title="Sonic Adventure theme for Innioasis Y1 &amp; Y2">Sonic Adventure</a>
@@ -1606,6 +1726,7 @@
         <a href="/No%20homepage%20items/" title="Steven Universe (2) theme for Innioasis Y1 &amp; Y2">Steven Universe (2)</a>
         <a href="/Steven_Universe_v1-v3/" title="Steven Universe v1-v3 theme for Innioasis Y1 &amp; Y2">Steven Universe v1-v3</a>
         <a href="/Stranger%20Things/" title="Stranger Things theme for Innioasis Y1 &amp; Y2">Stranger Things</a>
+        <a href="/Strawberry/" title="Strawberry theme for Innioasis Y1 &amp; Y2">Eper</a>
         <a href="/strawberry_desert/" title="strawberry desert ! theme for Innioasis Y1 &amp; Y2">eper sivatag!</a>
         <a href="/Strawberry_Shortcake_lovenlow/" title="Strawberry Shortcake theme for Innioasis Y1 &amp; Y2">Epres sütemény</a>
         <a href="/StrawberryShortcake2006/" title="StrawberryShortcake2006 theme for Innioasis Y1 &amp; Y2">StrawberryShortcake2006</a>
@@ -1618,17 +1739,22 @@
         <a href="/Summer%20Blue/" title="Summer Blue theme for Innioasis Y1 &amp; Y2">Nyári kék</a>
         <a href="/Summer_Snoopy/" title="Summer Snoopy theme for Innioasis Y1 &amp; Y2">Nyári Snoopy</a>
         <a href="/Sunday/" title="Sunday theme for Innioasis Y1 &amp; Y2">vasárnap</a>
+        <a href="/sunrise%20on%20the%20reaping/" title="sunrise on the reaping theme for Innioasis Y1 &amp; Y2">sunrise on the reaping</a>
         <a href="/Super%20Mario%20Sunshine/" title="Super Mario Sunshine theme for Innioasis Y1 &amp; Y2">Super Mario Sunshine</a>
         <a href="/Superman/" title="Superman theme for Innioasis Y1 &amp; Y2">Superman</a>
         <a href="/Supernatural/" title="Supernatural theme for Innioasis Y1 &amp; Y2">Természetfeletti</a>
         <a href="/susana/" title="susana theme for Innioasis Y1 &amp; Y2">susana</a>
         <a href="/suzuya_juuzou/" title="suzuya juuzou ~ theme for Innioasis Y1 &amp; Y2">suzuya juuzou ~</a>
         <a href="/Sylus_lads/" title="Sylus lads theme for Innioasis Y1 &amp; Y2">Sylus legények</a>
+        <a href="/s%C4%93%C4%93x%C3%AAy%20girls/" title="sēēxêy girls theme for Innioasis Y1 &amp; Y2">sēēxêy girls</a>
         <a href="/Tae_Aestethic__3/" title="Tae Aestethic &lt;3 theme for Innioasis Y1 &amp; Y2">Tae Aestethic &lt;3</a>
         <a href="/Takanaka/" title="Takanaka theme for Innioasis Y1 &amp; Y2">Takanaka</a>
         <a href="/Tamagotchi_Theme/" title="Tamagotchi theme for Innioasis Y1 &amp; Y2">Tamagotchi</a>
         <a href="/TateMcrae/" title="Tate McRae (Blue) theme for Innioasis Y1 &amp; Y2">Tate McRae (kék)</a>
+        <a href="/Teal%20Beatles/" title="Teal Beatles theme for Innioasis Y1 &amp; Y2">Teal Beatles</a>
+        <a href="/Teal%20Beatles%20%28true%20teal%20edition%29/" title="Teal Beatles (true teal edition) theme for Innioasis Y1 &amp; Y2">Teal Beatles (true teal edition)</a>
         <a href="/Teal_Y3k_Girl/" title="Teal Y3k Girl theme for Innioasis Y1 &amp; Y2">Teal Y3k Girl</a>
+        <a href="/tealness/" title="tealness theme for Innioasis Y1 &amp; Y2">kékeszöldség</a>
         <a href="/Team_Fortress_2/" title="Team Fortress 2 theme for Innioasis Y1 &amp; Y2">Team Fortress 2</a>
         <a href="/Teardown/" title="Teardown theme for Innioasis Y1 &amp; Y2">Lebontás</a>
         <a href="/test%20upload/" title="test upload theme for Innioasis Y1 &amp; Y2">test upload</a>
@@ -1638,6 +1764,7 @@
         <a href="/The_Batman_heythatsgio/" title="The Batman theme for Innioasis Y1 &amp; Y2">A Batman</a>
         <a href="/The_Beatles/" title="The Beatles theme for Innioasis Y1 &amp; Y2">A Beatles</a>
         <a href="/The_Black_Phone/" title="The Black Phone theme for Innioasis Y1 &amp; Y2">A fekete telefon</a>
+        <a href="/The%20Body/" title="The Body theme for Innioasis Y1 &amp; Y2">The Body</a>
         <a href="/The_garden/" title="The garden theme for Innioasis Y1 &amp; Y2">A kert</a>
         <a href="/the_guy_she_was_interested_in_wasnt_a_guy_at_all/" title="the guy she was interested in wasnt a guy at all theme for Innioasis Y1 &amp; Y2">a srác, akit érdekelt, egyáltalán nem volt pasi</a>
         <a href="/The_Inbetweeners/" title="The Inbetweeners theme for Innioasis Y1 &amp; Y2">Az Inbetweeners</a>
@@ -1648,8 +1775,10 @@
         <a href="/The_Owl_House_laura-abril-uribe/" title="The Owl House theme for Innioasis Y1 &amp; Y2">A Bagolyház</a>
         <a href="/The_Stanley_Parable/" title="The Stanley Parable theme for Innioasis Y1 &amp; Y2">A Stanley-példabeszéd</a>
         <a href="/The_Summer_Hikaru_Died/" title="The Summer Hikaru Died theme for Innioasis Y1 &amp; Y2">Meghalt a nyári hikaru</a>
+        <a href="/The%20sweetest%20dessert%20boutique/" title="The sweetest dessert boutique theme for Innioasis Y1 &amp; Y2">The sweetest dessert boutique</a>
         <a href="/The_Vampire_Armand/" title="The Vampire Armand theme for Innioasis Y1 &amp; Y2">A vámpír Armand</a>
         <a href="/Theweeknd_Edition/" title="Theweeknd Edition theme for Innioasis Y1 &amp; Y2">The Weeknd Edition</a>
+        <a href="/Title/" title="Title theme for Innioasis Y1 &amp; Y2">Title</a>
         <a href="/TMNT_Leonardo/" title="TMNT Leonardo theme for Innioasis Y1 &amp; Y2">TMNT Leonardo</a>
         <a href="/Tokidoki/" title="Tokidoki theme for Innioasis Y1 &amp; Y2">Tokidoki</a>
         <a href="/Tokyo_ghoul2/" title="Tokyo ghoul2 theme for Innioasis Y1 &amp; Y2">Tokiói ghoul2</a>
@@ -1661,6 +1790,8 @@
         <a href="/Toro_Inoue_ps3/" title="Toro Inoue ps3 theme for Innioasis Y1 &amp; Y2">Toro Inoue ps3</a>
         <a href="/tranquil_waterfalls/" title="tranquil waterfalls theme for Innioasis Y1 &amp; Y2">nyugodt vízesések</a>
         <a href="/TrueBlackWhite/" title="TrueBlackWhite theme for Innioasis Y1 &amp; Y2">TrueBlackWhite</a>
+        <a href="/TS%20-%20TLOASG/" title="TS - TLOASG theme for Innioasis Y1 &amp; Y2">TS - TLOASG</a>
+        <a href="/TS%20-%20TTPD/" title="TS - TTPD theme for Innioasis Y1 &amp; Y2">TS – TTPD</a>
         <a href="/Tuscan/" title="Tuscan theme for Innioasis Y1 &amp; Y2">Toszkán</a>
         <a href="/tuscen_orange/" title="tuscen orange theme for Innioasis Y1 &amp; Y2">tuscen narancs</a>
         <a href="/Tutto_Passa/" title="Tutto Passa theme for Innioasis Y1 &amp; Y2">Tutto Passa</a>
@@ -1674,27 +1805,37 @@
         <a href="/Twilight/" title="twilight :) theme for Innioasis Y1 &amp; Y2">alkonyat :)</a>
         <a href="/Twilight_sparkle/" title="Twilight sparkle! theme for Innioasis Y1 &amp; Y2">Twilight csillog!</a>
         <a href="/twixxel_verity/" title="twixxel verity ! theme for Innioasis Y1 &amp; Y2">twixxel valóság!</a>
+        <a href="/TYPE%20O%20NEGATIVE/" title="TYPE O NEGATIVE theme for Innioasis Y1 &amp; Y2">TYPE O NEGATIVE</a>
         <a href="/Ultimate_Muscle/" title="Ultimate Muscle theme for Innioasis Y1 &amp; Y2">Végső izom</a>
         <a href="/UNDERTALE/" title="UNDERTALE theme for Innioasis Y1 &amp; Y2">UNDERTALE</a>
         <a href="/Undertale/" title="Undertale theme for Innioasis Y1 &amp; Y2">Undertale</a>
         <a href="/Undertale%20richie/" title="Undertale richie theme for Innioasis Y1 &amp; Y2">Undertale richie</a>
+        <a href="/unnamed%202/" title="unnamed 2 theme for Innioasis Y1 &amp; Y2">unnamed 2</a>
         <a href="/Unseen/" title="Unseen theme for Innioasis Y1 &amp; Y2">Láthatatlan</a>
+        <a href="/UZI%20DOORMAN/" title="UZI DOORMAN theme for Innioasis Y1 &amp; Y2">UZI DOORMAN</a>
+        <a href="/V4%20FFlower/" title="V4 FFlower theme for Innioasis Y1 &amp; Y2">V4 FFlower</a>
         <a href="/Vagabond/" title="Vagabond theme for Innioasis Y1 &amp; Y2">Vagabond</a>
         <a href="/vampire/" title="vampire theme for Innioasis Y1 &amp; Y2">vámpír</a>
+        <a href="/Vegito%203/" title="Vegito :3 theme for Innioasis Y1 &amp; Y2">Vegito :3</a>
+        <a href="/Versum%27s%20flow%20state/" title="Versum&#x27;s flow state theme for Innioasis Y1 &amp; Y2">Versum&#x27;s flow state</a>
         <a href="/vhs_horror/" title="vhs horror theme for Innioasis Y1 &amp; Y2">vhs horror</a>
+        <a href="/vicorianndoll/" title="vicorianndoll theme for Innioasis Y1 &amp; Y2">Vicorianndoll</a>
         <a href="/Victorian_Doll/" title="Victorian_Doll theme for Innioasis Y1 &amp; Y2">Victorian_Doll</a>
         <a href="/Vinland_Saga/" title="Vinland Saga theme for Innioasis Y1 &amp; Y2">Vinland Saga</a>
         <a href="/Violent_Vira/" title="Violent Vira theme for Innioasis Y1 &amp; Y2">Erőszakos Vira</a>
         <a href="/Vista/" title="Vista theme for Innioasis Y1 &amp; Y2">Vista</a>
         <a href="/Vista%20%28Accurate%29/" title="Vista (Accurate) theme for Innioasis Y1 &amp; Y2">Vista (pontos)</a>
+        <a href="/w3ird/" title="w3ird theme for Innioasis Y1 &amp; Y2">w3ird</a>
         <a href="/Wally%20Darling/" title="Wally Darling theme for Innioasis Y1 &amp; Y2">Wally Darling</a>
         <a href="/WARM_CHEETAH/" title="WARM CHEETAH theme for Innioasis Y1 &amp; Y2">MELEG GEPEDD</a>
         <a href="/Welcome_to_Night_Vale/" title="Welcome to Night Vale theme for Innioasis Y1 &amp; Y2">Üdvözöljük a Night Vale-ben</a>
         <a href="/Whimsical_angel-50000/" title="Whimsical theme for Innioasis Y1 &amp; Y2">Szeszélyes</a>
+        <a href="/Whimsical%20Green%20and%20Orange/" title="Whimsical Green and Orange theme for Innioasis Y1 &amp; Y2">Whimsical Green and Orange</a>
         <a href="/Whimsy/" title="Whimsy 2.0 theme for Innioasis Y1 &amp; Y2">Szeszélyes 2.0</a>
         <a href="/Whimsy_Boho/" title="Whimsy Boho theme for Innioasis Y1 &amp; Y2">Szeszélyes Boho</a>
         <a href="/whimsy_cute/" title="whimsy cute theme for Innioasis Y1 &amp; Y2">szeszélyes aranyos</a>
         <a href="/Whimsygoth_Purple/" title="Whimsygoth Purple theme for Innioasis Y1 &amp; Y2">Whimsygoth Purple</a>
+        <a href="/White%20Angel/" title="White Angel theme for Innioasis Y1 &amp; Y2">White Angel</a>
         <a href="/William_Jakrapatr/" title="William Jakrapatr theme for Innioasis Y1 &amp; Y2">Vilmos Jakrapatr</a>
         <a href="/Win95Theme/" title="Win95 theme for Innioasis Y1 &amp; Y2">Win95</a>
         <a href="/Win98/" title="Win98 theme for Innioasis Y1 &amp; Y2">Win98</a>
@@ -1702,12 +1843,16 @@
         <a href="/Win98_Refix/" title="Win98 Refix theme for Innioasis Y1 &amp; Y2">Win98 Refix</a>
         <a href="/Windows_7/" title="Windows 7 theme for Innioasis Y1 &amp; Y2">Windows 7</a>
         <a href="/Wings_of_Fire/" title="Wings of Fire theme for Innioasis Y1 &amp; Y2">Tűz szárnyai</a>
+        <a href="/Winter%20Soldier%20Theme%20Marvel/" title="Winter Soldier Theme Marvel theme for Innioasis Y1 &amp; Y2">Winter Soldier Theme Marvel</a>
         <a href="/wishi-fying_1/" title="wishi-fying 1 theme for Innioasis Y1 &amp; Y2">kívánság 1</a>
         <a href="/Witchy/" title="Witchy theme for Innioasis Y1 &amp; Y2">Boszorkányos</a>
         <a href="/wiz_khalifa/" title="wiz khalifa theme for Innioasis Y1 &amp; Y2">wiz khalifa</a>
         <a href="/Wolverine/" title="Wolverine theme for Innioasis Y1 &amp; Y2">Rozsomák</a>
         <a href="/Y2_Orange_GC/" title="Y2 Orange GC theme for Innioasis Y1 &amp; Y2">Y2 Orange GC</a>
         <a href="/Y2K_Black___White/" title="Y2K Black &amp; White theme for Innioasis Y1 &amp; Y2">Y2K fekete-fehér</a>
+        <a href="/y2k%20cheetah%20print/" title="y2k cheetah print theme for Innioasis Y1 &amp; Y2">y2k cheetah print</a>
+        <a href="/Y2k%20Silver%20Heaven%20%26%20Hell/" title="Y2k Silver Heaven &amp; Hell theme for Innioasis Y1 &amp; Y2">Y2k Silver Heaven &amp; Hell</a>
+        <a href="/Y2k%20silver%20tech/" title="Y2k silver tech theme for Innioasis Y1 &amp; Y2">Y2k ezüst tech</a>
         <a href="/Y2k%20Teal/" title="Y2k Teal theme for Innioasis Y1 &amp; Y2">Y2k Teal</a>
         <a href="/Y3K/" title="Y3K theme for Innioasis Y1 &amp; Y2">Y3K</a>
         <a href="/Yaelokre_-_Meadowlark/" title="Yaelokre - Meadowlark theme for Innioasis Y1 &amp; Y2">Yaelokre - Réti pacsirta</a>
@@ -1717,6 +1862,8 @@
         <a href="/Yellow_paradise/" title="Yellow paradise theme for Innioasis Y1 &amp; Y2">Sárga paradicsom</a>
         <a href="/yellow_sub/" title="yellow sub theme for Innioasis Y1 &amp; Y2">sárga al</a>
         <a href="/Yellow_summerie_theme/" title="Yellow summerie theme! ! theme for Innioasis Y1 &amp; Y2">Sárga nyári téma! !</a>
+        <a href="/Yellowjackets/" title="Yellowjackets theme for Innioasis Y1 &amp; Y2">Sárga dzsekik</a>
+        <a href="/YGDxYMG%20D/" title="YGDxYMG:D theme for Innioasis Y1 &amp; Y2">YGDxYMG:D</a>
         <a href="/Yoongi/" title="Yoongi theme for Innioasis Y1 &amp; Y2">Yoongi</a>
         <a href="/Yoongi__3/" title="Yoongi &lt;3 theme for Innioasis Y1 &amp; Y2">Yoongi &lt;3</a>
         <a href="/Yoshitomo_Nara/" title="Yoshitomo Nara theme for Innioasis Y1 &amp; Y2">Yoshitomo Nara</a>
@@ -1726,8 +1873,8 @@
         <a href="/Yuto_Arc_V/" title="Yuto Arc V theme for Innioasis Y1 &amp; Y2">Yuto Arc V</a>
         <a href="/Zelda_s_Rule_made_by_Pjp.maia/" title="Zelda&#x27;s Rule made by Pjp.maia theme for Innioasis Y1 &amp; Y2">A Zelda szabálya a Pjp.maia által</a>
         <a href="/zennnnn/" title="zennnnn theme for Innioasis Y1 &amp; Y2">zennnnn</a>
+        <a href="/ZOMG%20-%20Kokeshi%20Theme/" title="ZOMG - Kokeshi theme for Innioasis Y1 &amp; Y2">ZOMG - Kokeshi</a>
         <a href="/ZOMG_-_Village_Greens/" title="ZOMG - Village Greens theme for Innioasis Y1 &amp; Y2">ZOMG - Falusi zöldek</a>
-        <a href="/My_Little_Pony_andreiaroomao/" title="⊹₊˚ My Little Pony ⊹₊˚ theme for Innioasis Y1 &amp; Y2">⊹₊˚ My Little Pony ⊹₊˚</a>
         <a href="/Electra_Heart_-_Marina_and_The_Diamonds/" title="♡ ELECTRA HEART ♡ theme for Innioasis Y1 &amp; Y2">♡ ELEKTRA SZÍV ♡</a>
     </nav>
 </details>
@@ -1743,6 +1890,19 @@
         const supportDirectInstall = typeof window.showDirectoryPicker === 'function' && window.isSecureContext !== false;
         let selectedThemesFolder = null;
         let galleryCatalogThemes = [];
+        /* The catalogue is data, not DOM. Only the cards for the visible page
+           are built, so a 700-theme gallery keeps the node count of a
+           24-theme page and low-memory browsers stay responsive. */
+        let galleryModels = [];
+        let lastGalleryRenderSignature = '';
+        let lastGalleryMatched = [];
+        /* Rank is frozen when the listing is created (or when the reader
+           chooses a different sort). Later stats and screenshots update the
+           cards in place instead of reordering the list under the pointer. */
+        let gallerySortRank = new Map();
+        const galleryOnDeviceFolders = new Set();
+        const galleryGoldFolders = new Set();
+        const galleryVariantSelection = new Map();
         let bulkUpdateQueue = [];
         let bulkUpdateRunActive = false;
         let bulkUpdateAbortRequested = false;
@@ -2065,11 +2225,18 @@
             const folder = String((theme && theme.folder) || '').replace(/^\.\/+/, '').trim();
             const card = findGalleryCardByFolder(grid, folder);
             if (card) return readCardVariantInstallHints(card);
+            const savedVariant = folder ? galleryVariantSelection.get(folder) : '';
+            if (savedVariant) return { preferredVariant: savedVariant };
             return folder ? { preferredContentFolder: folder } : {};
         }
 
         function setCardOnDeviceState(card, onDevice) {
             if (!card) return;
+            const key = String(card.getAttribute('data-catalog-folder') || '').replace(/^\.\/+/, '').trim();
+            if (key) {
+                if (onDevice) galleryOnDeviceFolders.add(key);
+                else galleryOnDeviceFolders.delete(key);
+            }
             const status = card.querySelector('.theme-status');
             const di = card.querySelector('[data-direct-install-btn]');
             const show = !!(onDevice && selectedThemesFolder);
@@ -2095,6 +2262,7 @@
         }
 
         function clearAllCardsOnDeviceState() {
+            galleryOnDeviceFolders.clear();
             document.querySelectorAll('.theme-card').forEach((card) => setCardOnDeviceState(card, false));
         }
 
@@ -2102,6 +2270,7 @@
             if (!selectedThemesFolder) return;
             const grid = document.getElementById('theme-grid');
             const folder = String((theme && theme.folder) || '').replace(/^\.\/+/, '').trim();
+            if (folder) galleryOnDeviceFolders.add(folder);
             const card = findGalleryCardByFolder(grid, folder);
             if (!card) return;
             setCardOnDeviceState(card, true);
@@ -2497,90 +2666,218 @@
             }
         }
 
-        function applyFilters() {
-            const query = (searchInput && searchInput.value || '').trim().toLowerCase();
-            const onlyOn = onlyOnDeviceCheckbox && onlyOnDeviceCheckbox.checked;
-            const sourceV = sourceFilter ? String(sourceFilter.value || 'all') : 'all';
-            const authorV = authorFilter ? String(authorFilter.value || 'all') : 'all';
-            const sortV = sortFilter ? String(sortFilter.value || DEFAULT_GALLERY_SORT) : DEFAULT_GALLERY_SORT;
-            syncBestThemesButton();
-            const pageSize = Number(pageSizeSelect && pageSizeSelect.value || '24') || 24;
-            const cards = document.querySelectorAll('.theme-card');
-            const matched = [];
-            for (const card of cards) {
-                const hay = String(card.getAttribute('data-search') || '').toLowerCase();
-                const matches = !query || hay.includes(query);
-                const onDevice = !onlyOn || card.classList.contains('on-device');
-                const sourceType = String(card.getAttribute('data-source') || 'internal');
-                const sourcePass = sourceV === 'all' || sourceType === sourceV;
-                const cardAuthor = String(card.getAttribute('data-author') || '');
-                const authorPass = authorV === 'all' || cardAuthor === authorV;
-                const goldPass = !goldOnlyFilter || card.getAttribute('data-gold') === '1';
-                const visible = matches && onDevice && sourcePass && authorPass && goldPass;
-                card.style.display = visible ? '' : 'none';
-                if (visible) matched.push(card);
-            }
+        function galleryModelKey(theme) {
+            return String((theme && theme.folder) || '').replace(/^\.\/+/, '').trim();
+        }
 
+        function galleryModelStats(theme) {
+            const key = galleryModelKey(theme);
+            if (!key) return null;
+            try {
+                return window.ThemeAnalytics && typeof window.ThemeAnalytics.getStats === 'function'
+                    ? window.ThemeAnalytics.getStats(key)
+                    : null;
+            } catch (_) {
+                return null;
+            }
+        }
+
+        function galleryModelIsGold(theme) {
+            const key = galleryModelKey(theme);
+            if (key && galleryGoldFolders.has(key)) return true;
+            return String((theme && theme.compatibilityMedal) || '').toLowerCase() === 'gold';
+        }
+
+        function galleryModelSearchText(theme) {
+            if (!theme._gallerySearch) {
+                theme._gallerySearch = `${safeText(theme.name)} ${safeText(theme.description)} ${safeText(theme.author)} ${safeText(theme.folder)} ${safeText(theme.searchText || '')}`.toLowerCase();
+            }
+            return theme._gallerySearch;
+        }
+
+        /* Only the current page is in the document. Building every card made
+           the browser lay out and paint the whole catalogue on load; keeping
+           the rest as data removes that cost without hiding any theme. */
+        function renderGalleryPage(grid, models) {
+            if (!grid) return;
+            const wanted = new Map();
+            models.forEach((model) => wanted.set(galleryModelKey(model), model));
+            const existing = new Map();
+            grid.querySelectorAll('.theme-card[data-catalog-folder]').forEach((card) => {
+                existing.set(card.getAttribute('data-catalog-folder'), card);
+            });
+            const reuse = existing.size === wanted.size && models.every((model) => existing.has(galleryModelKey(model)));
+            if (reuse) {
+                /* Same page, new order: move the existing nodes instead of
+                   rebuilding them, so covers and mounted previews survive. */
+                models.forEach((model) => grid.appendChild(existing.get(galleryModelKey(model))));
+                return;
+            }
+            existing.forEach((card) => {
+                if (galleryMediaObserver) {
+                    try { galleryMediaObserver.unobserve(card); } catch (_) {}
+                }
+                card.remove();
+            });
+            const fragment = document.createDocumentFragment();
+            models.forEach((model, index) => {
+                let card = null;
+                try {
+                    card = createCard(model, index < 12);
+                } catch (cardErr) {
+                    console.error('Failed to render theme card', model.folder || model.name, cardErr);
+                }
+                if (card) fragment.appendChild(card);
+            });
+            grid.appendChild(fragment);
+            hydrateRenderedGalleryCards(grid);
+        }
+
+        let galleryHydrateToken = 0;
+        function hydrateRenderedGalleryCards(grid) {
+            if (!grid) return;
+            if (window.Y1ThemesI18n && typeof window.Y1ThemesI18n.applyToCards === 'function') {
+                try { window.Y1ThemesI18n.applyToCards(); } catch (_) {}
+            }
+            if (!window.ThemeAnalytics || typeof window.ThemeAnalytics.mountMetricsBatch !== 'function') return;
+            const entries = [...grid.querySelectorAll('.theme-card[data-catalog-folder]')].map((card) => {
+                const folder = card.getAttribute('data-catalog-folder');
+                const el = card.querySelector('.y1-theme-metrics');
+                return folder && el ? { themeKey: folder, el } : null;
+            }).filter(Boolean);
+            if (!entries.length) return;
+            const token = ++galleryHydrateToken;
+            window.ThemeAnalytics.mountMetricsBatch(entries).then(() => {
+                if (token !== galleryHydrateToken) return;
+                if (typeof window.ThemeAnalytics.syncAllCardStats === 'function') {
+                    window.ThemeAnalytics.syncAllCardStats();
+                }
+            }).catch(() => {});
+        }
+
+        function galleryComparator(sortV) {
+            const statsByKey = new Map();
+            const statsFor = (model) => {
+                const key = galleryModelKey(model);
+                if (!statsByKey.has(key)) statsByKey.set(key, galleryModelStats(model) || {});
+                return statsByKey.get(key);
+            };
+            const metric = (model, name) => Number(statsFor(model)[name]) || 0;
+            const nameOf = (model) => String((model && model.name) || '');
+            const authorOf = (model) => String((model && model.author) || '');
             /* Dates carry the uploader's UTC offset, so compare instants, not text.
                Themes from before dates were stored score 0 and follow the dated ones. */
-            const submittedTime = (card) => Date.parse(card.getAttribute('data-submitted-at') || '') || 0;
-            const bestScore = (card) =>
-                cardMetric(card, 'data-downloads') +
-                cardMetric(card, 'data-views');
+            const submittedTime = (model) => Date.parse(String((model && model.submittedAt) || '')) || 0;
+            const bestScore = (model) =>
+                metric(model, 'downloads') + metric(model, 'pageViews');
 
-            matched.sort((a, b) => {
-                const nameA = String(a.getAttribute('data-name') || '');
-                const nameB = String(b.getAttribute('data-name') || '');
-                const authorA = String(a.getAttribute('data-author') || '');
-                const authorB = String(b.getAttribute('data-author') || '');
+            return (a, b) => {
+                const nameA = nameOf(a);
+                const nameB = nameOf(b);
                 if (sortV === 'newest') {
                     return (
                         submittedTime(b) - submittedTime(a) ||
-                        cardMetric(a, 'data-downloads') - cardMetric(b, 'data-downloads') ||
-                        cardMetric(a, 'data-views') - cardMetric(b, 'data-views') ||
+                        metric(a, 'downloads') - metric(b, 'downloads') ||
+                        metric(a, 'pageViews') - metric(b, 'pageViews') ||
                         compareThemeTitles(nameA, nameB)
                     );
                 }
                 if (sortV === 'best') {
                     return (
                         bestScore(b) - bestScore(a) ||
-                        cardMetric(b, 'data-downloads') - cardMetric(a, 'data-downloads') ||
-                        cardMetric(b, 'data-views') - cardMetric(a, 'data-views') ||
-                        cardMetric(b, 'data-rating') - cardMetric(a, 'data-rating') ||
+                        metric(b, 'downloads') - metric(a, 'downloads') ||
+                        metric(b, 'pageViews') - metric(a, 'pageViews') ||
+                        metric(b, 'ratingAverage') - metric(a, 'ratingAverage') ||
                         compareThemeTitles(nameA, nameB)
                     );
                 }
                 if (sortV === 'name_desc') return compareThemeTitles(nameA, nameB, 'desc');
-                if (sortV === 'author_asc') return compareAuthorNames(authorA, authorB) || compareThemeTitles(nameA, nameB);
-                if (sortV === 'views_desc') return cardMetric(b, 'data-views') - cardMetric(a, 'data-views') || compareThemeTitles(nameA, nameB);
-                if (sortV === 'views_asc') return cardMetric(a, 'data-views') - cardMetric(b, 'data-views') || compareThemeTitles(nameA, nameB);
-                if (sortV === 'downloads_desc') return cardMetric(b, 'data-downloads') - cardMetric(a, 'data-downloads') || compareThemeTitles(nameA, nameB);
-                if (sortV === 'downloads_asc') return cardMetric(a, 'data-downloads') - cardMetric(b, 'data-downloads') || compareThemeTitles(nameA, nameB);
-                if (sortV === 'rating_desc') return cardMetric(b, 'data-rating') - cardMetric(a, 'data-rating') || compareThemeTitles(nameA, nameB);
-                if (sortV === 'rating_asc') return cardMetric(a, 'data-rating') - cardMetric(b, 'data-rating') || compareThemeTitles(nameA, nameB);
+                if (sortV === 'author_asc') return compareAuthorNames(authorOf(a), authorOf(b)) || compareThemeTitles(nameA, nameB);
+                if (sortV === 'views_desc') return metric(b, 'pageViews') - metric(a, 'pageViews') || compareThemeTitles(nameA, nameB);
+                if (sortV === 'views_asc') return metric(a, 'pageViews') - metric(b, 'pageViews') || compareThemeTitles(nameA, nameB);
+                if (sortV === 'downloads_desc') return metric(b, 'downloads') - metric(a, 'downloads') || compareThemeTitles(nameA, nameB);
+                if (sortV === 'downloads_asc') return metric(a, 'downloads') - metric(b, 'downloads') || compareThemeTitles(nameA, nameB);
+                if (sortV === 'rating_desc') return metric(b, 'ratingAverage') - metric(a, 'ratingAverage') || compareThemeTitles(nameA, nameB);
+                if (sortV === 'rating_asc') return metric(a, 'ratingAverage') - metric(b, 'ratingAverage') || compareThemeTitles(nameA, nameB);
                 return compareThemeTitles(nameA, nameB);
-            });
+            };
+        }
+
+        function rebuildGallerySortRank(sortV) {
+            const ordered = galleryModels.slice().sort(galleryComparator(sortV));
+            const rank = new Map();
+            ordered.forEach((model, index) => rank.set(galleryModelKey(model), index));
+            gallerySortRank = rank;
+        }
+
+        function applyFilters(options) {
             const grid = document.getElementById('theme-grid');
-            if (grid) {
-                matched.forEach((card) => grid.appendChild(card));
+            if (!grid || !galleryModels.length) return;
+            const query = (searchInput && searchInput.value || '').trim().toLowerCase();
+            const onlyOn = !!(onlyOnDeviceCheckbox && onlyOnDeviceCheckbox.checked);
+            const sourceV = sourceFilter ? String(sourceFilter.value || 'all') : 'all';
+            const authorV = authorFilter ? String(authorFilter.value || 'all') : 'all';
+            const sortV = sortFilter ? String(sortFilter.value || DEFAULT_GALLERY_SORT) : DEFAULT_GALLERY_SORT;
+            syncBestThemesButton();
+            const pageSize = Number(pageSizeSelect && pageSizeSelect.value || '24') || 24;
+
+            const matched = [];
+            for (const model of galleryModels) {
+                if (!model) continue;
+                const key = galleryModelKey(model);
+                if (query && galleryModelSearchText(model).indexOf(query) === -1) continue;
+                if (onlyOn && !(key && galleryOnDeviceFolders.has(key))) continue;
+                if (sourceV !== 'all' && String(model.sourceType || 'internal').toLowerCase() !== sourceV) continue;
+                if (authorV !== 'all' && String(model.author || '') !== authorV) continue;
+                if (goldOnlyFilter && !galleryModelIsGold(model)) continue;
+                matched.push(model);
             }
+
+            if (options && options.resort) rebuildGallerySortRank(sortV);
+            const fallbackOrder = galleryComparator(sortV);
+            const rankOf = (model) => {
+                const key = galleryModelKey(model);
+                return gallerySortRank.has(key) ? gallerySortRank.get(key) : Number.MAX_SAFE_INTEGER;
+            };
+            matched.sort((a, b) => {
+                const rankA = rankOf(a);
+                const rankB = rankOf(b);
+                if (rankA !== rankB) return rankA < rankB ? -1 : 1;
+                return fallbackOrder(a, b);
+            });
+
             const totalPages = Math.max(1, Math.ceil(matched.length / pageSize));
             if (currentPage > totalPages) currentPage = totalPages;
             const startIdx = (currentPage - 1) * pageSize;
             const endIdx = startIdx + pageSize;
-            matched.forEach((card, idx) => {
-                card.style.display = idx >= startIdx && idx < endIdx ? '' : 'none';
+            const visibleModels = matched.slice(startIdx, endIdx);
+            lastGalleryMatched = matched;
+
+            const visibleKeys = visibleModels.map((model) => {
+                const key = galleryModelKey(model);
+                return key +
+                    (key && galleryOnDeviceFolders.has(key) ? '*' : '') +
+                    (galleryModelIsGold(model) ? 'g' : '');
             });
+            const signature = [
+                currentPage, pageSize, sortV, query, sourceV, authorV,
+                onlyOn ? 1 : 0, goldOnlyFilter ? 1 : 0, matched.length, visibleKeys.join('|')
+            ].join('\u0001');
+            if (signature !== lastGalleryRenderSignature) {
+                lastGalleryRenderSignature = signature;
+                renderGalleryPage(grid, visibleModels);
+            }
+
             let midAd = document.getElementById('gallery-ad-mid');
-            if (!midAd && grid) {
+            if (!midAd) {
                 midAd = document.createElement('div');
                 midAd.id = 'gallery-ad-mid';
                 midAd.className = 'gallery-ad-container gallery-ad-mid gallery-ad--infeed';
                 midAd.setAttribute('aria-label', 'Sponsored');
                 midAd.setAttribute('data-ad-slot', 'gallery-mid');
             }
-            const visibleCards = matched.slice(startIdx, endIdx);
-            if (midAd && grid) {
+            const visibleCards = [...grid.querySelectorAll('.theme-card')];
+            if (midAd) {
                 if (visibleCards.length >= 6) {
                     const midIndex = Math.floor(visibleCards.length / 2);
                     grid.insertBefore(midAd, visibleCards[midIndex]);
@@ -2613,14 +2910,14 @@
         if (sortFilter) sortFilter.addEventListener('change', () => {
             syncBestThemesButton();
             currentPage = 1;
-            applyFilters();
+            applyFilters({ resort: true });
         });
         if (bestThemesBtn) bestThemesBtn.addEventListener('click', () => {
             if (!sortFilter) return;
             sortFilter.value = String(sortFilter.value || DEFAULT_GALLERY_SORT) === 'best' ? DEFAULT_GALLERY_SORT : 'best';
             syncBestThemesButton();
             currentPage = 1;
-            applyFilters();
+            applyFilters({ resort: true });
         });
         if (pageSizeSelect) pageSizeSelect.addEventListener('change', () => {
             currentPage = 1;
@@ -2667,30 +2964,18 @@
                     });
 
                     clearAllCardsOnDeviceState();
-                    const cards = document.querySelectorAll('.theme-card');
-                    for (const card of cards) {
-                        const themeRef = themeRecordFromCard(card);
-                        const di = card.querySelector('[data-direct-install-btn]');
+                    for (const themeRef of getBulkInstallableThemes()) {
+                        const key = String((themeRef && themeRef.folder) || '').replace(/^\.\/+/, '').trim();
+                        if (!key) continue;
                         try {
-                            if (!themeRef) throw new Error('no theme');
-                            let foundOnDevice = false;
                             for (const candidate of installFolderNameCandidates(themeRef)) {
                                 try {
                                     await selectedThemesFolder.getDirectoryHandle(candidate, { create: false });
-                                    foundOnDevice = true;
+                                    galleryOnDeviceFolders.add(key);
                                     break;
                                 } catch (_) {}
                             }
-                            if (!foundOnDevice) throw new Error('not on device');
-                            setCardOnDeviceState(card, true);
-                        } catch (e) {
-                            setCardOnDeviceState(card, false);
-                            if (di && selectedThemesFolder) {
-                                di.disabled = false;
-                                di.style.opacity = '1';
-                                di.style.cursor = 'pointer';
-                            }
-                        }
+                        } catch (_) {}
                     }
                     if (filterDiv) filterDiv.style.display = 'block';
                     if (onlyOnDeviceCheckbox) {
@@ -5118,6 +5403,11 @@
 
         function setGalleryCardGoldTitleBadge(card, visible) {
             if (!card) return;
+            const key = String(card.getAttribute('data-catalog-folder') || '').replace(/^\.\/+/, '').trim();
+            if (key) {
+                if (visible) galleryGoldFolders.add(key);
+                else galleryGoldFolders.delete(key);
+            }
             const b = card.querySelector('.theme-gold-title-badge');
             if (b) b.hidden = !visible;
             const corner = card.querySelector('.theme-preview-gold-badge');
@@ -5133,6 +5423,7 @@
                 if (String(t.compatibilityMedal || '').toLowerCase() !== 'gold') continue;
                 const folder = String(t.folder || '').replace(/^\.\/+/, '');
                 if (!folder) continue;
+                galleryGoldFolders.add(folder);
                 const card = findGalleryCardByFolder(grid, folder);
                 if (card) setGalleryCardGoldTitleBadge(card, true);
             }
@@ -5142,7 +5433,22 @@
             const hash = location.hash.replace('#', '').toLowerCase()
             if (!hash) return
 
-            const targetCard = document.getElementById(hash)
+            let targetCard = document.getElementById(hash)
+            if (!targetCard && lastGalleryMatched.length) {
+                const pageSize = Number(pageSizeSelect && pageSizeSelect.value || '24') || 24;
+                const index = lastGalleryMatched.findIndex((model) =>
+                    galleryModelKey(model).toLowerCase() === hash ||
+                    String((model && model.name) || '').toLowerCase().replace(/[^a-z0-9]+/g, '') === hash
+                );
+                if (index >= 0) {
+                    const page = Math.floor(index / pageSize) + 1;
+                    if (page !== currentPage) {
+                        currentPage = page;
+                        applyFilters();
+                        targetCard = document.getElementById(hash);
+                    }
+                }
+            }
             if (!targetCard) return
 
             targetCard.scrollIntoView({
@@ -5276,7 +5582,6 @@
                     : externalDownloadUrl;
             const hasExternalDownload = !!effectiveExternalDownloadUrl;
             c.setAttribute('data-name', safeText(theme.name || folderPath));
-            c.setAttribute('data-submitted-at', safeText(theme.submittedAt || ''));
             c.setAttribute('data-author', safeText(theme.author || ''));
             c.setAttribute('data-source', String(theme.sourceType || 'internal').toLowerCase());
             c.setAttribute(
@@ -5397,6 +5702,7 @@
             const applyNextScreenshot = async() => {
                 if (screenshotIdx < screenshotCandidates.length) {
                     img.removeAttribute('srcset');
+                    previewFrame.classList.remove('theme-preview-frame--cover-ready');
                     img.src = resolveScreenshotPath(screenshotCandidates[screenshotIdx] || '');
                     return;
                 }
@@ -5407,6 +5713,7 @@
                         if (!screenshotCandidates.includes(candidate)) screenshotCandidates.push(candidate);
                     }
                     if (screenshotIdx < screenshotCandidates.length) {
+                        previewFrame.classList.remove('theme-preview-frame--cover-ready');
                         img.src = resolveScreenshotPath(screenshotCandidates[screenshotIdx] || '');
                         return;
                     }
@@ -5428,6 +5735,7 @@
                 }
                 const enc = folderPath.split('/').filter(Boolean).map(encodeURIComponent).join('/');
                 usingGeneratedJpeg = true;
+                previewFrame.classList.remove('theme-preview-frame--cover-ready');
                 img.src = `./${enc}/cover-thumb.jpg`;
                 if (!saveData) {
                     img.srcset = `./${enc}/cover-thumb.jpg 320w, ./${enc}/cover.jpg 640w`;
@@ -5452,7 +5760,10 @@
                 previewFrame.classList.add('theme-preview-frame--screenshot');
                 previewFrame.classList.remove('theme-preview-frame--auto-hq');
                 if (simHost) simHost.style.display = 'none';
-                if (img.getAttribute('src') !== src) img.src = src;
+                if (img.getAttribute('src') !== src) {
+                    previewFrame.classList.remove('theme-preview-frame--cover-ready');
+                    img.src = src;
+                }
                 return true;
             };
             applyStaticScreenshot('');
@@ -5688,6 +5999,16 @@
             variantSpan.textContent = _t('Variant');
             const variantSelect = document.createElement('select');
             variantSelect.className = 'theme-card-variant-select';
+            const restoreSavedVariant = () => {
+                const saved = folderPath ? galleryVariantSelection.get(folderPath) : '';
+                if (!saved) return;
+                for (let oi = 0; oi < variantSelect.options.length; oi += 1) {
+                    if (variantSelect.options[oi].value === saved) {
+                        variantSelect.value = saved;
+                        return;
+                    }
+                }
+            };
             variantSelect.setAttribute('aria-label', _t('Theme variant for preview and download') || 'Theme variant for preview and download');
             const defOptV = document.createElement('option');
             defOptV.value = '';
@@ -5710,6 +6031,7 @@
             if (initialVariants.filter(Boolean).length) {
                 variantRow.style.display = 'flex';
             }
+            restoreSavedVariant();
 
             const loadCardVariants = async () => {
                 if (!folderPath || c.dataset.variantsArmed === '1') return;
@@ -5735,6 +6057,7 @@
                     if (variantSelect.options.length > 1) {
                         variantRow.style.display = 'flex';
                     }
+                    restoreSavedVariant();
                 } catch (e) {
                     console.warn('variant list failed', e);
                 }
@@ -5855,6 +6178,7 @@
             };
 
             variantSelect.addEventListener('change', () => {
+                if (folderPath) galleryVariantSelection.set(folderPath, String(variantSelect.value || '').trim());
                 updateCardThemeNameHref();
                 if (!folderPath || !window.Y1ThemePreview) return;
                 const seg = String(variantSelect.value || '').trim();
@@ -5895,7 +6219,9 @@
             if (themeTrans && themeTrans.description && themeTrans.description !== descText) {
                 d.textContent = themeTrans.description;
             } else if (isUnknownish(descText)) {
-                d.style.display = 'none';
+                /* Keep the reserved three-line block even when there is no
+                   copy, so theme cards stay the same height. */
+                d.textContent = '';
             } else {
                 d.textContent = descText;
                 if (!isEnLocale && window.Y1ThemesI18n && window.Y1ThemesI18n.showBadge) {
@@ -6014,6 +6340,9 @@
             c.insertBefore(variantRow, previewFrame);
             if (String(theme.compatibilityMedal || '').toLowerCase() === 'gold') {
                 setGalleryCardGoldTitleBadge(c, true);
+            }
+            if (folderPath && selectedThemesFolder && galleryOnDeviceFolders.has(folderPath)) {
+                setCardOnDeviceState(c, true);
             }
             if (theme.sourceType !== 'external' && folderPath) {
                 const corner = document.createElement('div');
@@ -6169,13 +6498,7 @@
                 });
             }
 
-            /* Building every card in one task keeps the main thread busy
-               before the first paint, which is why the header and footer
-               chrome can take seconds to appear on older hardware. The first
-               screenful renders straight away; the rest arrives in idle
-               slices, and every slice re-applies the active filters so a
-               search started mid-render still ends on the right results. */
-            const pendingCards = [];
+            galleryModels = [];
             filteredThemes.forEach(t => {
                 const merged = {
                     ...t,
@@ -6183,17 +6506,17 @@
                     hasIndexPage: t.sourceType === 'external' ? false : t.hasIndexPage !== false
                 };
                 if (merged.sourceType !== 'external' && merged.hasConfigFile === false) return;
-                pendingCards.push(merged);
+                galleryModels.push(merged);
             });
-            if (!pendingCards.length) {
+            if (!galleryModels.length) {
                 grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#94a3b8">Unable to display themes. Try refreshing the page.</p>';
                 return;
             }
 
-            /* Kick off the single-request stats preload immediately in parallel
-               with card rendering so Newest / Best sorts and download counts
-               appear right away instead of waiting for all 700+ cards first. */
-            const allAnalyticsFolders = pendingCards
+            /* One stats request covers the catalogue; only the visible page
+               becomes DOM, so Newest / Best sorting is data work rather than
+               hundreds of card builds on the main thread. */
+            const allAnalyticsFolders = galleryModels
                 .map((t) => String(t.folder || '').replace(/^\.\/+/, ''))
                 .filter(Boolean);
             const upfrontStatsPromise =
@@ -6202,78 +6525,28 @@
                           if (window.ThemeAnalytics && typeof window.ThemeAnalytics.refreshAll === 'function') {
                               window.ThemeAnalytics.refreshAll();
                           }
-                          applyFilters();
+                          /* Undated themes at the end of Newest are ordered by downloads,
+                             so rank that sort again now that the counts are here. */
+                          applyFilters({ resort: String((sortFilter && sortFilter.value) || DEFAULT_GALLERY_SORT) === 'newest' });
                       }).catch(() => {})
                     : Promise.resolve();
 
-            let cardsAdded = 0;
-            let cardCursor = 0;
-            let cardSliceHandle = 0;
-            const FIRST_CARD_SLICE = 24;
-            const CARD_SLICE = 24;
-
-            function renderCardSlice(count) {
-                const end = Math.min(cardCursor + count, pendingCards.length);
-                for (; cardCursor < end; cardCursor += 1) {
-                    const merged = pendingCards[cardCursor];
-                    try {
-                        grid.appendChild(createCard(merged, cardCursor < 12));
-                        cardsAdded += 1;
-                    } catch (cardErr) {
-                        console.error('Failed to render theme card', merged.folder || merged.name, cardErr);
-                    }
-                }
-                return cardCursor >= pendingCards.length;
-            }
-
-            function finishCardRender() {
-                /* The curated theme text is fetched after the cards exist, so
-                   apply it here as well as on the locale-change event. */
-                if (window.Y1ThemesI18n && typeof window.Y1ThemesI18n.load === 'function') {
-                    window.Y1ThemesI18n.load().then(() => window.Y1ThemesI18n.applyToCards());
-                }
-                applyFilters();
-                if (authorFilter && String(authorFilter.value || 'all') !== 'all') {
-                    syncAuthorFilterUi(authorFilter.value);
-                }
-
-                void (async () => {
-                    await upfrontStatsPromise;
-                    if (!window.ThemeAnalytics) return;
-                    const entries = [...grid.querySelectorAll('.theme-card')].map((card) => {
-                        const folder = card.getAttribute('data-catalog-folder');
-                        const el = card.querySelector('.y1-theme-metrics');
-                        return folder && el ? { themeKey: folder, el } : null;
-                    }).filter(Boolean);
-                    if (entries.length) {
-                        await window.ThemeAnalytics.mountMetricsBatch(entries);
-                        window.ThemeAnalytics.syncAllCardStats();
-                        applyFilters();
-                    }
-                })();
-
-                handleHashAutoDownload();
-            }
-
-            function scheduleCardSlice() {
-                const run = () => {
-                    cardSliceHandle = 0;
-                    const done = renderCardSlice(CARD_SLICE);
-                    applyFilters();
-                    if (done) finishCardRender();
-                    else scheduleCardSlice();
-                };
-                cardSliceHandle = (typeof window.requestIdleCallback === 'function')
-                    ? window.requestIdleCallback(run, { timeout: 250 })
-                    : window.setTimeout(run, 16);
-            }
-
-            renderCardSlice(FIRST_CARD_SLICE);
-            applyFilters();
+            lastGalleryRenderSignature = '';
+            applyFilters({ resort: true });
             if (authorFilter && String(authorFilter.value || 'all') !== 'all') {
                 syncAuthorFilterUi(authorFilter.value);
             }
-            scheduleCardSlice();
+
+            if (window.Y1ThemesI18n && typeof window.Y1ThemesI18n.load === 'function') {
+                window.Y1ThemesI18n.load().then(() => {
+                    if (window.Y1ThemesI18n && typeof window.Y1ThemesI18n.applyToCards === 'function') {
+                        window.Y1ThemesI18n.applyToCards();
+                    }
+                }).catch(() => {});
+            }
+
+            void upfrontStatsPromise;
+            handleHashAutoDownload();
             } catch (err) {
                 console.error('Gallery load failed', err);
                 clearThemeGridLoadingState(grid);

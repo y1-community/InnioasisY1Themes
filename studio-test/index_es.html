@@ -322,6 +322,14 @@
                         <select class="studio-firmware-select" id="studio-firmware-select" aria-label="Which launcher and release the preview draws"></select>
                         <span class="studio-firmware-state" id="studio-firmware-state" hidden></span>
                     </div>
+                    <label class="studio-solar-bars-control" id="studio-solar-bars-control" hidden>
+                        <span><i class="fa-solid fa-bars-staggered" aria-hidden="true"></i>Now Playing bars</span>
+                        <select id="studio-solar-bars" aria-label="Solar Now Playing information bars">
+                            <option value="default">Translucent</option>
+                            <option value="none">None</option>
+                            <option value="item">Match item rows</option>
+                        </select>
+                    </label>
                     <p class="studio-firmware-summary" id="studio-firmware-summary"></p>
                 </div>
 
@@ -429,6 +437,12 @@
                             <p class="studio-eyebrow">Recursos del tema</p>
                             <h2>Editar</h2>
                             <p>Reemplace cualquier archivo seleccionándolo, pegando una imagen o soltándolo directamente en una ranura.</p>
+                        </div>
+
+                        <div class="studio-edit-intent" id="studio-edit-intent" role="note" hidden>
+                            <i class="fa-solid fa-compass-drafting" aria-hidden="true"></i>
+                            <span id="studio-edit-intent-text"></span>
+                            <button class="studio-mini-btn" id="studio-edit-intent-change" type="button">Change</button>
                         </div>
 
                         <div class="studio-asset-toolbar">
@@ -613,11 +627,11 @@
     <div class="studio-y2-toast" id="studio-y2-toast" role="status" aria-live="polite" hidden>
         <div class="studio-y2-toast-copy">
             <strong>Y2 needs two icons</strong>
-            <span>Y2 adds a File Manager row and a Settings Bluetooth row. This theme leaves File Manager blank and reuses the Y1 Bluetooth art.</span>
+            <span>This theme needs a File Manager icon and a Settings Bluetooth icon for Y2.</span>
         </div>
         <div class="studio-y2-toast-actions">
             <button class="studio-btn studio-btn--primary" id="studio-y2-toast-open" type="button">
-                <i class="fa-solid fa-folder-plus" aria-hidden="true"></i><span>Añadir icono</span>
+                <i class="fa-solid fa-list-check" aria-hidden="true"></i><span>Review Y2 assets</span>
             </button>
             <button class="studio-y2-toast-close" id="studio-y2-toast-close" type="button" aria-label="Dismiss Y2 tip">
                 <i class="fa-solid fa-xmark" aria-hidden="true"></i>
@@ -634,7 +648,7 @@
                 </button>
             </div>
             <h2 id="studio-y2-fm-title">Añadir icono de File Manager para Y2</h2>
-            <p class="studio-y2-fm-lead">Innioasis Y2 adds a <strong>Gestor de archivos</strong> row to the Home screen. Adding a <code>166 × 166</code> File Manager icon makes <strong id="studio-y2-fm-theme-name" translate="no" data-i18n-skip>this theme</strong> fully Y2-ready — and if that is your only change, your update can be auto-merged to the gallery.</p>
+            <p class="studio-y2-fm-lead">Innioasis Y2 adds a <strong>Gestor de archivos</strong> row to the Home screen. Adding a <code>166 × 166</code> File Manager icon makes <strong id="studio-y2-fm-theme-name" translate="no" data-i18n-skip>this theme</strong> fully Y2-ready.</p>
             <div class="studio-y2-fm-dropzone" id="studio-y2-fm-dropzone">
                 <div class="studio-y2-fm-preview" id="studio-y2-fm-preview">
                     <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
@@ -706,6 +720,45 @@
                 <button class="studio-btn studio-btn--primary" id="studio-variant-create" type="button">
                     <i class="fa-solid fa-plus" aria-hidden="true" id="studio-variant-create-icon"></i><span id="studio-variant-create-label">Create variation</span>
                 </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="studio-modal studio-edit-intent-modal" id="studio-edit-intent-modal" hidden>
+        <div class="studio-modal-card studio-edit-intent-card" role="dialog" aria-modal="true" aria-labelledby="studio-edit-intent-title">
+            <div class="studio-onboarding-head">
+                <span class="studio-eyebrow"><i class="fa-solid fa-compass-drafting" aria-hidden="true"></i> Before you edit</span>
+                <button class="studio-onboarding-x" id="studio-edit-intent-x" type="button" aria-label="Close the edit setup question">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+            </div>
+            <h2 id="studio-edit-intent-title">How are you using <strong id="studio-edit-intent-name" translate="no" data-i18n-skip>this theme</strong>?</h2>
+            <div class="studio-edit-intent-choices">
+                <button class="studio-edit-intent-choice" id="studio-edit-intent-start" type="button">
+                    <i class="fa-solid fa-seedling" aria-hidden="true"></i>
+                    <strong>Create my own theme</strong>
+                    <span>Make a new theme from this one. Save it to your computer, or add it to the gallery.</span>
+                </button>
+                <button class="studio-edit-intent-choice" id="studio-edit-intent-own" type="button">
+                    <i class="fa-solid fa-user-pen" aria-hidden="true"></i>
+                    <strong>Update my theme</strong>
+                    <span>Make changes to your own theme, title and description. Updates go live after review and approval.</span>
+                </button>
+            </div>
+            <div class="studio-edit-intent-foot">
+                <button class="studio-btn" id="studio-edit-intent-cancel" type="button">Back to preview</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="studio-modal studio-theme-switch-modal" id="studio-theme-switch-modal" hidden>
+        <div class="studio-modal-card studio-theme-switch-card" role="dialog" aria-modal="true" aria-labelledby="studio-theme-switch-title">
+            <p class="studio-eyebrow">Estudio de temas</p>
+            <h2 id="studio-theme-switch-title">Switch to <strong id="studio-theme-switch-name" translate="no" data-i18n-skip>this theme</strong>?</h2>
+            <p class="studio-theme-switch-copy">The player is asking to set this theme. Open it here in Theme Studio too? Stay here to keep browsing the simulated theme list without replacing the workbench you have open now.</p>
+            <div class="studio-theme-switch-actions">
+                <button class="studio-btn" id="studio-theme-switch-cancel" type="button">Stay here</button>
+                <button class="studio-btn studio-btn--primary" id="studio-theme-switch-confirm" type="button">Switch theme</button>
             </div>
         </div>
     </div>
@@ -904,7 +957,7 @@
     <script src="../author-submission-policy.js?v=20260523"></script>
     <script src="../studio-drop-handoff.js?v=20261123studio2"></script>
     <script src="../theme-analytics.js?v=20261125quota2"></script>
-    <script src="/studio-test/firmware-catalog.js?v=20261129studio64"></script>
+    <script src="/studio-test/firmware-catalog.js?v=20261129studio70"></script>
     <script src="/studio-test/studio.js?v=20261129solar7"></script>
     <script src="../site-locale.js?v=20261127studio26" defer></script>
 </body>
