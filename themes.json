@@ -1743,6 +1743,19 @@
             "screenshotPreview": "./catholic/screenshot_preview.jpg"
         },
         {
+            "name": "CATS",
+            "folder": "CATS",
+            "author": "degeh",
+            "description": "cats and music",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-25T15:41:08+01:00",
+            "screenshot": "./CATS/cover.jpg",
+            "screenshotPreview": "./CATS/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "cats",
+            "searchText": "cats cats and music degeh cats"
+        },
+        {
             "name": "chainsawman",
             "folder": "chainsawman",
             "author": "u/Neither-Classic2058",
