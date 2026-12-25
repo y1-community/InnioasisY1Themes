@@ -4525,6 +4525,20 @@
             "screenshotPreview": "./KATSEYE/screenshot_preview.jpg"
         },
         {
+            "name": "katseye",
+            "folder": "katseye",
+            "author": "orzial",
+            "authorUrl": "https://twitter.com/xcxpari",
+            "description": "katseye grunge theme",
+            "reuseAssets": false,
+            "submittedAt": "2026-12-24T21:40:15-05:00",
+            "screenshot": "./katseye/cover.jpg",
+            "screenshotPreview": "./katseye/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "katseye",
+            "searchText": "katseye katseye grunge theme orzial katseye"
+        },
+        {
             "name": "kawaii",
             "folder": "kawaii",
             "author": "yourbunny1212",
