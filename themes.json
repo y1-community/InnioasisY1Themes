@@ -4936,6 +4936,18 @@
             "screenshotPreview": "./lil_hero_pawwfect___3/screenshot_preview.jpg"
         },
         {
+            "name": "Lilies and cortis poyoyoi",
+            "folder": "Lilies and cortis poyoyoi",
+            "author": "jjlee16",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-25T13:44:57+00:00",
+            "screenshot": "./Lilies and cortis poyoyoi/cover.jpg",
+            "screenshotPreview": "./Lilies and cortis poyoyoi/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "lilies and cortis poyoyoi",
+            "searchText": "lilies and cortis poyoyoi  jjlee16 lilies and cortis poyoyoi"
+        },
+        {
             "name": "Linkin Park Hybrid Theory",
             "folder": "Linkin_Park_Hybrid_Theory",
             "author": "GeoSB",
@@ -5381,8 +5393,6 @@
             "description": ""
         },
         {
-<<<<<<< HEAD
-=======
             "name": "mephone4",
             "folder": "mephone4",
             "author": "Axo23",
@@ -5396,7 +5406,6 @@
             "searchText": "mephone4 mephone4 inside the innioasis y1 (frutiger aero if you want it to be) built off of minecraft from adusik axo23 mephone4"
         },
         {
->>>>>>> bfb2f39358 (Theme ingest: extract zips, sync themes.json, cleanup upload artifacts)
             "name": "mephone4 y1",
             "folder": "mephone4 y1",
             "author": "Axo23",
