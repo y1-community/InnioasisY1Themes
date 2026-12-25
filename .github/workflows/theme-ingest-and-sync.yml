@@ -126,7 +126,57 @@ jobs:
           if [[ -z "${TARGET_BRANCH}" ]]; then
             TARGET_BRANCH="main"
           fi
+          # Refuse to publish conflict markers or a themes.json that is not valid JSON.
+          # A rebase auto-resolve once staged themes.json with conflict markers still in it
+          # (d295596), which broke the live catalog.
+          check_publishable() {
+            local bad
+            bad=$(git grep -n -I -E '^(<<<<<<<|>>>>>>>)( |$)' -- . || true)
+            if [[ -n "${bad}" ]]; then
+              echo "ERROR: conflict markers are present in tracked files:"
+              echo "${bad}"
+              return 1
+            fi
+            if ! python3 -c 'import json; json.load(open("themes.json", encoding="utf-8"))'; then
+              echo "ERROR: themes.json is not valid JSON."
+              return 1
+            fi
+          }
+          # Drop this run's commit, return to the latest target branch, and rebuild the
+          # ingest result there so themes.json is regenerated from the theme folders.
+          rebuild_on_latest() {
+            if [[ -d .git/rebase-merge ]] || [[ -d .git/rebase-apply ]]; then
+              git rebase --abort || true
+            fi
+            if [[ -f .git/MERGE_HEAD ]]; then
+              git merge --abort || true
+            fi
+            git fetch origin "${TARGET_BRANCH}"
+            git checkout -B "${TARGET_BRANCH}" "origin/${TARGET_BRANCH}"
+            git reset --hard "origin/${TARGET_BRANCH}"
+            PROCESS_THEME_ZIPS_STRICT=true python scripts/process_theme_zips.py
+            python scripts/backfill_legacy_os_keys.py
+            python scripts/optimize_theme_images.py --only-missing --optimize-png
+            python scripts/sync_theme_metadata.py
+            pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/Rewrite-ThemeIndexPages.ps1 -MissingOnly
+            python3 scripts/theme_screenshot_seo.py
+            python3 scripts/theme_page_download.py
+            python3 scripts/refresh_theme_folder_seo.py
+            UPLOAD_ARTIFACT_MAX_AGE_HOURS=0 UPLOAD_ARTIFACT_CLEANUP_ALL=true python scripts/cleanup_upload_artifacts.py
+            rm -rf scripts/__pycache__ 2>/dev/null || true
+            find scripts -name '*.pyc' -delete 2>/dev/null || true
+          }
+          commit_if_changed() {
+            git add -A
+            if git diff --cached --quiet; then
+              echo "No theme ingest or metadata changes to commit."
+              return 0
+            fi
+            check_publishable
+            git commit -m "Theme ingest: extract zips, sync themes.json, cleanup upload artifacts"
+          }
           git add -A
+          check_publishable
           git commit -m "Theme ingest: extract zips, sync themes.json, cleanup upload artifacts"
           ok=0
           for attempt in 1 2 3 4 5 6 7 8; do
@@ -140,6 +190,14 @@ jobs:
             if ! git pull --rebase origin "${TARGET_BRANCH}"; then
               echo "Rebase conflict or pull failed (attempt ${attempt}) — trying to resolve trivial conflicts..."
               UNMERGED=$(git diff --name-only --diff-filter=U 2>/dev/null || true)
+              if echo "${UNMERGED}" | grep -qx 'themes.json'; then
+                echo "themes.json conflicted during rebase; aborting and regenerating from origin/${TARGET_BRANCH}."
+                rebuild_on_latest
+                commit_if_changed
+                echo "Push attempt ${attempt} rebuilt after themes.json conflict; backing off..."
+                sleep $(( attempt * 15 ))
+                continue
+              fi
               if echo "${UNMERGED}" | grep -qE '\.pyc$|__pycache__'; then
                 git rm -rf --cached scripts/__pycache__ 2>/dev/null || true
                 rm -rf scripts/__pycache__ 2>/dev/null || true
@@ -157,14 +215,33 @@ jobs:
                 done <<< "${INDEX_CONFLICTS}"
                 pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/Rewrite-ThemeIndexPages.ps1 -MissingOnly || true
                 python3 scripts/refresh_theme_folder_seo.py || true
-                git add -A || true
+                # Do not git add -A here: that stages still-conflicted files, markers included.
+                while IFS= read -r f; do
+                  [[ -z "${f}" ]] && continue
+                  git add -- "${f}" 2>/dev/null || true
+                done <<< "${INDEX_CONFLICTS}"
               fi
-              if [[ -d .git/rebase-merge ]] || [[ -d .git/rebase-apply ]]; then
+              STILL_UNMERGED=$(git diff --name-only --diff-filter=U 2>/dev/null || true)
+              if [[ -n "${STILL_UNMERGED}" ]]; then
+                echo "Unresolved conflicts remain; aborting rebase instead of committing them:"
+                echo "${STILL_UNMERGED}"
+                git rebase --abort || true
+              elif [[ -d .git/rebase-merge ]] || [[ -d .git/rebase-apply ]]; then
                 if ! GIT_EDITOR=true git rebase --continue; then
                   echo "Could not continue rebase after auto-resolve; aborting this round."
                   git rebase --abort || true
                 fi
               fi
+            fi
+            if [[ -d .git/rebase-merge ]] || [[ -d .git/rebase-apply ]] || [[ -n "$(git diff --name-only --diff-filter=U 2>/dev/null || true)" ]]; then
+              echo "Rebase is not complete; not pushing."
+              echo "Push attempt ${attempt} failed (or pull/rebase not complete); backing off..."
+              sleep $(( attempt * 15 ))
+              continue
+            fi
+            if ! check_publishable; then
+              echo "Refusing to push conflict markers or invalid themes.json."
+              exit 1
             fi
             if git push origin "HEAD:${TARGET_BRANCH}"; then
               ok=1
