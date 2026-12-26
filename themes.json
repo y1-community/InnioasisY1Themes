@@ -9585,6 +9585,19 @@
             "screenshotPreview": "./Tokidoki/screenshot_preview.jpg"
         },
         {
+            "name": "Tokyo ghoul",
+            "folder": "Tokyo ghoul",
+            "author": "zyr0",
+            "description": "just something fun",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-25T20:43:14-05:00",
+            "screenshot": "./Tokyo ghoul/cover.jpg",
+            "screenshotPreview": "./Tokyo ghoul/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "tokyo ghoul",
+            "searchText": "tokyo ghoul just something fun zyr0 tokyo ghoul"
+        },
+        {
             "name": "Tokyo ghoul2",
             "folder": "Tokyo_ghoul2",
             "author": "a",
