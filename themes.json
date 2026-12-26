@@ -8442,6 +8442,19 @@
             "screenshotPreview": "./Smokedoper/screenshot_preview.jpg"
         },
         {
+            "name": "smoker",
+            "folder": "smoker",
+            "author": "zyr0",
+            "description": "chill",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-26T01:41:02-05:00",
+            "screenshot": "./smoker/cover.jpg",
+            "screenshotPreview": "./smoker/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "smoker",
+            "searchText": "smoker chill zyr0 smoker"
+        },
+        {
             "name": "Snorlax",
             "folder": "Snorlax",
             "author": "Broooke",
