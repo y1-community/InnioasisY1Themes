@@ -2061,6 +2061,19 @@
             "screenshotPreview": "./Club_Penguin/screenshot_preview.jpg"
         },
         {
+            "name": "COD",
+            "folder": "COD",
+            "author": "Aio",
+            "description": "soap from cod",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-26T00:46:31+01:00",
+            "screenshot": "./COD/cover.jpg",
+            "screenshotPreview": "./COD/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "cod",
+            "searchText": "cod soap from cod aio cod"
+        },
+        {
             "name": "Code Lyoko - Project XANA",
             "folder": "Code_Lyoko_-_Project_XANA",
             "author": "Kendall916",
