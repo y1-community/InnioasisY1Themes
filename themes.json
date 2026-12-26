@@ -3330,6 +3330,19 @@
             "screenshotPreview": "./GC/screenshot_preview.jpg"
         },
         {
+            "name": "Gengar",
+            "folder": "Gengar",
+            "author": "zyr0",
+            "description": "lmk what y'all think",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-25T21:42:18-05:00",
+            "screenshot": "./Gengar/cover.jpg",
+            "screenshotPreview": "./Gengar/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "gengar",
+            "searchText": "gengar lmk what y'all think zyr0 gengar"
+        },
+        {
             "name": "Ghost",
             "folder": "Ghost",
             "author": "Fern",
