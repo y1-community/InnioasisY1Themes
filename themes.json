@@ -1850,6 +1850,18 @@
             "screenshotPreview": "./Chiikawa_ellah/screenshot_preview.jpg"
         },
         {
+            "name": "Chome",
+            "folder": "Chome",
+            "author": "zyr0",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-26T02:44:28-05:00",
+            "screenshot": "./Chome/cover.jpg",
+            "screenshotPreview": "./Chome/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "chome",
+            "searchText": "chome  zyr0 chome"
+        },
+        {
             "name": "Chromatic Angel",
             "folder": "Chromatic_Angel",
             "author": "Error99999",
@@ -2912,7 +2924,8 @@
             "screenshotPreview": "./emts lis/screenshot_preview.jpg",
             "sourceType": "internal",
             "sortName": "emts lis",
-            "searchText": "emts lis  u/erickamiii emts lis"
+            "searchText": "emts lis  u/erickamiii emts lis",
+            "description": ""
         },
         {
             "name": "Ethereal Princess Updated",
@@ -6297,6 +6310,19 @@
             "sourceType": "internal",
             "sortName": "nina the killer",
             "searchText": "nina the killer purple,nina the killer, creepypasts xxninathekillerxx nina the killer"
+        },
+        {
+            "name": "Ningyo Hime ⋆.˚ 𓇼",
+            "folder": "Ningyo Hime ⋆.˚ 𓇼",
+            "author": "Ningyohime",
+            "description": "My first theme :3 Inspired by Chobits and Vodyanitsa from Genshin ♡",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-26T17:47:42+08:00",
+            "screenshot": "./Ningyo Hime ⋆.˚ 𓇼/cover.jpg",
+            "screenshotPreview": "./Ningyo Hime ⋆.˚ 𓇼/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "ningyo hime ⋆.˚ 𓇼",
+            "searchText": "ningyo hime ⋆.˚ 𓇼 my first theme :3 inspired by chobits and vodyanitsa from genshin ♡ ningyohime ningyo hime ⋆.˚ 𓇼"
         },
         {
             "name": "Steven Universe (2)",
