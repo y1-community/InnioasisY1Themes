@@ -1859,7 +1859,8 @@
             "screenshotPreview": "./Chome/screenshot_preview.jpg",
             "sourceType": "internal",
             "sortName": "chome",
-            "searchText": "chome  zyr0 chome"
+            "searchText": "chome  zyr0 chome",
+            "description": ""
         },
         {
             "name": "Chromatic Angel",
@@ -6323,6 +6324,19 @@
             "sourceType": "internal",
             "sortName": "ningyo hime ⋆.˚ 𓇼",
             "searchText": "ningyo hime ⋆.˚ 𓇼 my first theme :3 inspired by chobits and vodyanitsa from genshin ♡ ningyohime ningyo hime ⋆.˚ 𓇼"
+        },
+        {
+            "name": "Ningyohime",
+            "folder": "Ningyohime",
+            "author": "Ningyohime",
+            "description": "My first theme :3 Inspired by Chobits and Vodyanitsa from Genshin ♡",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-26T17:48:24+08:00",
+            "screenshot": "./Ningyohime/cover.jpg",
+            "screenshotPreview": "./Ningyohime/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "ningyohime",
+            "searchText": "ningyohime my first theme :3 inspired by chobits and vodyanitsa from genshin ♡ ningyohime ningyohime"
         },
         {
             "name": "Steven Universe (2)",
