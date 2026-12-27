@@ -7818,6 +7818,18 @@
             "screenshotPreview": "./Relaxations/screenshot_preview.jpg"
         },
         {
+            "name": "Resident evil awh",
+            "folder": "Resident evil awh",
+            "author": "patrick",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-27T00:51:00-06:00",
+            "screenshot": "./Resident evil awh/cover.jpg",
+            "screenshotPreview": "./Resident evil awh/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "resident evil awh",
+            "searchText": "resident evil awh  patrick resident evil awh"
+        },
+        {
             "name": "Resident Evil",
             "folder": "Resident_Evil",
             "author": "z4shc4ve",
