@@ -7826,6 +7826,19 @@
             "screenshotPreview": "./ResidentEvilUmbrellaCorp/screenshot_preview.jpg"
         },
         {
+            "name": "Retro Blue",
+            "folder": "Retro Blue",
+            "author": "Injure",
+            "description": "Some RE2 and RE6 insp",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-26T21:44:03-05:00",
+            "screenshot": "./Retro Blue/cover.jpg",
+            "screenshotPreview": "./Retro Blue/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "retro blue",
+            "searchText": "retro blue some re2 and re6 insp injure retro blue"
+        },
+        {
             "name": "RetroMusic",
             "folder": "RetroMusic",
             "sourceType": "internal",
