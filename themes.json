@@ -1467,6 +1467,19 @@
             "screenshotPreview": "./BlueCollage/screenshot_preview.jpg"
         },
         {
+            "name": "blueee",
+            "folder": "blueee",
+            "author": "kels",
+            "description": "very cute and blue, like i want for my ipod.",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-26T21:44:23-06:00",
+            "screenshot": "./blueee/cover.jpg",
+            "screenshotPreview": "./blueee/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "blueee",
+            "searchText": "blueee very cute and blue, like i want for my ipod. kels blueee"
+        },
+        {
             "name": "BMO theme WIP",
             "folder": "BMO_theme_WIP",
             "author": "Scott Fernpaw",
