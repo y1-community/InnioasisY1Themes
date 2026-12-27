@@ -7169,6 +7169,19 @@
             "screenshotPreview": "./PinkMartini/screenshot_preview.jpg"
         },
         {
+            "name": "Pinkpantheress",
+            "folder": "Pinkpantheress",
+            "author": "themio",
+            "description": "pinkpantheress",
+            "reuseAssets": false,
+            "submittedAt": "2026-12-27T21:41:38+00:00",
+            "screenshot": "./Pinkpantheress/cover.jpg",
+            "screenshotPreview": "./Pinkpantheress/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "pinkpantheress",
+            "searchText": "pinkpantheress pinkpantheress themio pinkpantheress"
+        },
+        {
             "name": "PinkTheme",
             "folder": "PinkTheme",
             "author": "hydroxyzined",
@@ -8198,7 +8211,8 @@
             "screenshotPreview": "./say now/screenshot_preview.jpg",
             "sourceType": "internal",
             "sortName": "say now",
-            "searchText": "say now  orzial say now"
+            "searchText": "say now  orzial say now",
+            "description": ""
         },
         {
             "name": "SCENE",
