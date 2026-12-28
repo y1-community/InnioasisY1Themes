@@ -1,5 +1,5 @@
 {
- "count": 12978,
+ "count": 12986,
  "dir": "ltr",
  "generated": "2026-12-24T03:54:45+00:00",
  "keep": [
@@ -13545,6 +13545,14 @@
   "🛠️ Developer Friendly": "🛠️ 개발자 친화적",
   "🪓✧˖°🫀⋆｡𖦹🔪 80's camp/mystery/horror theme": "🪓ogue˖°🫀⋆｡𖦹🔪 80년대 캠프/미스터리/호러 테마",
   "🪟 Windows ARM64": "🪟 윈도우 ARM64",
-  "🪟 Windows Installation": "🪟 윈도우 설치"
+  "🪟 Windows Installation": "🪟 윈도우 설치",
+  "Windows install stuck? NZXT CAM and similar apps can block the player": "Windows 설치가 중단되었나요? NZXT CAM 및 유사한 앱이 플레이어를 차단할 수 있습니다.",
+  "If Updater CE keeps asking you to connect your player, an RGB, fan or hardware-monitoring app may be using its USB port. Quit NZXT CAM from the system tray, end its leftover service.exe, and try again.": "Updater CE가 플레이어 연결을 계속 요청하는 경우 RGB, 팬 또는 하드웨어 모니터링 앱이 USB 포트를 사용하고 있을 수 있습니다. 시스템 트레이에서 NZXT CAM을 종료하고 남은 service.exe를 종료한 후 다시 시도하십시오.",
+  "Happy Thanksgiving from the Innioasis Community!": "Innioasis 커뮤니티에서 즐거운 추수감사절을 보내세요!",
+  "Wishing everyone celebrating a warm and restful Thanksgiving. Thank you for being part of the Innioasis community!": "모두가 따뜻하고 편안한 추수감사절을 보내시기 바랍니다. Innioasis 커뮤니티의 일원이 되어주셔서 감사합니다!",
+  "It's the developer's birthday today!": "오늘은 개발자의 생일입니다!",
+  "Say Happy Birthday with a coffee?": "커피와 함께 생일 축하 인사를 전하시나요?",
+  "Merry Christmas & Happy Holidays!": "메리 크리스마스 & 해피 홀리데이!",
+  "Season's greetings from the Innioasis community! Wishing you a joyful Christmas, happy holidays, and a wonderful New Year.": "Innioasis 커뮤니티에서 보내는 시즌 인사입니다! 즐거운 크리스마스, 행복한 휴일, 그리고 멋진 새해를 맞이하시길 바랍니다."
  }
 }

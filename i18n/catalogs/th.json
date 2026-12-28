@@ -1,5 +1,5 @@
 {
- "count": 12834,
+ "count": 12842,
  "dir": "ltr",
  "generated": "2026-12-24T09:38:09+00:00",
  "keep": [
@@ -13153,6 +13153,14 @@
   "🛠️ Developer Friendly": "🛠️ เป็นมิตรกับนักพัฒนา",
   "🪓✧˖°🫀⋆｡𖦹🔪 80's camp/mystery/horror theme": "🪓✧˖°🫀⋆｡𖦹🔪 ธีมค่าย/ลึกลับ/สยองขวัญยุค 80",
   "🪟 Windows ARM64": "🪟 วินโดว์ ARM64",
-  "🪟 Windows Installation": "🪟 การติดตั้งวินโดวส์"
+  "🪟 Windows Installation": "🪟 การติดตั้งวินโดวส์",
+  "Windows install stuck? NZXT CAM and similar apps can block the player": "การติดตั้ง Windows ค้าง? NZXT CAM และแอปที่คล้ายกันสามารถบล็อกเครื่องเล่นได้",
+  "If Updater CE keeps asking you to connect your player, an RGB, fan or hardware-monitoring app may be using its USB port. Quit NZXT CAM from the system tray, end its leftover service.exe, and try again.": "หาก Updater CE ขอให้คุณเชื่อมต่อเครื่องเล่นของคุณอยู่เรื่อยๆ แอป RGB พัดลม หรือการตรวจสอบฮาร์ดแวร์อาจใช้พอร์ต USB อยู่ ออกจาก NZXT CAM จากซิสเต็มเทรย์ สิ้นสุด service.exe ที่เหลือ แล้วลองอีกครั้ง",
+  "Happy Thanksgiving from the Innioasis Community!": "สุขสันต์วันขอบคุณพระเจ้าจากชุมชน Innioasis!",
+  "Wishing everyone celebrating a warm and restful Thanksgiving. Thank you for being part of the Innioasis community!": "ขอให้ทุกคนเฉลิมฉลองวันขอบคุณพระเจ้าที่อบอุ่นและผ่อนคลาย ขอบคุณที่เป็นส่วนหนึ่งของชุมชน Innioasis!",
+  "It's the developer's birthday today!": "วันนี้เป็นวันเกิดของผู้พัฒนา!",
+  "Say Happy Birthday with a coffee?": "พูดสุขสันต์วันเกิดด้วยกาแฟสักแก้วไหม?",
+  "Merry Christmas & Happy Holidays!": "สุขสันต์วันคริสต์มาสและสุขสันต์วันหยุด!",
+  "Season's greetings from the Innioasis community! Wishing you a joyful Christmas, happy holidays, and a wonderful New Year.": "คำทักทายประจำฤดูกาลจากชุมชน Innioasis! ขออวยพรให้คุณมีความสุขในวันคริสต์มาส สุขสันต์วันหยุด และปีใหม่ที่แสนวิเศษ"
  }
 }

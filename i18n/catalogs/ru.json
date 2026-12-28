@@ -1,5 +1,5 @@
 {
- "count": 14066,
+ "count": 14074,
  "dir": "ltr",
  "generated": "2026-12-24T03:54:24+00:00",
  "keep": [
@@ -14329,6 +14329,14 @@
   "🚀 Slidia": "🚀 Слидия",
   "🛠️ Developer Friendly": "🛠️ Удобство для разработчиков",
   "🪓✧˖°🫀⋆｡𖦹🔪 80's camp/mystery/horror theme": "🪓✧˖°🫀⋆｡𖦹🔪 Лагерь 80-х/мистика/ужасы",
-  "🪟 Windows Installation": "🪟 Установка Windows"
+  "🪟 Windows Installation": "🪟 Установка Windows",
+  "Windows install stuck? NZXT CAM and similar apps can block the player": "Установка Windows зависла? NZXT CAM и подобные приложения могут заблокировать плеер.",
+  "If Updater CE keeps asking you to connect your player, an RGB, fan or hardware-monitoring app may be using its USB port. Quit NZXT CAM from the system tray, end its leftover service.exe, and try again.": "Если программа Updater CE продолжает просить вас подключить плеер, возможно, приложение для мониторинга RGB, вентилятора или оборудования использует его USB-порт. Закройте NZXT CAM из системного трея, завершите оставшийся файл service.exe и повторите попытку.",
+  "Happy Thanksgiving from the Innioasis Community!": "С Днем Благодарения от сообщества Innioasis!",
+  "Wishing everyone celebrating a warm and restful Thanksgiving. Thank you for being part of the Innioasis community!": "Желаю всем праздновать теплый и спокойный День Благодарения. Благодарим вас за то, что вы являетесь частью сообщества Innioasis!",
+  "It's the developer's birthday today!": "Сегодня день рождения разработчика!",
+  "Say Happy Birthday with a coffee?": "Сказать «С Днем Рождения» за чашечкой кофе?",
+  "Merry Christmas & Happy Holidays!": "Счастливого Рождества и счастливых праздников!",
+  "Season's greetings from the Innioasis community! Wishing you a joyful Christmas, happy holidays, and a wonderful New Year.": "Поздравления с наступающим сезоном от сообщества Innioasis! Желаю вам радостного Рождества, счастливых праздников и чудесного Нового года."
  }
 }

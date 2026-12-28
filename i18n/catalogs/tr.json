@@ -1,5 +1,5 @@
 {
- "count": 11465,
+ "count": 11473,
  "dir": "ltr",
  "generated": "2026-12-24T09:38:09+00:00",
  "keep": [
@@ -12148,6 +12148,14 @@
   "🚀 Slidia": "🚀 Slayt",
   "🛠️ Developer Friendly": "🛠️ Geliştirici Dostu",
   "🪓✧˖°🫀⋆｡𖦹🔪 80's camp/mystery/horror theme": "🪓✧˖°🫀⋆｡𖦹🔪 80'lerin kampı/gizem/korku teması",
-  "🪟 Windows Installation": "🪟 Windows Kurulumu"
+  "🪟 Windows Installation": "🪟 Windows Kurulumu",
+  "Windows install stuck? NZXT CAM and similar apps can block the player": "Windows yüklemesi takılıp kaldı mı? NZXT CAM ve benzeri uygulamalar oynatıcıyı engelleyebilir",
+  "If Updater CE keeps asking you to connect your player, an RGB, fan or hardware-monitoring app may be using its USB port. Quit NZXT CAM from the system tray, end its leftover service.exe, and try again.": "Updater CE sizden oynatıcınızı bağlamanızı istemeye devam ederse, bir RGB, fan veya donanım izleme uygulaması USB bağlantı noktasını kullanıyor olabilir. Sistem tepsisinden NZXT CAM'den çıkın, kalan service.exe dosyasını sonlandırın ve tekrar deneyin.",
+  "Happy Thanksgiving from the Innioasis Community!": "Innioasis Topluluğu'ndan Mutlu Şükran Günü!",
+  "Wishing everyone celebrating a warm and restful Thanksgiving. Thank you for being part of the Innioasis community!": "Herkese sıcak ve huzurlu bir Şükran Günü kutlaması diliyorum. Innioasis topluluğunun bir parçası olduğunuz için teşekkür ederiz!",
+  "It's the developer's birthday today!": "Bugün geliştiricinin doğum günü!",
+  "Say Happy Birthday with a coffee?": "Bir kahve eşliğinde Mutlu Yıllar mı dediniz?",
+  "Merry Christmas & Happy Holidays!": "Mutlu Noeller ve Mutlu Tatiller!",
+  "Season's greetings from the Innioasis community! Wishing you a joyful Christmas, happy holidays, and a wonderful New Year.": "Innioasis topluluğundan sezondan selamlar! Size neşeli bir Noel, mutlu tatiller ve harika bir Yeni Yıl diliyorum."
  }
 }

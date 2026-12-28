@@ -1,5 +1,5 @@
 {
- "count": 14078,
+ "count": 14086,
  "dir": "ltr",
  "generated": "2026-12-24T03:54:46+00:00",
  "keep": [
@@ -14313,6 +14313,14 @@
   "🛠️ Developer Friendly": "🛠️ 开发者友好",
   "🪓✧˖°🫀⋆｡𖦹🔪 80's camp/mystery/horror theme": "🪓✧˖°🫀⋆｡𖦹🔪 80 年代阵营/神秘/恐怖主题",
   "🪟 Windows ARM64": "🪟Windows ARM64",
-  "🪟 Windows Installation": "🪟 Windows 安装"
+  "🪟 Windows Installation": "🪟 Windows 安装",
+  "Windows install stuck? NZXT CAM and similar apps can block the player": "Windows 安装卡住了？ NZXT CAM 和类似应用程序可以阻止玩家",
+  "If Updater CE keeps asking you to connect your player, an RGB, fan or hardware-monitoring app may be using its USB port. Quit NZXT CAM from the system tray, end its leftover service.exe, and try again.": "如果 Updater CE 不断要求您连接播放器，则 RGB、风扇或硬件监控应用程序可能正在使用其 USB 端口。从系统托盘中退出 NZXT CAM，结束其剩余的 service.exe，然后重试。",
+  "Happy Thanksgiving from the Innioasis Community!": "Innioasis 社区感恩节快乐！",
+  "Wishing everyone celebrating a warm and restful Thanksgiving. Thank you for being part of the Innioasis community!": "祝大家度过一个温暖而宁静的感恩节。感谢您成为 Innioasis 社区的一员！",
+  "It's the developer's birthday today!": "今天是开发者的生日！",
+  "Say Happy Birthday with a coffee?": "一边喝咖啡一边说生日快乐？",
+  "Merry Christmas & Happy Holidays!": "圣诞快乐，节日快乐！",
+  "Season's greetings from the Innioasis community! Wishing you a joyful Christmas, happy holidays, and a wonderful New Year.": "来自 Innioasis 社区的节日问候！祝您圣诞节快乐、节日快乐、新年快乐。"
  }
 }

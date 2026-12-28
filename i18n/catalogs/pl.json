@@ -1,5 +1,5 @@
 {
- "count": 11603,
+ "count": 11611,
  "dir": "ltr",
  "generated": "2026-12-24T09:38:09+00:00",
  "keep": [
@@ -12731,6 +12731,14 @@
   "🛠️ Developer Friendly": "🛠️ Przyjazny deweloperom",
   "🪓✧˖°🫀⋆｡𖦹🔪 80's camp/mystery/horror theme": "🪓✧˖°🫀⋆｡𖦹🔪 Motyw obozu/zagadki/horroru z lat 80.",
   "🪟 Windows ARM64": "🪟 Windows ARM64",
-  "🪟 Windows Installation": "🪟 Instalacja na Windows"
+  "🪟 Windows Installation": "🪟 Instalacja na Windows",
+  "Windows install stuck? NZXT CAM and similar apps can block the player": "Instalacja systemu Windows utknęła? NZXT CAM i podobne aplikacje mogą blokować odtwarzacz",
+  "If Updater CE keeps asking you to connect your player, an RGB, fan or hardware-monitoring app may be using its USB port. Quit NZXT CAM from the system tray, end its leftover service.exe, and try again.": "Jeśli Updater CE ciągle prosi o podłączenie odtwarzacza, być może oznacza to, że port USB jest używany przez aplikację RGB, wentylator lub monitorującą sprzęt. Zamknij NZXT CAM z paska zadań, zakończ pozostały plik service.exe i spróbuj ponownie.",
+  "Happy Thanksgiving from the Innioasis Community!": "Wesołego Święta Dziękczynienia od społeczności Innioasis!",
+  "Wishing everyone celebrating a warm and restful Thanksgiving. Thank you for being part of the Innioasis community!": "Życzę wszystkim obchodzącym ciepłe i spokojne Święto Dziękczynienia. Dziękujemy, że jesteś częścią społeczności Innioasis!",
+  "It's the developer's birthday today!": "Dzisiaj są urodziny dewelopera!",
+  "Say Happy Birthday with a coffee?": "Powiedzieć wszystkiego najlepszego przy kawie?",
+  "Merry Christmas & Happy Holidays!": "Wesołych Świąt i udanych wakacji!",
+  "Season's greetings from the Innioasis community! Wishing you a joyful Christmas, happy holidays, and a wonderful New Year.": "Świąteczne pozdrowienia od społeczności Innioasis! Życzę Państwu radosnych Świąt Bożego Narodzenia, udanego wypoczynku i wspaniałego Nowego Roku."
  }
 }
