@@ -2132,7 +2132,8 @@
             "screenshotPreview": "./Colorred/screenshot_preview.jpg",
             "sourceType": "internal",
             "sortName": "colorred",
-            "searchText": "colorred  theseusbee colorred"
+            "searchText": "colorred  theseusbee colorred",
+            "description": ""
         },
         {
             "name": "coquette aesthetic",
@@ -4012,7 +4013,8 @@
             "screenshotPreview": "./harry pottah/screenshot_preview.jpg",
             "sourceType": "internal",
             "sortName": "harry pottah",
-            "searchText": "harry pottah  annanner harry pottah"
+            "searchText": "harry pottah  annanner harry pottah",
+            "description": ""
         },
         {
             "name": "Harvest Moon A Wonderful Life",
@@ -5485,6 +5487,19 @@
             "sortName": "meiko",
             "searchText": "meiko my very cool and swag meiko theme, my second theme ever and it isnt even terrible yay meeee!!!! swagtastical the attractive meiko",
             "screenshotPreview": "./Meiko/screenshot_preview.jpg"
+        },
+        {
+            "name": "melanie martinez",
+            "folder": "melanie martinez",
+            "author": "orzial",
+            "authorUrl": "https://twitter.com/xcxpari",
+            "reuseAssets": false,
+            "submittedAt": "2026-12-28T03:43:04-05:00",
+            "screenshot": "./melanie martinez/cover.jpg",
+            "screenshotPreview": "./melanie martinez/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "melanie martinez",
+            "searchText": "melanie martinez  orzial melanie martinez"
         },
         {
             "name": "Melody Munchkin",
@@ -7268,7 +7283,8 @@
             "screenshotPreview": "./pinkpantheress/screenshot_preview.jpg",
             "sourceType": "internal",
             "sortName": "pinkpantheress",
-            "searchText": "pinkpantheress  orzial pinkpantheress"
+            "searchText": "pinkpantheress  orzial pinkpantheress",
+            "description": ""
         },
         {
             "name": "PinkTheme",
