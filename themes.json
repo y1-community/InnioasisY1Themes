@@ -2123,6 +2123,18 @@
             "screenshotPreview": "./Code_Vein_1_v3/screenshot_preview.jpg"
         },
         {
+            "name": "Colorred",
+            "folder": "Colorred",
+            "author": "theseusbee",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-27T23:42:03-08:00",
+            "screenshot": "./Colorred/cover.jpg",
+            "screenshotPreview": "./Colorred/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "colorred",
+            "searchText": "colorred  theseusbee colorred"
+        },
+        {
             "name": "coquette aesthetic",
             "folder": "coquette_aesthetic",
             "author": "noorie!",
@@ -3989,6 +4001,18 @@
             "sortName": "happy mac",
             "searchText": "happy mac theme based on classic mac desktop worldeaterarchives happy_mac__fixed",
             "screenshotPreview": "./Happy_Mac__FIXED/screenshot_preview.jpg"
+        },
+        {
+            "name": "harry pottah",
+            "folder": "harry pottah",
+            "author": "annanner",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-28T01:42:17-05:00",
+            "screenshot": "./harry pottah/cover.jpg",
+            "screenshotPreview": "./harry pottah/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "harry pottah",
+            "searchText": "harry pottah  annanner harry pottah"
         },
         {
             "name": "Harvest Moon A Wonderful Life",
@@ -7232,6 +7256,19 @@
             "sourceType": "internal",
             "sortName": "pinkpantheress",
             "searchText": "pinkpantheress pinkpantheress themio pinkpantheress"
+        },
+        {
+            "name": "pinkpantheress",
+            "folder": "pinkpantheress",
+            "author": "orzial",
+            "authorUrl": "https://twitter.com.xcxpari",
+            "reuseAssets": false,
+            "submittedAt": "2026-12-28T01:49:40-05:00",
+            "screenshot": "./pinkpantheress/cover.jpg",
+            "screenshotPreview": "./pinkpantheress/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "pinkpantheress",
+            "searchText": "pinkpantheress  orzial pinkpantheress"
         },
         {
             "name": "PinkTheme",
