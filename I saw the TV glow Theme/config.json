@@ -1,12 +1,12 @@
 {
     "theme_info": {
-        "title": "I saw the TV glow Theme",
+        "title": "I Saw The TV Glow Theme",
         "author": "gabbysbrain",
         "authorUrl": "",
         "description": "I saw the TV glow Theme (Blue + Pink)",
         "externalDownloadUrl": "",
         "reuseAssets": true,
-        "submittedAt": "2026-12-27T22:43:19-06:00"
+        "submittedAt": "2026-12-28T18:41:54-06:00"
     },
     "themeCover": "gregcover.png",
     "desktopWallpaper": "gregios4.png",
@@ -15,7 +15,7 @@
     "itemConfig": {
         "itemTextColor": "#6bf5ff",
         "itemSelectedTextColor": "#e74b96",
-        "itemSelectedBackground": "1.png",
+        "itemSelectedBackground": "transparent.png",
         "itemBackground": "1_copy.png",
         "itemRightArrow": "2.png"
     },
@@ -45,7 +45,7 @@
         "shuffleQuick": "transparent.png",
         "calculator": "Firefly_RemoveBackground.png",
         "calendar": "homePageConfig.calendar.png",
-        "ebook": "transparent.png",
+        "ebook": "MV5BZDY1ZGJmNjktNWRiMS00NDBkLWJlYTEtMTk4Y2Y3MDA0NjA4XkEyXkFqcGc@._V1_.png",
         "fileManager": "transparent.png"
     },
     "fileConfig": {
