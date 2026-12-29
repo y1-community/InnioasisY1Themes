@@ -770,6 +770,19 @@
             "searchText": "anyalise anyalise b&w! orzial anyalise"
         },
         {
+            "name": "aphex twin",
+            "folder": "aphex twin",
+            "author": "orzial",
+            "authorUrl": "https://twitter.com/xcxpari",
+            "reuseAssets": false,
+            "submittedAt": "2026-12-29T14:43:00-05:00",
+            "screenshot": "./aphex twin/cover.jpg",
+            "screenshotPreview": "./aphex twin/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "aphex twin",
+            "searchText": "aphex twin  orzial aphex twin"
+        },
+        {
             "name": "Apple Music",
             "folder": "AppleMusic",
             "sourceType": "internal",
