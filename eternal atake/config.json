@@ -6,7 +6,8 @@
         "description": "Download the eternal atake theme for Innioasis Y1 & Y2 by orzial and give your player a new look.",
         "externalDownloadUrl": "",
         "reuseAssets": true,
-        "submittedAt": "2026-12-28T23:42:48-05:00"
+        "submittedAt": "2026-12-28T23:42:48-05:00",
+        "updatedAt": "2026-12-29T00:44:04-05:00"
     },
     "themeCover": "cover.png",
     "desktopWallpaper": "desktop_wallpaper.png",
@@ -46,8 +47,8 @@
         "settings": "Settings.png",
         "shuffleQuick": "Shuffle Quick.png",
         "ebook": "ebook.png",
-        "calculator": "calculator.png",
-        "calendar": "calendar.png",
+        "calculator": "transparent.png",
+        "calendar": "transparent.png",
         "fileManager": "61e6f6697ba0a31df29ad3f1c16b2f62.png"
     },
     "fileConfig": {

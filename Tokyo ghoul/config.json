@@ -6,7 +6,8 @@
         "description": "just something fun",
         "externalDownloadUrl": "",
         "reuseAssets": true,
-        "submittedAt": "2026-12-25T20:43:14-05:00"
+        "submittedAt": "2026-12-25T20:43:14-05:00",
+        "updatedAt": "2026-12-26T02:44:18-05:00"
     },
     "themeCover": "cover.png",
     "desktopWallpaper": "desk.png",
@@ -16,9 +17,9 @@
     "itemConfig": {
         "itemTextColor": "#ff0000",
         "itemSelectedTextColor": "#ff0000",
-        "itemSelectedBackground": "ItemSelect.png",
+        "itemSelectedBackground": "transparent.png",
         "itemBackground": "transparent.png",
-        "itemRightArrow": "transparent.png"
+        "itemRightArrow": "btc.png"
     },
     "dialogConfig": {
         "dialogOptionBackground": "dialog_no_selected.png",
