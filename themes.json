@@ -3387,6 +3387,19 @@
             "screenshotPreview": "./fruitiger_aqua/screenshot_preview.jpg"
         },
         {
+            "name": "frutiger aero",
+            "folder": "frutiger aero",
+            "author": "Neitz14",
+            "description": "frutiger aero  template!",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-29T18:46:55-06:00",
+            "screenshot": "./frutiger aero/cover.jpg",
+            "screenshotPreview": "./frutiger aero/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "frutiger aero",
+            "searchText": "frutiger aero frutiger aero  template! neitz14 frutiger aero"
+        },
+        {
             "name": "Frutiger Deep",
             "folder": "Frutiger Deep",
             "author": "semisentientgoose",
