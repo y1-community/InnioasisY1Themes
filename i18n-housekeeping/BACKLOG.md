@@ -31,22 +31,36 @@ to theme validation, upload, submission, auto-merge, or the gallery runtime.
   and `Install steps`.
 - Creator theme titles and the long tail of theme listings were not translated.
 
+## Done in Batch 3
+
+- Rechecked catalogs on current `main`. The checker reported **0** placeholder,
+  URL, markup, or syntax mismatches before this pass, and **0** after it.
+- Translated the user-visible text nodes of `how-to-install-y1-y2-themes.html`,
+  `install-themes.html`, and `y1-skins.html` for the launch set, including
+  `bn`, `ms`, `fil`, and `pt-BR`. Reviewed copy is in
+  `i18n/reviewed/install-guides.json`. Catalogs were updated only where the
+  key was missing or still identical to English.
+- Reused existing catalog wording for shared chrome (`Themes Gallery`,
+  `Before you start`, `Install steps`, and the related-page labels) and
+  glossary terms (`Original Software`, Download, theme). The same sentences
+  were not present in the Updater reviewed install-guide bundles. Product
+  names, model codes, USB, Wi-Fi, and OS names stayed in English.
+- The three SEO keyword dumps on those pages were left for a later pass.
+  Static locale HTML copies were not generated. `en.json` already contained
+  the extracted guide strings.
+
 ## P1 — thin launch catalogs beyond this gallery batch
 
-`bn`, `ms`, and `fil` are still the thin launch catalogs (19.36%, 18.35%, and
-16.59% of the current 20,628 source strings, against about 23–25% for German,
-French, Japanese, and the others). This batch closed the high-visibility
-gallery, modal, upload, and privacy gap that the other launch languages
-already covered. They are still behind German by roughly 1,300 source keys.
+`bn`, `ms`, and `fil` are still the thin launch catalogs (19.75%, 18.74%, and
+16.98% of the current 20,628 source strings, against about 23–26% for German,
+French, Japanese, and the others). Batch 2 closed the high-visibility
+gallery, modal, upload, and privacy gap. Batch 3 closed the shared
+install-guide gap. The thin catalogs are still behind German by roughly
+1,300 source keys.
 
 Leftover Theme Studio sentences that sit outside `studio-shell.json` are still
-missing in `bn`, `ms`, and `fil`. So are SEO keyword dumps. Neither is the
-live gallery chrome.
-
-The how-to-install, `install-themes.html`, and `y1-skins.html` guides are
-missing in **every** launch catalog, including German and Japanese. That is a
-shared install-copy gap, not a thin-catalog gap. Translate those pages for
-the launch set together.
+missing in `bn`, `ms`, and `fil`. So are SEO keyword dumps, including the
+three keyword lists on the install guides. Neither is the live gallery chrome.
 
 16 of the 116 Studio strings are not in `en.json` at all (the extract is
 behind the worklist). They are in the catalogs now, because the runtime looks
