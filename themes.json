@@ -330,6 +330,19 @@
             "searchText": "addison rae addison theme gigitqm addison rae"
         },
         {
+            "name": "adela",
+            "folder": "adela",
+            "author": "gigitqm",
+            "description": "dark blue and hot pink adela theme",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-30T01:50:38-05:00",
+            "screenshot": "./adela/cover.jpg",
+            "screenshotPreview": "./adela/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "adela",
+            "searchText": "adela dark blue and hot pink adela theme gigitqm adela"
+        },
+        {
             "name": "ADVENTURE TIME",
             "folder": "ADVENTURE_TIME",
             "author": "MourningButterfly",
@@ -5341,7 +5354,8 @@
             "screenshotPreview": "./losercore cats/screenshot_preview.jpg",
             "sourceType": "internal",
             "sortName": "losercore cats",
-            "searchText": "losercore cats  420 losercore cats"
+            "searchText": "losercore cats  420 losercore cats",
+            "description": ""
         },
         {
             "name": "LOTR",
