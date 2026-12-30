@@ -4392,6 +4392,19 @@
             "screenshotPreview": "./HughBliss/screenshot_preview.jpg"
         },
         {
+            "name": "HUNGER",
+            "folder": "HUNGER",
+            "author": "WhimsyWeaver",
+            "description": "Semi-Pixelated Mouth+Organs Theme",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-29T22:43:11-09:00",
+            "screenshot": "./HUNGER/cover.jpg",
+            "screenshotPreview": "./HUNGER/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "hunger",
+            "searchText": "hunger semi-pixelated mouth+organs theme whimsyweaver hunger"
+        },
+        {
             "name": "HUNGER GAMES",
             "folder": "HUNGER_GAMES",
             "author": "u/Neither-Classic2058",
