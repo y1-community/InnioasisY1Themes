@@ -15,6 +15,11 @@ Read `I18N.md` first. Claim a line with your name before starting.
   bn, ms, and fil. Reviewed copy is `i18n/reviewed/gallery-chrome.json`. Small
   matching gaps filled in pt-BR and a few other launch catalogs. Checker still
   reports 0 mismatches. Theme folders were not edited.
+- [housekeeping] Batch 3: how-to-install, install-themes, and y1-skins
+  user-visible strings filled for the launch catalogs. Reviewed copy is
+  `i18n/reviewed/install-guides.json`. Existing translations that already
+  differed from English were left unchanged. Checker still reports 0
+  mismatches. Theme folders were not edited.
 - [Buffy] Runtime mirrored from the Updater repo and loaded on the gallery pages
   (and on theme pages, so the dock and picker work everywhere).
 - [Buffy] Language control added to the bottom dock (`data-locale-open`).

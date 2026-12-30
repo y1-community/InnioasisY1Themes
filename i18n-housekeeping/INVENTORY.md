@@ -4,6 +4,10 @@ Measured on this branch with `python3 scripts/i18n/check_catalogs.py`.
 The source list is `i18n/strings/en.json`: **20,628** English strings.
 There are **275** catalog files in `i18n/catalogs/`.
 
+Batch 3 remeasured on current `main` before filling the install guides.
+The source list was already **20,628**, so before/after on this branch
+compare directly.
+
 Batch 1 measured **18,524** source strings. The extract on `main` is now
 **20,628**, so coverage percentages are lower than the Batch 1 inventory
 even where a catalog did not lose translations. Compare before/after on this
@@ -28,43 +32,43 @@ same command still reports **0** mismatches and **0** syntax errors.
 ## Launch languages, before and after
 
 These are the locales in `CORE_LOCALES` in `scripts/i18n/translate.py`.
-Coverage is of the whole source list. Some gallery sentences added in this
-pass (`Search themes...`, the Rockbox gallery leads, `Browse firmware`,
-`Help me choose`) are live or reviewed copy that is not yet in `en.json`, so
-the translated count can rise by less than the number of keys written.
+Coverage is of the whole source list. The install-guide strings filled in
+this pass were already in `en.json`. A few locales already had some of the
+shared chrome keys, so the translated count rises by less than the 94
+reviewed guide strings.
 
 | Locale | Translated before | Translated after | same_gap before | same_gap after | Missing before | Missing after | Cover before | Cover after | Mismatches before | Mismatches after |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| de | 4146 | 4146 | 623 | 623 | 15329 | 15329 | 22.67% | 22.67% | 0 | 0 |
-| fr | 4415 | 4415 | 477 | 477 | 15334 | 15334 | 23.35% | 23.35% | 0 | 0 |
-| es | 4374 | 4374 | 582 | 582 | 15334 | 15334 | 22.84% | 22.84% | 0 | 0 |
-| pt-BR | 4357 | 4389 | 262 | 262 | 15612 | 15580 | 23.05% | 23.20% | 0 | 0 |
-| it | 4488 | 4488 | 320 | 320 | 15334 | 15334 | 24.11% | 24.11% | 0 | 0 |
-| nl | 4594 | 4594 | 252 | 252 | 15339 | 15339 | 24.42% | 24.42% | 0 | 0 |
-| pl | 4679 | 4679 | 364 | 364 | 15199 | 15199 | 24.55% | 24.55% | 0 | 0 |
-| ru | 5049 | 5049 | 92 | 92 | 15335 | 15335 | 25.21% | 25.21% | 0 | 0 |
-| uk | 4325 | 4326 | 596 | 596 | 15346 | 15345 | 22.72% | 22.72% | 0 | 0 |
-| tr | 4653 | 4653 | 226 | 226 | 15340 | 15340 | 24.54% | 24.54% | 0 | 0 |
-| ar | 4968 | 4968 | 86 | 86 | 15335 | 15335 | 25.24% | 25.24% | 0 | 0 |
-| he | 4310 | 4311 | 625 | 625 | 15344 | 15343 | 22.59% | 22.59% | 0 | 0 |
-| fa | 4521 | 4522 | 438 | 438 | 15344 | 15343 | 23.49% | 23.50% | 0 | 0 |
-| hi | 5100 | 5101 | 4 | 4 | 15344 | 15343 | 25.60% | 25.60% | 0 | 0 |
-| bn | 3652 | 3737 | 48 | 48 | 16672 | 16587 | 18.95% | 19.36% | 0 | 0 |
-| id | 4636 | 4637 | 239 | 239 | 15344 | 15343 | 24.46% | 24.46% | 0 | 0 |
-| ms | 3086 | 3175 | 257 | 256 | 16675 | 16587 | 17.92% | 18.35% | 0 | 0 |
-| fil | 2656 | 2751 | 623 | 619 | 16678 | 16587 | 16.13% | 16.59% | 0 | 0 |
-| vi | 4487 | 4488 | 354 | 354 | 15344 | 15343 | 23.90% | 23.90% | 0 | 0 |
-| th | 5005 | 5005 | 119 | 119 | 15333 | 15333 | 25.09% | 25.09% | 0 | 0 |
-| ja | 5061 | 5061 | 73 | 73 | 15333 | 15333 | 25.32% | 25.32% | 0 | 0 |
-| ko | 4767 | 4767 | 333 | 333 | 15333 | 15333 | 24.05% | 24.05% | 0 | 0 |
-| zh-CN | 5092 | 5092 | 75 | 75 | 15333 | 15333 | 25.31% | 25.31% | 0 | 0 |
-| zh-TW | 5091 | 5091 | 72 | 72 | 15337 | 15337 | 25.30% | 25.30% | 0 | 0 |
-| sv | 3857 | 3858 | 834 | 834 | 15345 | 15344 | 21.57% | 21.57% | 0 | 0 |
-| da | 3972 | 3976 | 724 | 724 | 15348 | 15344 | 22.09% | 22.11% | 0 | 0 |
-| fi | 4047 | 4051 | 678 | 678 | 15348 | 15344 | 22.31% | 22.33% | 0 | 0 |
-| no | 3961 | 3965 | 725 | 725 | 15348 | 15344 | 22.08% | 22.10% | 0 | 0 |
-| cs | 4062 | 4063 | 641 | 641 | 15349 | 15348 | 22.48% | 22.49% | 0 | 0 |
-| ro | 4010 | 4011 | 690 | 690 | 15346 | 15345 | 22.26% | 22.27% | 0 | 0 |
+| de | 4146 | 4225 | 623 | 623 | 15329 | 15249 | 22.67% | 23.06% | 0 | 0 |
+| fr | 4415 | 4495 | 477 | 477 | 15334 | 15254 | 23.35% | 23.74% | 0 | 0 |
+| es | 4374 | 4454 | 582 | 582 | 15334 | 15254 | 22.84% | 23.23% | 0 | 0 |
+| pt-BR | 4389 | 4476 | 262 | 262 | 15580 | 15493 | 23.20% | 23.62% | 0 | 0 |
+| it | 4488 | 4568 | 320 | 320 | 15334 | 15254 | 24.11% | 24.50% | 0 | 0 |
+| nl | 4594 | 4675 | 252 | 252 | 15339 | 15258 | 24.42% | 24.81% | 0 | 0 |
+| pl | 4679 | 4757 | 364 | 364 | 15199 | 15120 | 24.55% | 24.94% | 0 | 0 |
+| ru | 5049 | 5129 | 92 | 92 | 15335 | 15255 | 25.21% | 25.60% | 0 | 0 |
+| uk | 4326 | 4407 | 596 | 596 | 15345 | 15264 | 22.72% | 23.11% | 0 | 0 |
+| tr | 4653 | 4734 | 226 | 226 | 15340 | 15259 | 24.54% | 24.93% | 0 | 0 |
+| ar | 4968 | 5049 | 86 | 86 | 15335 | 15254 | 25.24% | 25.64% | 0 | 0 |
+| he | 4311 | 4392 | 625 | 625 | 15343 | 15262 | 22.59% | 22.98% | 0 | 0 |
+| fa | 4522 | 4603 | 438 | 438 | 15343 | 15262 | 23.50% | 23.89% | 0 | 0 |
+| hi | 5101 | 5182 | 4 | 4 | 15343 | 15262 | 25.60% | 25.99% | 0 | 0 |
+| bn | 3737 | 3818 | 48 | 48 | 16587 | 16506 | 19.36% | 19.75% | 0 | 0 |
+| id | 4637 | 4718 | 239 | 239 | 15343 | 15262 | 24.46% | 24.85% | 0 | 0 |
+| ms | 3175 | 3256 | 256 | 256 | 16587 | 16506 | 18.35% | 18.74% | 0 | 0 |
+| fil | 2751 | 2833 | 619 | 619 | 16587 | 16506 | 16.59% | 16.98% | 0 | 0 |
+| vi | 4488 | 4569 | 354 | 354 | 15343 | 15262 | 23.90% | 24.30% | 0 | 0 |
+| th | 5005 | 5085 | 119 | 119 | 15333 | 15253 | 25.09% | 25.48% | 0 | 0 |
+| ja | 5061 | 5141 | 73 | 73 | 15333 | 15253 | 25.32% | 25.70% | 0 | 0 |
+| ko | 4767 | 4847 | 333 | 333 | 15333 | 15253 | 24.05% | 24.44% | 0 | 0 |
+| zh-CN | 5092 | 5172 | 75 | 75 | 15333 | 15253 | 25.31% | 25.69% | 0 | 0 |
+| zh-TW | 5091 | 5171 | 72 | 72 | 15337 | 15257 | 25.30% | 25.69% | 0 | 0 |
+| sv | 3858 | 3938 | 834 | 834 | 15344 | 15263 | 21.57% | 21.97% | 0 | 0 |
+| da | 3976 | 4056 | 724 | 724 | 15344 | 15263 | 22.11% | 22.50% | 0 | 0 |
+| fi | 4051 | 4132 | 678 | 678 | 15344 | 15263 | 22.33% | 22.72% | 0 | 0 |
+| no | 3965 | 4045 | 725 | 725 | 15344 | 15263 | 22.10% | 22.49% | 0 | 0 |
+| cs | 4063 | 4144 | 641 | 641 | 15348 | 15267 | 22.49% | 22.88% | 0 | 0 |
+| ro | 4011 | 4092 | 690 | 690 | 15345 | 15264 | 22.27% | 22.66% | 0 | 0 |
 
 ## Where the strings live
 
@@ -77,6 +81,7 @@ the translated count can rise by less than the number of keys written.
 | `i18n/worklists/studio-english-advice.json` | 3 sentences that tell the author to write the title in English. Already in the launch catalogs. |
 | `i18n/reviewed/core-ui.json`, `toolbar-donations-goals.json`, `humanized-copy.json` | Hand-reviewed bundles. They mostly agree with the catalogs; see the backlog. |
 | `i18n/reviewed/gallery-chrome.json` | Batch 2 reviewed copy for gallery chrome, modals, upload, navigation and privacy. Applied only where a catalog was missing the key or still held the English source. |
+| `i18n/reviewed/install-guides.json` | Batch 3 reviewed copy for the how-to-install, install-themes, and y1-skins guides. Applied only where a catalog was missing the key or still held the English source. |
 | `i18n/catalogs/*.json` | Runtime lookup. Keys are English source text, plus updater-ce-neo message ids mixed in. |
 | `i18n/locales.json` | Locale registry, including `dir` for RTL. |
 | `docs/i18n-glossary-pl.md` | Polish style guide. Not changed here. |
@@ -86,7 +91,7 @@ the translated count can rise by less than the number of keys written.
 
 Static suffix aliases that duplicate another code, on the 17 stems that have both: `jp` beside `ja`, `kr` beside `ko`, `zh-cn` beside `zh-CN`, `zh-tw` beside `zh-TW`, `pt-br` beside `pt-BR`, `pt-pt` beside `pt-PT`.
 
-Coverage bands after this pass: **36** catalogs at 7% or more, **214** between 5% and 7%, **14** between 1% and 5%, **11** under 1%. **7** catalogs are at 25% or more. `fil` (16.59%), `ms` (18.35%), and `bn` (19.36%) remain the thin launch catalogs. The drop from the Batch 1 bands is the larger source list, not a loss of catalog entries.
+Coverage bands after this pass: **36** catalogs at 7% or more, **214** between 5% and 7%, **14** between 1% and 5%, **11** under 1%. **7** catalogs are at 25% or more. `fil` (16.98%), `ms` (18.74%), and `bn` (19.75%) remain the thin launch catalogs. Launch coverage rose because the install-guide strings were missing in every launch catalog, including German and Japanese.
 
 ## Accessibility of the site pages
 
@@ -109,7 +114,7 @@ Counted on the English root stems, not on theme folders:
 | alz | 2618 | 788 | 246 | 371 | 19223 | 5.01% | 0 |
 | am | 2618 | 1271 | 93 | 41 | 19223 | 6.61% | 0 |
 | ar-SA | 1931 | 145 | 20 | 1 | 20462 | 0.80% | 0 |
-| ar | 12741 | 4968 | 239 | 86 | 15335 | 25.24% | 0 |
+| ar | 12830 | 5049 | 239 | 86 | 15254 | 25.64% | 0 |
 | as | 2618 | 1304 | 84 | 17 | 19223 | 6.73% | 0 |
 | av | 2618 | 1368 | 36 | 1 | 19223 | 6.81% | 0 |
 | awa | 2618 | 1370 | 34 | 1 | 19223 | 6.81% | 0 |
@@ -131,7 +136,7 @@ Counted on the English root stems, not on theme folders:
 | bm-Nkoo | 2618 | 1368 | 36 | 1 | 19223 | 6.81% | 0 |
 | bm | 2618 | 1324 | 57 | 24 | 19223 | 6.69% | 0 |
 | bn-IN | 1874 | 130 | 14 | 2 | 20482 | 0.70% | 0 |
-| bn | 7575 | 3737 | 256 | 48 | 16587 | 19.36% | 0 |
+| bn | 7656 | 3818 | 256 | 48 | 16506 | 19.75% | 0 |
 | bo | 2616 | 1343 | 52 | 9 | 19224 | 6.76% | 0 |
 | br | 2618 | 1068 | 193 | 144 | 19223 | 6.11% | 0 |
 | bs | 2618 | 891 | 250 | 264 | 19223 | 5.53% | 0 |
@@ -151,13 +156,13 @@ Counted on the English root stems, not on theme folders:
 | crh-Latn | 2618 | 1297 | 78 | 30 | 19223 | 6.67% | 0 |
 | crh | 2618 | 1373 | 31 | 1 | 19223 | 6.81% | 0 |
 | crs | 2618 | 975 | 214 | 216 | 19223 | 5.76% | 0 |
-| cs | 8820 | 4063 | 576 | 641 | 15348 | 22.49% | 0 |
+| cs | 8909 | 4144 | 576 | 641 | 15267 | 22.88% | 0 |
 | cv | 2618 | 1325 | 64 | 16 | 19223 | 6.73% | 0 |
 | cy | 2618 | 1148 | 159 | 98 | 19223 | 6.34% | 0 |
-| da | 8735 | 3976 | 584 | 724 | 15344 | 22.11% | 0 |
+| da | 8816 | 4056 | 585 | 724 | 15263 | 22.50% | 0 |
 | de-AT | 6650 | 333 | 14 | 0 | 20281 | 1.68% | 0 |
 | de-CH | 6650 | 333 | 14 | 0 | 20281 | 1.68% | 0 |
-| de | 13626 | 4146 | 530 | 623 | 15329 | 22.67% | 0 |
+| de | 13714 | 4225 | 531 | 623 | 15249 | 23.06% | 0 |
 | din | 2618 | 1320 | 81 | 4 | 19223 | 6.79% | 0 |
 | doi | 2618 | 1368 | 35 | 2 | 19223 | 6.80% | 0 |
 | dov | 2618 | 1007 | 215 | 183 | 19223 | 5.92% | 0 |
@@ -178,21 +183,21 @@ Counted on the English root stems, not on theme folders:
 | es-AR | 6917 | 340 | 14 | 2 | 20272 | 1.72% | 0 |
 | es-ES | 6917 | 340 | 14 | 2 | 20272 | 1.72% | 0 |
 | es-MX | 6917 | 340 | 14 | 2 | 20272 | 1.72% | 0 |
-| es | 13927 | 4374 | 338 | 582 | 15334 | 22.84% | 0 |
+| es | 14015 | 4454 | 338 | 582 | 15254 | 23.23% | 0 |
 | et | 2618 | 1099 | 182 | 124 | 19223 | 6.21% | 0 |
 | eu | 2618 | 1074 | 193 | 138 | 19223 | 6.14% | 0 |
 | fa-AF | 2624 | 1327 | 65 | 13 | 19223 | 6.75% | 0 |
-| fa | 8897 | 4522 | 325 | 438 | 15343 | 23.50% | 0 |
+| fa | 8986 | 4603 | 325 | 438 | 15262 | 23.89% | 0 |
 | ff | 2618 | 1262 | 101 | 42 | 19223 | 6.61% | 0 |
-| fi | 8877 | 4051 | 555 | 678 | 15344 | 22.33% | 0 |
-| fil | 6422 | 2751 | 671 | 619 | 16587 | 16.59% | 0 |
+| fi | 8958 | 4132 | 555 | 678 | 15263 | 22.72% | 0 |
+| fil | 6503 | 2833 | 670 | 619 | 16506 | 16.98% | 0 |
 | fj | 2618 | 1282 | 91 | 32 | 19223 | 6.66% | 0 |
 | fo | 2618 | 1271 | 100 | 34 | 19223 | 6.65% | 0 |
 | fon | 2618 | 1256 | 113 | 36 | 19223 | 6.64% | 0 |
 | fr-BE | 6952 | 335 | 18 | 2 | 20273 | 1.71% | 0 |
 | fr-CA | 8349 | 1443 | 138 | 53 | 18994 | 7.66% | 0 |
 | fr-CH | 6952 | 335 | 18 | 2 | 20273 | 1.71% | 0 |
-| fr | 13998 | 4415 | 402 | 477 | 15334 | 23.35% | 0 |
+| fr | 14086 | 4495 | 402 | 477 | 15254 | 23.74% | 0 |
 | fur | 2618 | 1250 | 110 | 45 | 19223 | 6.59% | 0 |
 | fy | 2618 | 950 | 232 | 223 | 19223 | 5.73% | 0 |
 | ga | 2618 | 1175 | 149 | 81 | 19223 | 6.42% | 0 |
@@ -205,8 +210,8 @@ Counted on the English root stems, not on theme folders:
 | gv | 2618 | 1229 | 98 | 78 | 19223 | 6.43% | 0 |
 | ha | 2618 | 1042 | 198 | 165 | 19223 | 6.01% | 0 |
 | haw | 2618 | 1070 | 193 | 142 | 19223 | 6.12% | 0 |
-| he | 7883 | 4311 | 349 | 625 | 15343 | 22.59% | 0 |
-| hi | 8909 | 5101 | 180 | 4 | 15343 | 25.60% | 0 |
+| he | 7972 | 4392 | 349 | 625 | 15262 | 22.98% | 0 |
+| hi | 8998 | 5182 | 180 | 4 | 15262 | 25.99% | 0 |
 | hil | 2618 | 874 | 245 | 286 | 19223 | 5.42% | 0 |
 | hmn | 2618 | 1011 | 212 | 182 | 19223 | 5.93% | 0 |
 | hr | 2618 | 1074 | 195 | 136 | 19223 | 6.15% | 0 |
@@ -215,16 +220,16 @@ Counted on the English root stems, not on theme folders:
 | hu | 6423 | 3651 | 563 | 704 | 15710 | 20.43% | 0 |
 | hy | 2618 | 1172 | 125 | 108 | 19223 | 6.29% | 0 |
 | iba | 2618 | 1247 | 115 | 43 | 19223 | 6.60% | 0 |
-| id | 8845 | 4637 | 409 | 239 | 15343 | 24.46% | 0 |
+| id | 8934 | 4718 | 409 | 239 | 15262 | 24.85% | 0 |
 | ig | 2618 | 1070 | 192 | 143 | 19223 | 6.12% | 0 |
 | ilo | 2618 | 1257 | 109 | 39 | 19223 | 6.62% | 0 |
 | is | 2618 | 1062 | 187 | 156 | 19223 | 6.05% | 0 |
 | it-CH | 6916 | 339 | 15 | 2 | 20272 | 1.72% | 0 |
-| it | 13901 | 4488 | 486 | 320 | 15334 | 24.11% | 0 |
+| it | 13989 | 4568 | 486 | 320 | 15254 | 24.50% | 0 |
 | iu-Latn | 2594 | 1360 | 44 | 1 | 19223 | 6.81% | 0 |
 | iu | 2594 | 1359 | 43 | 3 | 19223 | 6.80% | 0 |
 | iw | 2618 | 1237 | 112 | 56 | 19223 | 6.54% | 0 |
-| ja | 14065 | 5061 | 161 | 73 | 15333 | 25.32% | 0 |
+| ja | 14153 | 5141 | 161 | 73 | 15253 | 25.70% | 0 |
 | jam | 1596 | 425 | 298 | 682 | 19223 | 3.50% | 0 |
 | jv | 1596 | 1027 | 209 | 169 | 19223 | 5.99% | 0 |
 | jw | 1596 | 1027 | 209 | 169 | 19223 | 5.99% | 0 |
@@ -237,7 +242,7 @@ Counted on the English root stems, not on theme folders:
 | kl | 1596 | 1212 | 129 | 64 | 19223 | 6.50% | 0 |
 | km | 1596 | 1196 | 114 | 95 | 19223 | 6.35% | 0 |
 | kn | 1596 | 1330 | 66 | 9 | 19223 | 6.77% | 0 |
-| ko | 12978 | 4767 | 195 | 333 | 15333 | 24.05% | 0 |
+| ko | 13066 | 4847 | 195 | 333 | 15253 | 24.44% | 0 |
 | kr | 1596 | 1214 | 138 | 53 | 19223 | 6.55% | 0 |
 | kri | 1596 | 1310 | 71 | 24 | 19223 | 6.69% | 0 |
 | ktu | 1596 | 1286 | 99 | 20 | 19223 | 6.71% | 0 |
@@ -273,7 +278,7 @@ Counted on the English root stems, not on theme folders:
 | mni-Mtei | 1596 | 1369 | 34 | 2 | 19223 | 6.80% | 0 |
 | mr | 1596 | 1288 | 90 | 27 | 19223 | 6.68% | 0 |
 | ms-Arab | 1603 | 1346 | 53 | 7 | 19222 | 6.78% | 0 |
-| ms | 6468 | 3175 | 610 | 256 | 16587 | 18.35% | 0 |
+| ms | 6549 | 3256 | 610 | 256 | 16506 | 18.74% | 0 |
 | mt | 1596 | 1006 | 236 | 163 | 19223 | 6.02% | 0 |
 | mwr | 1595 | 1368 | 35 | 1 | 19224 | 6.80% | 0 |
 | my | 1596 | 1062 | 165 | 178 | 19223 | 5.95% | 0 |
@@ -282,8 +287,8 @@ Counted on the English root stems, not on theme folders:
 | new | 1596 | 1375 | 30 | 0 | 19223 | 6.81% | 0 |
 | nhe | 1596 | 960 | 223 | 222 | 19223 | 5.73% | 0 |
 | nl-BE | 887 | 143 | 23 | 3 | 20459 | 0.80% | 0 |
-| nl | 11516 | 4594 | 443 | 252 | 15339 | 24.42% | 0 |
-| no | 7775 | 3965 | 594 | 725 | 15344 | 22.10% | 0 |
+| nl | 11605 | 4675 | 443 | 252 | 15258 | 24.81% | 0 |
+| no | 7856 | 4045 | 595 | 725 | 15263 | 22.49% | 0 |
 | nr | 1596 | 1204 | 126 | 75 | 19223 | 6.45% | 0 |
 | nso | 1596 | 1255 | 108 | 42 | 19223 | 6.61% | 0 |
 | nus | 1596 | 1321 | 76 | 8 | 19223 | 6.77% | 0 |
@@ -298,16 +303,16 @@ Counted on the English root stems, not on theme folders:
 | pag | 1596 | 819 | 245 | 341 | 19223 | 5.16% | 0 |
 | pam | 1596 | 658 | 253 | 494 | 19223 | 4.42% | 0 |
 | pap | 1596 | 1018 | 215 | 172 | 19223 | 5.98% | 0 |
-| pl | 11603 | 4679 | 386 | 364 | 15199 | 24.55% | 0 |
+| pl | 11690 | 4757 | 387 | 364 | 15120 | 24.94% | 0 |
 | ps | 1596 | 1233 | 123 | 49 | 19223 | 6.57% | 0 |
-| pt-BR | 12576 | 4389 | 397 | 262 | 15580 | 23.20% | 0 |
+| pt-BR | 12671 | 4476 | 397 | 262 | 15493 | 23.62% | 0 |
 | pt-PT | 7341 | 1525 | 138 | 64 | 18901 | 8.06% | 0 |
 | pt | 12828 | 4601 | 405 | 269 | 15353 | 24.27% | 0 |
 | qu | 1596 | 1257 | 108 | 40 | 19223 | 6.62% | 0 |
 | rn | 1596 | 1271 | 99 | 35 | 19223 | 6.64% | 0 |
-| ro | 7779 | 4011 | 582 | 690 | 15345 | 22.27% | 0 |
+| ro | 7860 | 4092 | 582 | 690 | 15264 | 22.66% | 0 |
 | rom | 1596 | 964 | 221 | 220 | 19223 | 5.74% | 0 |
-| ru | 14066 | 5049 | 152 | 92 | 15335 | 25.21% | 0 |
+| ru | 14154 | 5129 | 152 | 92 | 15255 | 25.60% | 0 |
 | rw | 1595 | 1079 | 192 | 134 | 19223 | 6.16% | 0 |
 | sa | 1596 | 1328 | 58 | 19 | 19223 | 6.72% | 0 |
 | sah | 1595 | 1335 | 59 | 10 | 19224 | 6.76% | 0 |
@@ -331,7 +336,7 @@ Counted on the English root stems, not on theme folders:
 | st | 1596 | 956 | 212 | 237 | 19223 | 5.66% | 0 |
 | su | 1596 | 1063 | 195 | 147 | 19223 | 6.10% | 0 |
 | sus | 1596 | 711 | 253 | 441 | 19223 | 4.67% | 0 |
-| sv | 7799 | 3858 | 592 | 834 | 15344 | 21.57% | 0 |
+| sv | 7888 | 3938 | 593 | 834 | 15263 | 21.97% | 0 |
 | sw-KE | 207 | 97 | 11 | 2 | 20518 | 0.52% | 0 |
 | sw | 1596 | 1070 | 195 | 140 | 19223 | 6.13% | 0 |
 | szl | 4137 | 3583 | 142 | 70 | 16833 | 18.06% | 0 |
@@ -340,7 +345,7 @@ Counted on the English root stems, not on theme folders:
 | te | 1596 | 1316 | 76 | 13 | 19223 | 6.75% | 0 |
 | tet | 1596 | 1014 | 209 | 182 | 19223 | 5.93% | 0 |
 | tg | 1596 | 1245 | 98 | 62 | 19223 | 6.51% | 0 |
-| th | 12834 | 5005 | 171 | 119 | 15333 | 25.09% | 0 |
+| th | 12922 | 5085 | 171 | 119 | 15253 | 25.48% | 0 |
 | ti | 1596 | 1341 | 56 | 8 | 19223 | 6.77% | 0 |
 | tiv | 1596 | 1182 | 152 | 71 | 19223 | 6.47% | 0 |
 | tk | 1596 | 1136 | 180 | 89 | 19223 | 6.38% | 0 |
@@ -348,7 +353,7 @@ Counted on the English root stems, not on theme folders:
 | tn | 1596 | 1259 | 113 | 33 | 19223 | 6.65% | 0 |
 | to | 1596 | 1297 | 93 | 15 | 19223 | 6.74% | 0 |
 | tpi | 1596 | 874 | 236 | 295 | 19223 | 5.38% | 0 |
-| tr | 11465 | 4653 | 409 | 226 | 15340 | 24.54% | 0 |
+| tr | 11554 | 4734 | 409 | 226 | 15259 | 24.93% | 0 |
 | trp | 1596 | 1267 | 114 | 24 | 19223 | 6.69% | 0 |
 | ts | 1596 | 1198 | 146 | 61 | 19223 | 6.52% | 0 |
 | tt | 1595 | 1267 | 101 | 37 | 19223 | 6.63% | 0 |
@@ -357,12 +362,12 @@ Counted on the English root stems, not on theme folders:
 | tyv | 1595 | 1347 | 50 | 7 | 19224 | 6.77% | 0 |
 | udm | 1596 | 1311 | 76 | 18 | 19223 | 6.72% | 0 |
 | ug | 1595 | 953 | 233 | 219 | 19223 | 5.75% | 0 |
-| uk | 7880 | 4326 | 361 | 596 | 15345 | 22.72% | 0 |
+| uk | 7969 | 4407 | 361 | 596 | 15264 | 23.11% | 0 |
 | ur | 1596 | 1291 | 83 | 31 | 19223 | 6.66% | 0 |
 | uz | 1596 | 1136 | 174 | 95 | 19223 | 6.35% | 0 |
 | ve | 1596 | 1223 | 132 | 50 | 19223 | 6.57% | 0 |
 | vec | 1596 | 1060 | 197 | 148 | 19223 | 6.09% | 0 |
-| vi | 7854 | 4488 | 443 | 354 | 15343 | 23.90% | 0 |
+| vi | 7943 | 4569 | 443 | 354 | 15262 | 24.30% | 0 |
 | war | 1596 | 1194 | 126 | 85 | 19223 | 6.40% | 0 |
 | wo | 1594 | 1164 | 144 | 95 | 19225 | 6.34% | 0 |
 | xh | 1596 | 1106 | 169 | 130 | 19223 | 6.18% | 0 |
@@ -371,9 +376,9 @@ Counted on the English root stems, not on theme folders:
 | yua | 1596 | 954 | 217 | 234 | 19223 | 5.68% | 0 |
 | yue | 1589 | 1347 | 49 | 3 | 19229 | 6.77% | 0 |
 | zap | 1596 | 1263 | 106 | 36 | 19223 | 6.64% | 0 |
-| zh-CN | 14078 | 5092 | 128 | 75 | 15333 | 25.31% | 0 |
+| zh-CN | 14166 | 5172 | 128 | 75 | 15253 | 25.69% | 0 |
 | zh-HK | 5946 | 313 | 14 | 1 | 20300 | 1.59% | 0 |
-| zh-TW | 13029 | 5091 | 128 | 72 | 15337 | 25.30% | 0 |
+| zh-TW | 13109 | 5171 | 128 | 72 | 15257 | 25.69% | 0 |
 | zu | 1596 | 1192 | 126 | 87 | 19223 | 6.39% | 0 |
 
 ## Caveats
@@ -381,5 +386,5 @@ Counted on the English root stems, not on theme folders:
 - `same_gap` is not a pure "still in English" list. Theme titles, creator names, and the product name `Theme Studio` land there when the value equals the key.
 - Message ids from updater-ce-neo are inside the catalog files but are not part of the source list. The checker does not compare their braces to the id.
 - A few Batch 1 repairs appended a missing `{placeholder}` or a repeated URL when the original slot had been deleted entirely. The token is present and the checker accepts it. Word order around that token may be awkward.
-- The how-to-install, install-themes, and y1-skins pages are still English in every launch catalog, including German and Japanese. They were left for a later batch because this pass only filled strings the other launch languages already had.
+- The how-to-install, install-themes, and y1-skins user-visible strings are now in the launch catalogs. The three SEO keyword dumps on those pages are still English. Static locale HTML copies of those stems were not generated.
 - Sixteen Studio sentences are in the locale catalogs and in `studio-shell.json`, but not in the current `en.json`.

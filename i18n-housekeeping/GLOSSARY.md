@@ -95,6 +95,16 @@ Gallery chrome already uses **থিম** (bn), **tema** (ms, id, fil), **テー
 **主题** / **主題** (zh-CN / zh-TW). Match that word. Do not introduce a second
 word for the same thing.
 
+On the Y1 skins page, **skin** is the same download as a theme. Polish uses
+**skórka**. Other launch catalogs already say skin, kulit, স্কিন, or スキン
+in nearby sentences. Keep that existing word.
+
+**Direct Install via USB** is the theme-page action that hands the folder to
+the site. Keep USB in English. Polish already uses **Bezpośrednia instalacja
+przez USB**. The player's **theme folder** and **theme picker** follow the
+catalog's existing word for theme (`Themenordner`, `folder motywów`,
+`テーマフォルダー`).
+
 ## Tone for the launch languages
 
 Match the voice already in each catalog:
