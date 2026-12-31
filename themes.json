@@ -5056,6 +5056,19 @@
             "screenshotPreview": "./Kratcy_cfmot/screenshot_preview.jpg"
         },
         {
+            "name": "L",
+            "folder": "L theme",
+            "author": "_m.lly_",
+            "description": "L death note theme",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-31T21:50:09+01:00",
+            "screenshot": "./L theme/cover.jpg",
+            "screenshotPreview": "./L theme/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "l",
+            "searchText": "l l death note theme _m.lly_ l theme"
+        },
+        {
             "name": "L Lawliet!!",
             "folder": "L_Lawliet",
             "author": "Twixx",
