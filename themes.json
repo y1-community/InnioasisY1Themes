@@ -1230,7 +1230,8 @@
             "screenshotPreview": "./beabadoobee teal/screenshot_preview.jpg",
             "sourceType": "internal",
             "sortName": "beabadoobee teal",
-            "searchText": "beabadoobee teal  orzial beabadoobee teal"
+            "searchText": "beabadoobee teal  orzial beabadoobee teal",
+            "description": ""
         },
         {
             "name": "Beastars By Leo_TheDeer",
@@ -5224,6 +5225,19 @@
             "screenshotPreview": "./Leopard/screenshot_preview.jpg"
         },
         {
+            "name": "lets all love lain",
+            "folder": "lets all love lain",
+            "author": "crispy",
+            "description": "Fully custom lain theme that i probably spent 3 overnights on. enjoy!  pls tag me @crispy.mp3 on socials if you use it!",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-30T23:48:56-06:00",
+            "screenshot": "./lets all love lain/cover.jpg",
+            "screenshotPreview": "./lets all love lain/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "lets all love lain",
+            "searchText": "lets all love lain fully custom lain theme that i probably spent 3 overnights on. enjoy!  pls tag me @crispy.mp3 on socials if you use it! crispy lets all love lain"
+        },
+        {
             "name": "lexi's theme (sicknote)",
             "folder": "lexi_s_theme__sicknote",
             "author": "aida :3",
@@ -6228,6 +6242,21 @@
             "sortName": "monet",
             "searchText": "monet vintage vibes on a claude monet background. all very green!! green lover monet",
             "screenshotPreview": "./Monet/screenshot_preview.jpg"
+        },
+        {
+            "name": "Cottagecore",
+            "folder": "Monet_gamerkittyrawr",
+            "author": "GamerKittyRawr",
+            "description": "Vintage vibes on a Claude Monet background. all very green!!",
+            "submittedAt": "2026-12-31T04:47:00-05:00",
+            "screenshot": "./Monet_gamerkittyrawr/cover.jpg",
+            "screenshotPreview": "./Monet_gamerkittyrawr/screenshot_preview.jpg",
+            "variantFolders": [
+                "Cottagecore"
+            ],
+            "sourceType": "internal",
+            "sortName": "cottagecore",
+            "searchText": "cottagecore vintage vibes on a claude monet background. all very green!! gamerkittyrawr monet_gamerkittyrawr"
         },
         {
             "name": "MonstaX",
