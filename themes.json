@@ -9237,7 +9237,10 @@
             "searchText": "space space theme ace detective space theme",
             "variantFolders": [
                 "rupaul"
-            ]
+            ],
+            "variantScreenshots": {
+                "rupaul": "./Space theme/Variants/rupaul/screenshot_preview.jpg"
+            }
         },
         {
             "name": "SPACE.",
