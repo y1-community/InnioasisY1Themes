@@ -9234,7 +9234,10 @@
             "screenshotPreview": "./Space theme/screenshot_preview.jpg",
             "sourceType": "internal",
             "sortName": "space",
-            "searchText": "space space theme ace detective space theme"
+            "searchText": "space space theme ace detective space theme",
+            "variantFolders": [
+                "rupaul"
+            ]
         },
         {
             "name": "SPACE.",

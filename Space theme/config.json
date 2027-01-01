@@ -24,12 +24,12 @@
         "itemSelectedBackgroundIs9Patch": true
     },
     "dialogConfig": {
-        "dialogOptionBackground": "dialog_no_selected.png",
         "dialogOptionTextColor": "#FFFFFF",
         "dialogOptionSelectedTextColor": "#FFFFFF",
         "dialogBackgroundColor": "#3F4142",
         "dialogTextColor": "#FFFFFF",
-        "dialogOptionSelectedBackground": "cas-a-webb-miri.png"
+        "dialogOptionSelectedBackground": "819866307212142264.png",
+        "dialogOptionBackground": "dialogConfig.dialogOptionBackground.png"
     },
     "menuConfig": {
         "menuBackgroundColor": "#3F4142",
@@ -156,5 +156,10 @@
     "playerConfig": {
         "progressColor": "#24F2A0",
         "progressBackgroundColor": "#33FFFFFF"
+    },
+    "gallery": {
+        "variantFolders": [
+            "rupaul"
+        ]
     }
 }
