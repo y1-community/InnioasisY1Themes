@@ -3391,6 +3391,18 @@
             "description": ""
         },
         {
+            "name": "frankenstein",
+            "folder": "frankenstein",
+            "author": ":D",
+            "reuseAssets": true,
+            "submittedAt": "2027-01-01T10:48:27+00:00",
+            "screenshot": "./frankenstein/cover.jpg",
+            "screenshotPreview": "./frankenstein/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "frankenstein",
+            "searchText": "frankenstein  :d frankenstein"
+        },
+        {
             "name": "Freedom Planet",
             "folder": "Freedom_Planet",
             "author": "WhiteFelineWonder",
