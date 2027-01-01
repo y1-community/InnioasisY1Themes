@@ -7544,6 +7544,19 @@
             "screenshotPreview": "./Pinkie_Pop_updated/screenshot_preview.jpg"
         },
         {
+            "name": "pinkish",
+            "folder": "pinkish",
+            "author": "orzial",
+            "authorUrl": "https://twitter.com/xcxpari",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-31T21:43:39-05:00",
+            "screenshot": "./pinkish/cover.jpg",
+            "screenshotPreview": "./pinkish/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "pinkish",
+            "searchText": "pinkish  orzial pinkish"
+        },
+        {
             "name": "PinkMartini",
             "folder": "PinkMartini",
             "sourceType": "internal",
@@ -8469,6 +8482,18 @@
             "sortName": "sacrier wakfu",
             "searchText": "sacrier wakfu  epikw0lf sacrier wakfu theme",
             "description": ""
+        },
+        {
+            "name": "sade (diamond life)",
+            "folder": "sade (diamond life)",
+            "author": "giveintosade",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-31T17:48:38-08:00",
+            "screenshot": "./sade (diamond life)/cover.jpg",
+            "screenshotPreview": "./sade (diamond life)/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "sade (diamond life)",
+            "searchText": "sade (diamond life)  giveintosade sade (diamond life)"
         },
         {
             "name": "Saiki K",
@@ -9930,6 +9955,19 @@
             "sortName": "teardown",
             "searchText": "teardown teardown theme! if u like my theme please write me in telegram: @arachnoman😌 bo sinn teardown",
             "screenshotPreview": "./Teardown/screenshot_preview.jpg"
+        },
+        {
+            "name": "terererererereererererererezi (trust)",
+            "folder": "terererererereererererererezi (trust)",
+            "author": "rebex.terezii",
+            "description": "this was made for the y2 3.2.8 specifically :|",
+            "reuseAssets": true,
+            "submittedAt": "2026-12-31T19:46:36-07:00",
+            "screenshot": "./terererererereererererererezi (trust)/cover.jpg",
+            "screenshotPreview": "./terererererereererererererezi (trust)/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "terererererereererererererezi (trust)",
+            "searchText": "terererererereererererererezi (trust) this was made for the y2 3.2.8 specifically :| rebex.terezii terererererereererererererezi (trust)"
         },
         {
             "name": "test upload",
