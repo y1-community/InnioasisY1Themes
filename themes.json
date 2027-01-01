@@ -9224,6 +9224,19 @@
             "screenshotPreview": "./Southern_Gothic/screenshot_preview.jpg"
         },
         {
+            "name": "Space",
+            "folder": "Space theme",
+            "author": "Ace Detective",
+            "description": "Space theme",
+            "reuseAssets": true,
+            "submittedAt": "2027-01-01T12:39:58-07:00",
+            "screenshot": "./Space theme/cover.jpg",
+            "screenshotPreview": "./Space theme/screenshot_preview.jpg",
+            "sourceType": "internal",
+            "sortName": "space",
+            "searchText": "space space theme ace detective space theme"
+        },
+        {
             "name": "SPACE.",
             "folder": "SPACE.",
             "author": "Twenteysick",
