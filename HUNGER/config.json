@@ -6,7 +6,8 @@
         "description": "Semi-Pixelated Mouth+Organs Theme",
         "externalDownloadUrl": "",
         "reuseAssets": true,
-        "submittedAt": "2026-12-29T22:43:11-09:00"
+        "submittedAt": "2026-12-29T22:43:11-09:00",
+        "updatedAt": "2026-12-30T12:46:24-09:00"
     },
     "themeCover": "cover.png",
     "desktopWallpaper": "desktop_wallpaper.png",
@@ -31,9 +32,9 @@
     "menuConfig": {
         "menuBackgroundColor": "#000000",
         "menuItemBackground": "0.png",
-        "menuItemTextColor": "#ffffff",
+        "menuItemTextColor": "#bdbdbd",
         "menuItemSelectedBackground": "transparent.png",
-        "menuItemSelectedTextColor": "#bdbdbd"
+        "menuItemSelectedTextColor": "#ffffff"
     },
     "homePageConfig": {
         "nowPlaying": "Now Playing.png",
@@ -157,8 +158,8 @@
     },
     "playerConfig": {
         "progressTextColor": "#ffffff",
-        "progressColor": "#bdbdbd",
-        "progressBackgroundColor": "#ffffff"
+        "progressColor": "#ffffff",
+        "progressBackgroundColor": "#bdbdbd"
     },
     "gallery": {
         "compatibilityMedal": "none"
