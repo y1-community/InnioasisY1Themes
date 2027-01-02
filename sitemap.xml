@@ -2635,6 +2635,12 @@
     <priority>0.85</priority>
   </url>
   <url>
+    <loc>https://themes.innioasis.app/ORGANS/</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
     <loc>https://themes.innioasis.app/OSX%2010.4%20Leopard/</loc>
     <lastmod>2026-12-29</lastmod>
     <changefreq>weekly</changefreq>
@@ -3563,6 +3569,12 @@
     <lastmod>2027-01-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://themes.innioasis.app/Space%20theme/Variants/rupaul/_share/</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://themes.innioasis.app/Spider-Man/</loc>
@@ -5780,7 +5792,7 @@
   </url>
   <url>
     <loc>https://themes.innioasis.app/studio-test/</loc>
-    <lastmod>2027-01-01</lastmod>
+    <lastmod>2027-01-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
